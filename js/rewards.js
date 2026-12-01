@@ -1,0 +1,641 @@
+// Ajustes compartidos de feedback y recompensas para la app y el administrador.
+(() => {
+  const storageKey = "english-time-rewards-v1";
+  const practiceStorageKey = "english-time-practice-v1";
+  const practiceBackupStorageKey = `${practiceStorageKey}-session`;
+  const gameMinutesMigrationVersion = 6;
+  const practiceSections = ["greetings", "days", "months", "alphabet"];
+  const legacyGameIdAliases = Object.freeze({
+    "alphabet-letter-sequence": "alphabet-letter-blaster",
+    "alphabet-initial-sound-pop": "alphabet-letter-blaster"
+  });
+  const asteroidAudioIds = [
+    "laser", "explosion", "thrust", "powerup", "gameOver",
+    ...Array.from({ length: 26 }, (_, index) => `letter${String.fromCharCode(65 + index)}`)
+  ];
+  const defaultAsteroidGames = [
+    "greetings-mini-games",
+    "escanner-del-reloj",
+    "mochila-o-pelota",
+    "weekdays-detective",
+    "ascensor-de-las-estaciones",
+    "months-detective",
+    "alphabet-listen-and-find",
+    "alphabet-letter-blaster"
+  ];
+  const feedbackIds = ["correct", "incorrect", "win", "fail", "unlock", "dashboard-music"];
+  const audioExtensions = ["webm", "ogg", "mp3", "m4a", "mp4", "wav", "aac"];
+  let activeFeedback = null;
+  let answerFeedbackTimer = null;
+  let answerFeedbackOptions = [];
+  let practiceState = loadPracticeState();
+
+  function defaultSettings() {
+    return {
+      defaultMinutes: 2,
+      gameMinutes: {},
+      availableMinutes: 0,
+      feedbackAudios: { unlock: null, "dashboard-music": null },
+      asteroid: { audioMap: {}, requiredGames: defaultAsteroidGames.slice(), allowDirectAccess: false }
+    };
+  }
+
+  function nonNegativeInteger(value, fallback) {
+    const number = Number(value);
+    return Number.isInteger(number) && number >= 0 ? number : fallback;
+  }
+
+  function canonicalGameId(gameId) {
+    return Object.prototype.hasOwnProperty.call(legacyGameIdAliases, gameId)
+      ? legacyGameIdAliases[gameId]
+      : gameId;
+  }
+
+  function normalizedSettings(source) {
+    const settings = defaultSettings();
+    const config = source && typeof source === "object" ? source : {};
+    settings.defaultMinutes = nonNegativeInteger(config.defaultMinutes, settings.defaultMinutes);
+
+    if (config.gameMinutes && typeof config.gameMinutes === "object") {
+      Object.entries(config.gameMinutes).forEach(([gameId, minutes]) => {
+        if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId) && Number.isInteger(minutes) && minutes >= 0) {
+          const canonicalId = canonicalGameId(gameId);
+          if (canonicalId === gameId || !Object.prototype.hasOwnProperty.call(config.gameMinutes, canonicalId)) {
+            settings.gameMinutes[canonicalId] = minutes;
+          }
+        }
+      });
+    }
+
+    if (config.feedbackAudios && typeof config.feedbackAudios === "object") {
+      feedbackIds.forEach((id) => {
+        const path = config.feedbackAudios[id];
+        if (path === null && (id === "unlock" || id === "dashboard-music")) {
+          settings.feedbackAudios[id] = null;
+        } else if (typeof path === "string"
+          && new RegExp(`^audio/feedback/${id}\\.(${audioExtensions.join("|")})$`, "i").test(path)) {
+          settings.feedbackAudios[id] = path;
+        }
+      });
+    }
+
+    const asteroid = config.asteroid && typeof config.asteroid === "object" ? config.asteroid : {};
+    if (asteroid.audioMap && typeof asteroid.audioMap === "object") {
+      asteroidAudioIds.forEach((id) => {
+        const path = asteroid.audioMap[id];
+        const pathPattern = id.startsWith("letter")
+          ? new RegExp(`^audio/letters/${id.slice(-1).toLowerCase()}\\.(${audioExtensions.join("|")})$`, "i")
+          : new RegExp(`^audio/asteroid/${id}\\.(${audioExtensions.join("|")})$`, "i");
+        if (typeof path === "string" && pathPattern.test(path)) {
+          settings.asteroid.audioMap[id] = path;
+        }
+      });
+    }
+    if (Array.isArray(asteroid.requiredGames)) {
+      settings.asteroid.requiredGames = [...new Set(asteroid.requiredGames.filter((gameId) => (
+        typeof gameId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId)
+      )).map(canonicalGameId))];
+    }
+    settings.asteroid.allowDirectAccess = asteroid.allowDirectAccess === true;
+    return settings;
+  }
+
+  function reportStorageError(error, operation) {
+    console.error(`No se pudo ${operation} en el almacenamiento del navegador.`, error);
+    window.dispatchEvent(new CustomEvent("english-time:storage-error", {
+      detail: { error, operation }
+    }));
+  }
+
+  function loadPracticeState() {
+    const readState = (storageName, key, operation) => {
+      try {
+        const storage = window[storageName];
+        const parsed = JSON.parse(storage.getItem(key) || "{}");
+        const state = {
+          required: {},
+          progress: {},
+          completedGames: [],
+          practiceUnlockedGames: [],
+          retryRequiredGames: [],
+          updatedAt: nonNegativeInteger(parsed.updatedAt, 0)
+        };
+        if (parsed.required && typeof parsed.required === "object") {
+          Object.entries(parsed.required).forEach(([gameId, section]) => {
+            if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId) && practiceSections.includes(section)) {
+              state.required[canonicalGameId(gameId)] = section;
+            }
+          });
+        }
+        if (parsed.progress && typeof parsed.progress === "object") {
+          Object.entries(parsed.progress).forEach(([section, itemIds]) => {
+            if (practiceSections.includes(section) && Array.isArray(itemIds)) {
+              state.progress[section] = [...new Set(itemIds.filter((itemId) => (
+                typeof itemId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(itemId)
+              )))];
+            }
+          });
+        }
+        if (Array.isArray(parsed.completedGames)) {
+          state.completedGames = [...new Set(parsed.completedGames
+            .filter((gameId) => typeof gameId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId))
+            .map(canonicalGameId))];
+        }
+        if (Array.isArray(parsed.practiceUnlockedGames)) {
+          state.practiceUnlockedGames = [...new Set(parsed.practiceUnlockedGames
+            .filter((gameId) => typeof gameId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId))
+            .map(canonicalGameId))];
+        }
+        if (Array.isArray(parsed.retryRequiredGames)) {
+          state.retryRequiredGames = [...new Set(parsed.retryRequiredGames
+            .filter((gameId) => typeof gameId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId))
+            .map(canonicalGameId))];
+        }
+        return state;
+      } catch (error) {
+        reportStorageError(error, operation);
+        return null;
+      }
+    };
+    const localState = readState("localStorage", practiceStorageKey, "leer el progreso de práctica");
+    const backupState = readState("sessionStorage", practiceBackupStorageKey, "leer el respaldo de práctica");
+    if (!localState) {
+      return backupState || {
+        required: {},
+        progress: {},
+        completedGames: [],
+        practiceUnlockedGames: [],
+        retryRequiredGames: [],
+        updatedAt: 0
+      };
+    }
+    if (backupState && backupState.updatedAt > localState.updatedAt) {
+      return backupState;
+    }
+    return localState;
+  }
+
+  function savePracticeState() {
+    practiceState.updatedAt = Math.max(Date.now(), practiceState.updatedAt + 1);
+    const serialized = JSON.stringify(practiceState);
+    let saved = false;
+    try {
+      window.sessionStorage.setItem(practiceBackupStorageKey, serialized);
+      saved = true;
+    } catch (error) {
+      reportStorageError(error, "guardar el respaldo de práctica");
+    }
+    try {
+      window.localStorage.setItem(practiceStorageKey, serialized);
+      saved = true;
+    } catch (error) {
+      reportStorageError(error, "guardar el progreso de práctica");
+    }
+    return saved;
+  }
+
+  function shuffle(items) {
+    const result = items.slice();
+    for (let position = result.length - 1; position > 0; position -= 1) {
+      const swapPosition = Math.floor(Math.random() * (position + 1));
+      [result[position], result[swapPosition]] = [result[swapPosition], result[position]];
+    }
+    return result;
+  }
+
+  function createGameSession() {
+    let mode = "normal";
+    let mistakes = 0;
+    let audioPlayed = false;
+    return Object.freeze({
+      start(selectedMode) {
+        mode = ["random", "hard"].includes(selectedMode) ? selectedMode : "normal";
+        mistakes = 0;
+        audioPlayed = false;
+        window.dispatchEvent(new CustomEvent("english-time:mistakes-changed", {
+          detail: { remaining: 2 }
+        }));
+      },
+      beginQuestion() {
+        audioPlayed = false;
+      },
+      markAudioPlayed() {
+        audioPlayed = true;
+      },
+      canAnswer() {
+        return audioPlayed || mode === "hard";
+      },
+      recordAnswer(isCorrect) {
+        if (!isCorrect) {
+          mistakes += 1;
+        }
+        window.dispatchEvent(new CustomEvent("english-time:mistakes-changed", {
+          detail: { remaining: Math.max(0, 2 - mistakes) }
+        }));
+        return { mistakes, lost: mistakes >= 2 };
+      },
+      get mode() {
+        return mode;
+      }
+    });
+  }
+
+  function requirePractice(gameId, section, retryRequired = false) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId) || !practiceSections.includes(section)) {
+      throw new TypeError("El juego y la sección de práctica deben ser válidos.");
+    }
+    const sectionWasRequired = Object.values(practiceState.required).includes(section);
+    practiceState.required[gameId] = section;
+    practiceState.retryRequiredGames = practiceState.retryRequiredGames.filter((id) => id !== gameId);
+    if (retryRequired === true) {
+      practiceState.retryRequiredGames.push(gameId);
+    }
+    practiceState.practiceUnlockedGames = practiceState.practiceUnlockedGames.filter((id) => id !== gameId);
+    if (!sectionWasRequired) {
+      practiceState.progress[section] = [];
+    }
+    return savePracticeState();
+  }
+
+  function hasPracticeRequirement(section) {
+    return Object.values(practiceState.required).includes(section);
+  }
+
+  function hasGamePracticeRequirement(gameId) {
+    return Object.prototype.hasOwnProperty.call(practiceState.required, gameId);
+  }
+
+  function isPracticeRetryRequired(gameId) {
+    return practiceState.retryRequiredGames.includes(gameId);
+  }
+
+  function clearPracticeRequirement(gameId) {
+    if (!hasGamePracticeRequirement(gameId)) {
+      return false;
+    }
+    delete practiceState.required[gameId];
+    practiceState.retryRequiredGames = practiceState.retryRequiredGames.filter((id) => id !== gameId);
+    return savePracticeState();
+  }
+
+  function isGamePracticeUnlocked(gameId) {
+    return practiceState.practiceUnlockedGames.includes(gameId);
+  }
+
+  function isGameCompleted(gameId) {
+    return practiceState.completedGames.includes(gameId);
+  }
+
+  function markGameCompleted(gameId) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId)) {
+      throw new TypeError("El ID del minijuego debe ser válido.");
+    }
+    if (isGameCompleted(gameId)) {
+      return false;
+    }
+    practiceState.completedGames.push(gameId);
+    practiceState.practiceUnlockedGames = practiceState.practiceUnlockedGames.filter((id) => id !== gameId);
+    practiceState.retryRequiredGames = practiceState.retryRequiredGames.filter((id) => id !== gameId);
+    savePracticeState();
+    window.dispatchEvent(new CustomEvent("english-time:game-progress-changed", {
+      detail: { gameId, completed: true }
+    }));
+    return true;
+  }
+
+  function resetGameProgress() {
+    practiceState.required = {};
+    practiceState.progress = {};
+    practiceState.completedGames = [];
+    practiceState.practiceUnlockedGames = [];
+    practiceState.retryRequiredGames = [];
+    savePracticeState();
+    window.dispatchEvent(new CustomEvent("english-time:game-progress-changed", {
+      detail: { reset: true }
+    }));
+  }
+
+  function getPracticeProgress(section, itemIds) {
+    const progress = new Set(practiceState.progress[section] || []);
+    if (Array.isArray(itemIds)) {
+      const expectedItems = new Set(itemIds);
+      return [...progress].filter((itemId) => expectedItems.has(itemId)).length;
+    }
+    return progress.size;
+  }
+
+  function recordPractice(section, itemId, itemIds) {
+    if (!hasPracticeRequirement(section)) {
+      return false;
+    }
+    if (!practiceSections.includes(section)
+      || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(itemId)
+      || !Array.isArray(itemIds)
+      || !itemIds.length
+      || itemIds.some((id) => typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))
+      || !itemIds.includes(itemId)) {
+      throw new TypeError("El progreso de práctica debe incluir una sección y un elemento válidos.");
+    }
+    const expectedItems = new Set(itemIds);
+    const previousProgress = practiceState.progress[section] || [];
+    const reviewed = new Set(previousProgress.filter((id) => expectedItems.has(id)));
+    reviewed.add(itemId);
+    practiceState.progress[section] = [...reviewed];
+    let unlockedGames = [];
+    if ([...expectedItems].every((id) => reviewed.has(id))) {
+      unlockedGames = Object.entries(practiceState.required)
+        .filter(([, requiredSection]) => requiredSection === section)
+        .map(([gameId]) => gameId);
+      unlockedGames.forEach((gameId) => delete practiceState.required[gameId]);
+      practiceState.retryRequiredGames = practiceState.retryRequiredGames.filter(
+        (gameId) => !unlockedGames.includes(gameId)
+      );
+      practiceState.practiceUnlockedGames = [...new Set([...practiceState.practiceUnlockedGames, ...unlockedGames])];
+      delete practiceState.progress[section];
+    }
+    savePracticeState();
+    if (unlockedGames.length) {
+      window.dispatchEvent(new CustomEvent("english-time:practice-unlocked", {
+        detail: { section, gameIds: unlockedGames }
+      }));
+      return true;
+    }
+    return false;
+  }
+
+  function readSettings() {
+    let stored;
+    try {
+      stored = window.localStorage.getItem(storageKey);
+    } catch (error) {
+      reportStorageError(error, "leer");
+      return normalizedSettings(window.EnglishTimeRewardConfig);
+    }
+
+    if (!stored) {
+      return normalizedSettings(window.EnglishTimeRewardConfig);
+    }
+
+    try {
+      const parsed = JSON.parse(stored);
+      const settings = normalizedSettings(parsed);
+      if (!parsed.asteroid) {
+        settings.asteroid = normalizedSettings(window.EnglishTimeRewardConfig).asteroid;
+      }
+      settings.availableMinutes = nonNegativeInteger(parsed.availableMinutes, 0);
+      let needsMigration = false;
+      if (!parsed.gameMinutesConfigured) {
+        const configuredGames = normalizedSettings(window.EnglishTimeRewardConfig).gameMinutes;
+        Object.entries(configuredGames).forEach(([gameId, minutes]) => {
+          if (!Object.prototype.hasOwnProperty.call(settings.gameMinutes, gameId)) {
+            settings.gameMinutes[gameId] = minutes;
+          }
+        });
+        needsMigration = true;
+      }
+      if (nonNegativeInteger(parsed.gameMinutesMigrationVersion, 1) < gameMinutesMigrationVersion) {
+        const configuredGames = normalizedSettings(window.EnglishTimeRewardConfig).gameMinutes;
+        Object.entries(configuredGames).forEach(([gameId, minutes]) => {
+          if (!Object.prototype.hasOwnProperty.call(settings.gameMinutes, gameId)) {
+            settings.gameMinutes[gameId] = minutes;
+          }
+        });
+        needsMigration = true;
+      }
+      if (needsMigration) {
+        saveSettings(settings);
+      }
+      return settings;
+    } catch (error) {
+      reportStorageError(error, "leer");
+      return normalizedSettings(window.EnglishTimeRewardConfig);
+    }
+  }
+
+  function saveSettings(settings) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({
+        ...settings,
+        gameMinutesMigrationVersion,
+        gameMinutesConfigured: true
+      }));
+      window.dispatchEvent(new CustomEvent("english-time:settings-changed"));
+      return true;
+    } catch (error) {
+      reportStorageError(error, "guardar");
+      return false;
+    }
+  }
+
+  function saveConfiguration(settings) {
+    const config = normalizedSettings(settings);
+    window.EnglishTimeRewardConfig = config;
+    return {
+      config,
+      saved: saveSettings({
+        ...config,
+        availableMinutes: nonNegativeInteger(settings.availableMinutes, 0)
+      })
+    };
+  }
+
+  function stopFeedback() {
+    if (!activeFeedback) {
+      return;
+    }
+    activeFeedback.pause();
+    activeFeedback = null;
+  }
+
+  function playFeedback(eventId) {
+    if (!feedbackIds.includes(eventId)) {
+      return Promise.resolve(false);
+    }
+    const path = readSettings().feedbackAudios[eventId];
+    if (!path) {
+      return Promise.resolve(false);
+    }
+
+    stopFeedback();
+    const audio = new Audio(path);
+    activeFeedback = audio;
+    audio.addEventListener("ended", () => {
+      if (activeFeedback === audio) {
+        activeFeedback = null;
+      }
+    }, { once: true });
+    audio.addEventListener("error", () => {
+      if (activeFeedback === audio) {
+        activeFeedback = null;
+      }
+    }, { once: true });
+
+    try {
+      return Promise.resolve(audio.play()).then(
+        () => true,
+        () => {
+          if (activeFeedback === audio) {
+            activeFeedback = null;
+          }
+          return false;
+        }
+      );
+    } catch (error) {
+      if (activeFeedback === audio) {
+        activeFeedback = null;
+      }
+      return Promise.resolve(false);
+    }
+  }
+
+  function playFallbackBlockedTone() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) {
+      return Promise.resolve(false);
+    }
+
+    let context;
+    try {
+      context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const now = context.currentTime;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(235, now);
+      oscillator.frequency.exponentialRampToValueAtTime(155, now + 0.16);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.075, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.addEventListener("ended", () => context.close(), { once: true });
+      oscillator.start(now);
+      oscillator.stop(now + 0.19);
+      return Promise.resolve(context.resume()).then(() => true).catch((error) => {
+        console.error("No se pudo reproducir el aviso de bloqueo.", error);
+        context.close();
+        return false;
+      });
+    } catch (error) {
+      if (context) {
+        context.close();
+      }
+      console.error("No se pudo reproducir el aviso de bloqueo.", error);
+      return Promise.resolve(false);
+    }
+  }
+
+  function playBlockedFeedback() {
+    return playFeedback("incorrect").then((played) => (
+      played ? true : playFallbackBlockedTone()
+    ));
+  }
+
+  function publishOutcome(detail) {
+    window.dispatchEvent(new CustomEvent("english-time:game-outcome", { detail }));
+    return detail;
+  }
+
+  function clearAnswerFeedback() {
+    if (answerFeedbackTimer !== null) {
+      window.clearTimeout(answerFeedbackTimer);
+      answerFeedbackTimer = null;
+    }
+    answerFeedbackOptions.forEach((option) => {
+      option.classList.remove("is-correct", "is-incorrect");
+    });
+    answerFeedbackOptions = [];
+  }
+
+  function showAnswerFeedback(selectedOption, correctOption, onComplete, options = {}) {
+    clearAnswerFeedback();
+    const isCorrect = selectedOption === correctOption;
+    selectedOption.classList.add(isCorrect ? "is-correct" : "is-incorrect");
+    if (!isCorrect) {
+      correctOption.classList.add("is-correct");
+    }
+    answerFeedbackOptions = [...new Set([selectedOption, correctOption])];
+    const playIncorrect = options.playIncorrect !== false;
+    if (isCorrect || playIncorrect) {
+      recordAnswer(isCorrect);
+    }
+    answerFeedbackTimer = window.setTimeout(() => {
+      clearAnswerFeedback();
+      onComplete();
+    }, !isCorrect && playIncorrect ? 1000 : 750);
+  }
+
+  function award(gameId, onRestart, mode = "normal") {
+    const settings = readSettings();
+    const baseMinutes = nonNegativeInteger(settings.gameMinutes[gameId], settings.defaultMinutes);
+    const selectedMode = mode === "random" ? "random" : "normal";
+    const minutes = baseMinutes * (selectedMode === "random" ? 2 : 1);
+    settings.availableMinutes += minutes;
+    saveSettings(settings);
+    playFeedback("win");
+    return publishOutcome({
+      won: true,
+      gameId,
+      minutes,
+      availableMinutes: settings.availableMinutes,
+      mode: selectedMode,
+      onRestart
+    });
+  }
+
+  function offerRetry(onRestart, explanation, gameId) {
+    playFeedback("fail");
+    return publishOutcome({ won: false, onRestart, explanation, gameId });
+  }
+
+  function recordAnswer(isCorrect) {
+    return playFeedback(isCorrect ? "correct" : "incorrect");
+  }
+
+  function resetAvailableMinutes() {
+    const settings = readSettings();
+    settings.availableMinutes = 0;
+    return saveSettings(settings);
+  }
+
+  function spendMinutes(minutes) {
+    if (!Number.isInteger(minutes) || minutes < 1) {
+      throw new TypeError("Los minutos que se descuentan deben ser un entero positivo.");
+    }
+    const settings = readSettings();
+    if (settings.availableMinutes < minutes) {
+      return false;
+    }
+    settings.availableMinutes -= minutes;
+    return saveSettings(settings);
+  }
+
+  window.EnglishTimeRewards = Object.freeze({
+    feedbackIds: Object.freeze(feedbackIds.slice()),
+    readSettings,
+    saveSettings,
+    saveConfiguration,
+    shuffle,
+    createGameSession,
+    requirePractice,
+    hasPracticeRequirement,
+    hasGamePracticeRequirement,
+    isPracticeRetryRequired,
+    clearPracticeRequirement,
+    isGamePracticeUnlocked,
+    getPracticeProgress,
+    recordPractice,
+    isGameCompleted,
+    markGameCompleted,
+    resetGameProgress,
+    playFeedback,
+    playBlockedFeedback,
+    recordAnswer,
+    showAnswerFeedback,
+    clearAnswerFeedback,
+    award,
+    offerRetry,
+    spendMinutes,
+    resetAvailableMinutes
+  });
+})();

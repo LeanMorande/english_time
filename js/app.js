@@ -1,0 +1,2257 @@
+// Interfaz y navegación de English Time.
+(() => {
+  const sectionTitles = {
+    greetings: "Greetings",
+    days: "Days of the week",
+    months: "Months",
+    alphabet: "Alphabet"
+  };
+
+  const homePage = document.getElementById("home-page");
+  const sectionPage = document.getElementById("section-page");
+  const practiceStatus = document.getElementById("practice-status");
+  const homePracticeStatus = document.getElementById("practice-required-status");
+  const practiceLinks = document.getElementById("practice-links");
+  const topicMenu = document.querySelector(".topic-menu");
+  const backpackGamePage = document.getElementById("backpack-game-page");
+  const clockScannerPage = document.getElementById("clock-scanner-page");
+  const seasonsElevatorPage = document.getElementById("seasons-elevator-page");
+  const detectivePage = document.getElementById("detective-page");
+  const alphabetGamePage = document.getElementById("alphabet-game-page");
+  const alphabetGameTitle = document.getElementById("alphabet-game-title");
+  const asteroidGamePage = document.getElementById("asteroid-game-page");
+  const asteroidGameContainer = document.getElementById("asteroid-game-container");
+  const asteroidGroup = document.querySelector(".asteroid-group");
+  const asteroidGameButton = document.getElementById("asteroid-game-button");
+  const asteroidGameStatus = document.getElementById("asteroid-game-status");
+  const asteroidFuelSystem = document.getElementById("asteroid-fuel-system");
+  const asteroidFuelTank = document.getElementById("asteroid-fuel-tank");
+  const asteroidFuelFill = document.getElementById("asteroid-fuel-fill");
+  const asteroidFuelPercent = document.getElementById("asteroid-fuel-percent");
+  const dashboardMusicToggle = document.getElementById("dashboard-music-toggle");
+  const dashboardMusicIcon = document.getElementById("dashboard-music-icon");
+  const dashboardMusicStatus = document.getElementById("dashboard-music-status");
+  const asteroidChallengeOverlay = document.getElementById("asteroid-challenge-overlay");
+  const asteroidChallengeTitle = document.getElementById("asteroid-challenge-title");
+  const asteroidChallengeMessage = document.getElementById("asteroid-challenge-message");
+  const asteroidChallengeOptions = document.getElementById("asteroid-challenge-options");
+  const asteroidSpendMinuteButton = document.getElementById("asteroid-spend-minute");
+  const asteroidSkipBoostButton = document.getElementById("asteroid-skip-boost");
+  const asteroidResult = document.getElementById("asteroid-result");
+  const asteroidResultTitle = document.getElementById("asteroid-result-title");
+  const asteroidResultSummary = document.getElementById("asteroid-result-summary");
+  const gameModeOverlay = document.getElementById("game-mode-overlay");
+  const gameModeTitle = document.getElementById("game-mode-title");
+  const normalGameModeButton = document.getElementById("normal-game-mode");
+  const randomGameModeButton = document.getElementById("random-game-mode");
+  const hardGameModeButton = document.getElementById("hard-game-mode");
+  const mistakesCounter = document.getElementById("mistakes-counter");
+  const mistakesCounterValue = document.getElementById("mistakes-counter-value");
+  const backButton = document.getElementById("back-button");
+  const sectionTitle = document.getElementById("section-title");
+  const sectionGuide = document.getElementById("section-guide");
+  const wordList = document.getElementById("word-list");
+  const detailOverlay = document.getElementById("detail-overlay");
+  const gameResult = document.getElementById("game-result");
+  const minutesOverlay = document.getElementById("minutes-overlay");
+  const minutesCounterValue = document.getElementById("minutes-counter-value");
+  const minutesBalance = document.getElementById("minutes-balance");
+  const minutesHelp = document.getElementById("minutes-help");
+  const minutesStatus = document.getElementById("minutes-status");
+  const installButton = document.getElementById("install-app-button");
+  const installOverlay = document.getElementById("install-overlay");
+  const installHelp = document.getElementById("install-help");
+  const installAction = document.getElementById("install-action");
+  const fullscreenAction = document.getElementById("fullscreen-action");
+  const redeemForm = document.getElementById("redeem-form");
+  const parentRedeemTrigger = document.getElementById("parent-redeem-trigger");
+  const parentConfirmation = document.getElementById("parent-confirmation");
+  const redeemButton = document.getElementById("redeem-minutes");
+  const resultTitle = document.getElementById("result-title");
+  const resultMinutes = document.getElementById("result-minutes");
+  const resultBalance = document.getElementById("result-balance");
+  const detailArt = document.getElementById("detail-art");
+  const detailWord = document.getElementById("detail-word");
+  const detailTranslation = document.getElementById("detail-translation");
+  const detailContext = document.getElementById("detail-context");
+  const wordPosition = document.getElementById("word-position");
+  const previousButton = document.getElementById("previous-word");
+  const nextButton = document.getElementById("next-word");
+  const seasons = {
+    winter: { en: "Winter", es: "Invierno", icon: "❄" },
+    spring: { en: "Spring", es: "Primavera", icon: "✿" },
+    summer: { en: "Summer", es: "Verano", icon: "☀" },
+    autumn: { en: "Autumn", es: "Otoño", icon: "🍂" }
+  };
+  const periods = [
+    { id: "morning", label: "Morning", color: "morning" },
+    { id: "afternoon", label: "Afternoon", color: "afternoon" },
+    { id: "evening", label: "Evening", color: "evening" },
+    { id: "night", label: "Night", color: "night" }
+  ];
+  const weekDays = [
+    { name: "Sunday", short: "Sun" },
+    { name: "Monday", short: "Mon" },
+    { name: "Tuesday", short: "Tue" },
+    { name: "Wednesday", short: "Wed" },
+    { name: "Thursday", short: "Thu" },
+    { name: "Friday", short: "Fri" },
+    { name: "Saturday", short: "Sat" }
+  ];
+  const games = {
+    backpack: {
+      id: "mochila-o-pelota",
+      title: "Backpack or Ball",
+      practiceSection: "days",
+      practiceTitle: "Days of the week",
+      page: backpackGamePage,
+      game: window.BackpackBallGame,
+      button: document.getElementById("backpack-game-button"),
+      focusTarget: document.getElementById("backpack-day-card")
+    },
+    clock: {
+      id: "escanner-del-reloj",
+      title: "The Clock Scanner",
+      practiceSection: "greetings",
+      practiceTitle: "Greetings",
+      page: clockScannerPage,
+      game: window.ClockScannerGame,
+      button: document.getElementById("clock-scanner-button"),
+      focusTarget: document.getElementById("clock-scanner-scene")
+    },
+    seasons: {
+      id: "ascensor-de-las-estaciones",
+      title: "The Seasons Elevator",
+      practiceSection: "months",
+      practiceTitle: "Months",
+      page: seasonsElevatorPage,
+      game: window.SeasonsElevatorGame,
+      button: document.getElementById("seasons-elevator-button"),
+      focusTarget: document.getElementById("seasons-month-card")
+    },
+    soundMatch: {
+      id: "greetings-mini-games",
+      title: "Sound Match",
+      practiceSection: "greetings",
+      practiceTitle: "Greetings",
+      page: detectivePage,
+      game: window.MissingDataGame,
+      button: document.getElementById("sound-match-button"),
+      focusTarget: document.getElementById("detective-title"),
+      variant: "sound"
+    },
+    daysDetective: {
+      id: "weekdays-detective",
+      title: "Day Detective",
+      practiceSection: "days",
+      practiceTitle: "Days of the week",
+      page: detectivePage,
+      game: window.MissingDataGame,
+      button: document.getElementById("days-detective-button"),
+      focusTarget: document.getElementById("detective-title"),
+      variant: "days"
+    },
+    monthsDetective: {
+      id: "months-detective",
+      title: "Month Detective",
+      practiceSection: "months",
+      practiceTitle: "Months",
+      page: detectivePage,
+      game: window.MissingDataGame,
+      button: document.getElementById("months-detective-button"),
+      focusTarget: document.getElementById("detective-title"),
+      variant: "months"
+    },
+    alphabetListen: {
+      id: "alphabet-listen-and-find",
+      title: "Listen & Find",
+      practiceSection: "alphabet",
+      practiceTitle: "Alphabet",
+      page: alphabetGamePage,
+      game: window.AlphabetGames,
+      button: document.getElementById("alphabet-listen-button"),
+      focusTarget: alphabetGameTitle,
+      variant: "listen"
+    },
+    alphabetLetterBlaster: {
+      id: "alphabet-letter-blaster",
+      title: "Letter Blaster",
+      practiceSection: "alphabet",
+      practiceTitle: "Alphabet",
+      page: alphabetGamePage,
+      game: window.AlphabetGames,
+      button: document.getElementById("alphabet-letter-blaster-button"),
+      focusTarget: alphabetGameTitle,
+      variant: "letter-blaster"
+    }
+  };
+  const gamesById = Object.fromEntries(Object.values(games).map((game) => [game.id, game]));
+  const gameChains = [
+    [games.soundMatch, games.clock],
+    [games.backpack, games.daysDetective],
+    [games.seasons, games.monthsDetective],
+    [games.alphabetListen, games.alphabetLetterBlaster]
+  ];
+  const asteroidRequiredGames = [
+    games.soundMatch,
+    games.clock,
+    games.backpack,
+    games.daysDetective,
+    games.seasons,
+    games.monthsDetective,
+    games.alphabetListen,
+    games.alphabetLetterBlaster
+  ];
+  const asteroidChallenges = new Map([
+    ["life", { title: "¡Necesitas una vida!", message: "Supera un minijuego para recuperar una vida." }],
+    ["time", { title: "¡Se acabó el tiempo!", message: "Gana un minijuego o usa 1 minuto para continuar." }],
+    ["boost", { title: "¡Reto de potenciador!", message: "Supera un minijuego para activar el potenciador." }]
+  ]);
+
+  let currentSection = "";
+  let currentItems = [];
+  let currentIndex = 0;
+  let practiceAudioReady = false;
+  let activeAudio = null;
+  let playbackId = 0;
+  let returnFocus = null;
+  let minutesReturnFocus = null;
+  let deferredInstallPrompt = null;
+  let pendingGame = null;
+  let asteroidGameApi = null;
+  let activeAsteroidChallenge = null;
+  let previousMistakesRemaining = null;
+  let pendingDashboardUnlockSound = false;
+  let pendingAsteroidUnlockCelebration = false;
+  let hasAsteroidFuelBaseline = false;
+  let asteroidFuelRequestedColumns = 0;
+  let asteroidFuelDisplayedColumns = 0;
+  let asteroidFuelAnimationFrame = 0;
+  let asteroidFuelAnimationId = 0;
+  let asteroidFuelAnimationRunning = false;
+  let asteroidFuelAnimationTargetColumns = 0;
+  let dashboardMusicAudio = null;
+  let dashboardMusicPath = "";
+  let dashboardMusicMuted = false;
+  let dashboardMusicNeedsGesture = false;
+  let dashboardMusicPlayRequest = 0;
+  let dashboardMusicFadeTimer = 0;
+  let asteroidCelebrationId = 0;
+  const pendingUnlockedGameButtons = new Set();
+  const asteroidFuelQueue = [];
+
+  function isDashboardMusicArea() {
+    return !homePage.hidden || (!sectionPage.hidden && detailOverlay.hidden);
+  }
+
+  function updateDashboardMusicControl() {
+    const available = Boolean(dashboardMusicAudio);
+    dashboardMusicToggle.hidden = homePage.hidden;
+    dashboardMusicToggle.disabled = !available;
+    dashboardMusicToggle.classList.toggle("is-muted", dashboardMusicMuted || !available);
+    dashboardMusicToggle.setAttribute("aria-pressed", String(available && !dashboardMusicMuted));
+    dashboardMusicIcon.textContent = dashboardMusicMuted || !available ? "🔇" : "♫";
+    dashboardMusicToggle.setAttribute(
+      "aria-label",
+      !available
+        ? "Configura música de fondo en Admin"
+        : dashboardMusicNeedsGesture
+          ? "Reproducir música de fondo"
+          : dashboardMusicMuted
+            ? "Activar música de fondo"
+            : "Silenciar música de fondo"
+    );
+    dashboardMusicToggle.title = dashboardMusicToggle.getAttribute("aria-label");
+  }
+
+  function cancelDashboardMusicFade() {
+    if (dashboardMusicFadeTimer) {
+      window.clearInterval(dashboardMusicFadeTimer);
+      dashboardMusicFadeTimer = 0;
+      if (dashboardMusicAudio) {
+        dashboardMusicAudio.volume = 0.7;
+      }
+    }
+  }
+
+  function pauseDashboardMusic() {
+    cancelDashboardMusicFade();
+    dashboardMusicPlayRequest += 1;
+    if (dashboardMusicAudio && !dashboardMusicAudio.paused) {
+      dashboardMusicAudio.pause();
+    }
+  }
+
+  function fadeOutDashboardMusic() {
+    const audio = dashboardMusicAudio;
+    if (!audio || dashboardMusicMuted || audio.paused) {
+      return;
+    }
+    if (dashboardMusicFadeTimer) {
+      window.clearInterval(dashboardMusicFadeTimer);
+    }
+    const startVolume = audio.volume;
+    const startedAt = Date.now();
+    dashboardMusicFadeTimer = window.setInterval(() => {
+      if (audio !== dashboardMusicAudio || dashboardMusicMuted) {
+        cancelDashboardMusicFade();
+        return;
+      }
+      const progress = Math.min((Date.now() - startedAt) / 2000, 1);
+      audio.volume = startVolume * (1 - progress);
+      if (progress === 1) {
+        window.clearInterval(dashboardMusicFadeTimer);
+        dashboardMusicFadeTimer = 0;
+        dashboardMusicPlayRequest += 1;
+        audio.pause();
+        audio.volume = 0.7;
+      }
+    }, 40);
+  }
+
+  function startDashboardMusic(restart = false) {
+    const audio = dashboardMusicAudio;
+    if (!audio || !isDashboardMusicArea() || dashboardMusicMuted) {
+      return;
+    }
+    cancelDashboardMusicFade();
+    if (restart) {
+      audio.currentTime = 0;
+      audio.volume = 0.7;
+    }
+    if (!audio.paused) {
+      return;
+    }
+    const requestId = ++dashboardMusicPlayRequest;
+    try {
+      const playback = audio.play();
+      if (!playback || typeof playback.then !== "function") {
+        dashboardMusicNeedsGesture = false;
+        dashboardMusicStatus.hidden = true;
+        updateDashboardMusicControl();
+        return;
+      }
+      playback.then(() => {
+        if (requestId !== dashboardMusicPlayRequest || audio !== dashboardMusicAudio) {
+          return;
+        }
+        dashboardMusicNeedsGesture = false;
+        dashboardMusicStatus.hidden = true;
+        updateDashboardMusicControl();
+      }).catch((error) => {
+        if (requestId !== dashboardMusicPlayRequest || audio !== dashboardMusicAudio) {
+          return;
+        }
+        dashboardMusicNeedsGesture = Boolean(error && error.name === "NotAllowedError");
+        dashboardMusicStatus.textContent = dashboardMusicNeedsGesture
+          ? "Pulsa Música para permitir la reproducción."
+          : "No se pudo reproducir la música. Comprueba el archivo configurado en Admin.";
+        dashboardMusicStatus.hidden = false;
+        updateDashboardMusicControl();
+        if (!dashboardMusicNeedsGesture) {
+          console.error("No se pudo reproducir la música del dashboard.", error);
+        }
+      });
+    } catch (error) {
+      dashboardMusicNeedsGesture = false;
+      dashboardMusicStatus.textContent = "No se pudo reproducir la música. Comprueba el archivo configurado en Admin.";
+      dashboardMusicStatus.hidden = false;
+      updateDashboardMusicControl();
+      console.error("No se pudo reproducir la música del dashboard.", error);
+    }
+  }
+
+  function syncDashboardMusic(restart = false) {
+    const settings = window.EnglishTimeRewards.readSettings();
+    const path = settings.feedbackAudios["dashboard-music"] || "";
+    if (path !== dashboardMusicPath) {
+      pauseDashboardMusic();
+      dashboardMusicPath = path;
+      dashboardMusicAudio = path ? new Audio(path) : null;
+      dashboardMusicNeedsGesture = false;
+      dashboardMusicStatus.hidden = true;
+      if (dashboardMusicAudio) {
+        dashboardMusicAudio.loop = true;
+        dashboardMusicAudio.volume = 0.7;
+        dashboardMusicAudio.preload = "auto";
+        const audio = dashboardMusicAudio;
+        audio.addEventListener("error", () => {
+          if (dashboardMusicAudio !== audio) {
+            return;
+          }
+          dashboardMusicStatus.textContent = "No se pudo cargar la música. Comprueba el archivo configurado en Admin.";
+          dashboardMusicStatus.hidden = false;
+          updateDashboardMusicControl();
+          console.error("No se pudo cargar la música del dashboard.", audio.error);
+        });
+      }
+    }
+
+    updateDashboardMusicControl();
+    if (!isDashboardMusicArea() || dashboardMusicMuted || !dashboardMusicAudio) {
+      if (!dashboardMusicMuted && dashboardMusicAudio && dashboardMusicFadeTimer) {
+        return;
+      }
+      pauseDashboardMusic();
+    } else if (restart || dashboardMusicAudio.paused || dashboardMusicFadeTimer) {
+      startDashboardMusic(restart);
+    }
+  }
+
+  dashboardMusicToggle.addEventListener("click", () => {
+    if (!dashboardMusicAudio) {
+      return;
+    }
+    if (dashboardMusicMuted) {
+      dashboardMusicMuted = false;
+      syncDashboardMusic();
+      return;
+    }
+    if (dashboardMusicNeedsGesture) {
+      dashboardMusicNeedsGesture = false;
+      startDashboardMusic(true);
+      updateDashboardMusicControl();
+      return;
+    }
+    dashboardMusicMuted = true;
+    pauseDashboardMusic();
+    updateDashboardMusicControl();
+  });
+
+  // Mantiene el espacio de la imagen y muestra un marcador si el archivo no existe.
+  function setImage(container, path) {
+    container.replaceChildren();
+    container.classList.remove("image-placeholder");
+
+    const image = document.createElement("img");
+    image.alt = "";
+    image.src = path;
+    image.addEventListener("error", () => {
+      container.replaceChildren(document.createTextNode("✦"));
+      container.classList.add("image-placeholder");
+    }, { once: true });
+    container.append(image);
+  }
+
+  function makeSvg(className, viewBox, label) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", viewBox);
+    svg.setAttribute("class", className);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", label);
+    return svg;
+  }
+
+  function createGreetingCue(cue) {
+    const labels = {
+      meet: "Two people coming together to greet",
+      part: "Two people moving apart to say goodbye",
+      later: "Two people parting and meeting again later"
+    };
+    if (!labels[cue]) {
+      return null;
+    }
+
+    const svg = makeSvg(`greeting-cue cue-${cue}`, "0 0 64 28", labels[cue]);
+    if (cue === "meet") {
+      svg.innerHTML = `
+        <circle cx="9" cy="7" r="4"></circle><path d="M2 25c0-6 3-10 7-10s7 4 7 10"></path>
+        <circle cx="55" cy="7" r="4"></circle><path d="M48 25c0-6 3-10 7-10s7 4 7 10"></path>
+        <path d="M20 20h9m-3-3 3 3-3 3M44 20h-9m3-3-3 3 3 3"></path>`;
+    } else if (cue === "part") {
+      svg.innerHTML = `
+        <circle cx="9" cy="7" r="4"></circle><path d="M2 25c0-6 3-10 7-10s7 4 7 10"></path>
+        <circle cx="55" cy="7" r="4"></circle><path d="M48 25c0-6 3-10 7-10s7 4 7 10"></path>
+        <path d="M30 20h-9m3-3-3 3 3 3M34 20h9m-3-3 3 3-3 3"></path>`;
+    } else {
+      svg.innerHTML = `
+        <circle cx="8" cy="8" r="4"></circle><path d="M1 25c0-6 3-9 7-9s7 3 7 9"></path>
+        <circle cx="56" cy="8" r="4"></circle><path d="M49 25c0-6 3-9 7-9s7 3 7 9"></path>
+        <path d="M21 8a11 11 0 0 1 21 0m-3-3 3 3 3-3"></path>
+        <circle cx="32" cy="20" r="5"></circle><path d="M32 17v3l2 1"></path>`;
+    }
+    return svg;
+  }
+
+  function createTimeArc(activePeriod, showLabels = true) {
+    const svg = makeSvg(
+      `time-arc${activePeriod ? " is-active" : ""}`,
+      "0 0 320 142",
+      "Daily cycle: morning, afternoon, evening, night"
+    );
+    const centerX = 160;
+    const centerY = 120;
+    const outerRadius = 108;
+    const innerRadius = 72;
+    const point = (angle, radius) => {
+      const radians = angle * Math.PI / 180;
+      return {
+        x: centerX + radius * Math.cos(radians),
+        y: centerY - radius * Math.sin(radians)
+      };
+    };
+
+    const widths = [45, 58.5, 31.5, 45];
+    let angle = 180;
+    periods.forEach((period, index) => {
+      const startAngle = angle;
+      const endAngle = startAngle - widths[index];
+      angle = endAngle;
+      const outerStart = point(startAngle, outerRadius);
+      const outerEnd = point(endAngle, outerRadius);
+      const innerEnd = point(endAngle, innerRadius);
+      const innerStart = point(startAngle, innerRadius);
+      const segment = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      segment.setAttribute(
+        "d",
+        `M ${outerStart.x} ${outerStart.y} A ${outerRadius} ${outerRadius} 0 0 1 ${outerEnd.x} ${outerEnd.y} L ${innerEnd.x} ${innerEnd.y} A ${innerRadius} ${innerRadius} 0 0 0 ${innerStart.x} ${innerStart.y} Z`
+      );
+      segment.setAttribute("class", `time-segment period-${period.color}${activePeriod === period.id ? " is-current" : ""}`);
+      svg.append(segment);
+
+      if (showLabels) {
+        const labelPoint = point((startAngle + endAngle) / 2, 88);
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", String(labelPoint.x));
+        label.setAttribute("y", String(labelPoint.y));
+        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("dominant-baseline", "middle");
+        label.setAttribute("class", "time-label");
+        label.textContent = period.label;
+        svg.append(label);
+      }
+    });
+    updatePracticeConnections();
+
+    const horizon = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    horizon.setAttribute("d", "M 50 120 H 270");
+    horizon.setAttribute("class", "time-horizon");
+    svg.append(horizon);
+    const sun = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    sun.setAttribute("cx", "160");
+    sun.setAttribute("cy", "120");
+    sun.setAttribute("r", "7");
+    sun.setAttribute("class", "time-sun");
+    svg.append(sun);
+    return svg;
+  }
+
+  function createDayIcon(isWeekend) {
+    const svg = makeSvg("day-icon", "0 0 24 24", isWeekend ? "Weekend sun" : "School building");
+    svg.setAttribute("aria-hidden", "true");
+    svg.removeAttribute("role");
+    svg.removeAttribute("aria-label");
+    if (isWeekend) {
+      svg.innerHTML = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"></path>';
+    } else {
+      svg.innerHTML = '<path d="m3 10 9-7 9 7v11H3zM8 21v-7h8v7M7 11h.01M12 11h.01M17 11h.01"></path>';
+    }
+    return svg;
+  }
+
+  function createGuideCaption(icon, label, className) {
+    const caption = document.createElement("div");
+    caption.className = `guide-caption ${className || ""}`;
+    if (icon instanceof SVGElement) {
+      caption.append(icon);
+    } else {
+      const symbol = document.createElement("span");
+      symbol.className = "guide-symbol";
+      symbol.textContent = icon;
+      symbol.setAttribute("aria-hidden", "true");
+      caption.append(symbol);
+    }
+    const text = document.createElement("span");
+    text.textContent = label;
+    caption.append(text);
+    return caption;
+  }
+
+  function createWeekGuide(activePosition, showLegend) {
+    const guide = document.createElement("div");
+    guide.className = "week-guide";
+    const track = document.createElement("div");
+    track.className = "week-track";
+
+    weekDays.forEach((day, index) => {
+      const position = index + 1;
+      const isWeekend = position === 1 || position === 7;
+      const step = document.createElement("div");
+      step.className = `week-step${isWeekend ? " is-weekend" : ""}${activePosition === position ? " is-current" : ""}`;
+      step.setAttribute("aria-label", `${position}: ${day.name}${isWeekend ? ", weekend" : ", school day"}`);
+      const number = document.createElement("span");
+      number.className = "week-number";
+      number.textContent = String(position);
+      const name = document.createElement("span");
+      name.className = "week-day";
+      name.textContent = day.short;
+      step.append(number, name);
+      track.append(step);
+    });
+    guide.append(track);
+
+    if (showLegend) {
+      const legend = document.createElement("div");
+      legend.className = "guide-legend";
+      legend.append(
+        createGuideCaption(createDayIcon(false), "School"),
+        createGuideCaption(createDayIcon(true), "Weekend", "legend-weekend")
+      );
+      guide.append(legend);
+    }
+    return guide;
+  }
+
+  function createMonthGuide(activePosition, showLegend) {
+    const guide = document.createElement("div");
+    guide.className = "month-guide";
+    const track = document.createElement("div");
+    track.className = "month-track";
+    WORDS.months.forEach((month, index) => {
+      const position = index + 1;
+      const dot = document.createElement("span");
+      dot.className = `month-dot season-${month.season}${activePosition === position ? " is-current" : ""}`;
+      dot.setAttribute("aria-label", `${month.texto}, month ${position}`);
+      dot.textContent = String(position);
+      track.append(dot);
+    });
+    guide.append(track);
+
+    if (showLegend) {
+      const legend = document.createElement("div");
+      legend.className = "season-legend";
+      Object.entries(seasons).forEach(([key, season]) => {
+        const chip = document.createElement("span");
+        chip.className = `season-chip season-${key}`;
+        const icon = document.createElement("span");
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = season.icon;
+        const label = document.createElement("span");
+        label.textContent = season.en;
+        chip.append(icon, label);
+        legend.append(chip);
+      });
+      guide.append(legend);
+    }
+    return guide;
+  }
+
+  // Detiene tanto el archivo de audio como cualquier pronunciación anterior.
+  function stopPlayback() {
+    playbackId += 1;
+    if (activeAudio) {
+      activeAudio.onerror = null;
+      activeAudio.onended = null;
+      activeAudio.pause();
+      activeAudio.currentTime = 0;
+      activeAudio = null;
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function speakWord(text, onComplete, onStarted) {
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+      if (onComplete) {
+        onComplete(false);
+      }
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = 0.88;
+    if (onStarted) {
+      utterance.addEventListener("start", onStarted, { once: true });
+    }
+    if (onComplete) {
+      utterance.addEventListener("end", () => onComplete(true), { once: true });
+      utterance.addEventListener("error", () => onComplete(false), { once: true });
+    }
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function playSpeech(text, onComplete, onStarted) {
+    stopPlayback();
+    const thisPlayback = playbackId;
+    speakWord(text, (played) => {
+      if (thisPlayback === playbackId && onComplete) {
+        onComplete(played);
+      }
+    }, () => {
+      if (thisPlayback === playbackId && onStarted) {
+        onStarted();
+      }
+    });
+  }
+
+  // Si no se solicita fallback, el juego informa que falta la grabación en vez de hablarla.
+  function playWord(item, onComplete, onStarted, options = {}) {
+    stopPlayback();
+    const thisPlayback = playbackId;
+    const audio = new Audio(item.audio);
+    let fallbackUsed = false;
+    let completed = false;
+    let started = false;
+    activeAudio = audio;
+    const markStarted = () => {
+      if (started || thisPlayback !== playbackId) {
+        return;
+      }
+      started = true;
+      if (onStarted) {
+        onStarted();
+      }
+    };
+    const complete = (played) => {
+      if (completed || thisPlayback !== playbackId) {
+        return;
+      }
+      completed = true;
+      if (played) {
+        markStarted();
+      }
+      if (onComplete) {
+        onComplete(played);
+      }
+    };
+
+    const useSpeechFallback = () => {
+      if (fallbackUsed || thisPlayback !== playbackId) {
+        return;
+      }
+
+      fallbackUsed = true;
+      activeAudio = null;
+      if (options.allowSpeechFallback === false) {
+        complete(false);
+        return;
+      }
+      speakWord(item.texto, complete, markStarted);
+    };
+
+    audio.addEventListener("error", useSpeechFallback, { once: true });
+    audio.addEventListener("playing", markStarted, { once: true });
+    audio.addEventListener("ended", () => {
+      if (activeAudio === audio) {
+        activeAudio = null;
+      }
+      complete(true);
+    }, { once: true });
+    try {
+      const playRequest = audio.play();
+      if (playRequest && typeof playRequest.then === "function") {
+        playRequest.then(markStarted, useSpeechFallback);
+      }
+    } catch (error) {
+      console.error(`No se pudo reproducir el audio de ${item.texto}.`, error);
+      useSpeechFallback();
+    }
+  }
+
+  function playLetter(letter, onComplete, onStarted, options = {}) {
+    const audioMap = window.EnglishTimeRewards.readSettings().asteroid.audioMap;
+    const audio = audioMap[`letter${letter}`];
+    if (audio) {
+      playWord({ texto: letter, audio }, onComplete, onStarted, options);
+      return;
+    }
+
+    if (options.allowSpeechFallback === false) {
+      stopPlayback();
+      if (onComplete) {
+        onComplete(false);
+      }
+      return;
+    }
+    playSpeech(letter, onComplete, onStarted);
+  }
+
+  function makeWordCard(item, index, className) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `word-card ${className}`;
+    if (className === "day-card" && item.weekend) {
+      button.classList.add("weekend-day");
+    }
+    if (item.season) {
+      button.classList.add(`season-${item.season}`);
+    }
+    button.dataset.index = String(index);
+
+    const art = document.createElement("span");
+    art.className = "card-art image-placeholder";
+    art.setAttribute("aria-hidden", "true");
+    if (className === "alphabet-card") {
+      art.classList.add("alphabet-card-letter");
+      art.textContent = item.texto;
+    } else {
+      art.textContent = "✦";
+      setImage(art, item.imagen);
+    }
+
+    const label = document.createElement("span");
+    label.className = "card-label";
+    label.textContent = className === "alphabet-card"
+      ? `${item.texto} · ${item.example}`
+      : item.texto;
+    button.append(art, label);
+
+    if (className === "greeting-card" && item.cue) {
+      const cue = createGreetingCue(item.cue);
+      if (cue) {
+        button.append(cue);
+      }
+    }
+
+    if (className === "day-card") {
+      const position = document.createElement("span");
+      position.className = "card-position";
+      position.textContent = String(item.position || index + 1);
+      position.setAttribute("aria-label", `Day ${item.position || index + 1} of 7`);
+      const kind = document.createElement("span");
+      kind.className = `day-kind${item.weekend ? " is-weekend" : ""}`;
+      kind.append(createDayIcon(Boolean(item.weekend)));
+      const kindLabel = document.createElement("span");
+      kindLabel.textContent = item.weekend ? "Weekend" : "School";
+      kind.append(kindLabel);
+      button.append(position, kind);
+    }
+
+    if (className === "month-card") {
+      const season = seasons[item.season];
+      const meta = document.createElement("span");
+      meta.className = `month-card-meta season-${item.season}`;
+      const position = document.createElement("span");
+      position.className = "month-position";
+      position.textContent = String(item.position || index + 1).padStart(2, "0");
+      position.setAttribute("aria-label", `Month ${item.position || index + 1} of 12`);
+      const icon = document.createElement("span");
+      icon.className = "month-season-icon";
+      icon.textContent = season.icon;
+      icon.setAttribute("aria-label", season.en);
+      meta.append(position, icon);
+      button.append(meta);
+    }
+    button.addEventListener("click", () => openDetail(index, button));
+    return button;
+  }
+
+  function renderWords(section) {
+    wordList.replaceChildren();
+
+    if (section === "alphabet") {
+      wordList.className = "word-list alphabet-list";
+      const cards = document.createElement("div");
+      cards.className = "alphabet-card-grid";
+      currentItems.forEach((item, index) => {
+        cards.append(makeWordCard(item, index, "alphabet-card"));
+      });
+      wordList.append(cards);
+      return;
+    }
+
+    if (section === "greetings") {
+      wordList.className = "word-list greetings-list";
+      const cards = document.createElement("div");
+      cards.className = "greeting-card-grid";
+      currentItems.forEach((item, index) => {
+        cards.append(makeWordCard(item, index, "greeting-card"));
+      });
+      wordList.append(cards);
+      return;
+    }
+
+    if (section === "days") {
+      wordList.className = "word-list days-list";
+      currentItems.forEach((item, index) => {
+        wordList.append(makeWordCard(item, index, "day-card"));
+      });
+      return;
+    }
+
+    wordList.className = "word-list month-list";
+    currentItems.forEach((item, index) => {
+      wordList.append(makeWordCard(item, index, "month-card"));
+    });
+  }
+
+  function renderSectionGuide(section) {
+    sectionGuide.replaceChildren();
+    sectionGuide.className = `section-guide ${section}-guide`;
+    if (section === "greetings") {
+      sectionGuide.append(createTimeArc(""));
+    } else if (section === "days") {
+      sectionGuide.append(createWeekGuide(null, true));
+    } else if (section === "months") {
+      sectionGuide.append(createMonthGuide(null, true));
+    } else if (section === "alphabet") {
+      const guide = document.createElement("div");
+      guide.className = "alphabet-reference-guide";
+      guide.setAttribute("aria-label", "Alphabet A to Z");
+      currentItems.forEach((item) => {
+        const letter = document.createElement("span");
+        letter.textContent = item.texto;
+        guide.append(letter);
+      });
+      sectionGuide.append(guide);
+    }
+  }
+
+  function openSection(section) {
+    stopPlayback();
+    window.BackpackBallGame.stop();
+    window.ClockScannerGame.stop();
+    window.SeasonsElevatorGame.stop();
+    window.MissingDataGame.stop();
+    window.AlphabetGames.stop();
+    homePracticeStatus.hidden = true;
+    mistakesCounter.hidden = true;
+    practiceAudioReady = false;
+    currentSection = section;
+    currentItems = WORDS[section];
+    sectionTitle.textContent = sectionTitles[section];
+    updatePracticeStatus(section);
+    renderSectionGuide(section);
+    renderWords(section);
+    pauseAsteroidFuelAnimation();
+    homePage.hidden = true;
+    backpackGamePage.hidden = true;
+    clockScannerPage.hidden = true;
+    seasonsElevatorPage.hidden = true;
+    detectivePage.hidden = true;
+    alphabetGamePage.hidden = true;
+    sectionPage.hidden = false;
+    syncDashboardMusic();
+    backButton.hidden = false;
+    backButton.focus();
+  }
+
+  function openHome() {
+    if (asteroidGameApi && (activeAsteroidChallenge || !asteroidGamePage.hidden)) {
+      activeAsteroidChallenge = null;
+      asteroidChallengeOverlay.hidden = true;
+      window.AsteroidGame.destroy();
+      asteroidGameApi = null;
+    }
+    stopPlayback();
+    window.BackpackBallGame.stop();
+    window.ClockScannerGame.stop();
+    window.SeasonsElevatorGame.stop();
+    window.MissingDataGame.stop();
+    window.AlphabetGames.stop();
+    gameModeOverlay.hidden = true;
+    pendingGame = null;
+    detailOverlay.hidden = true;
+    sectionPage.hidden = true;
+    practiceStatus.hidden = true;
+    mistakesCounter.hidden = true;
+    backpackGamePage.hidden = true;
+    clockScannerPage.hidden = true;
+    seasonsElevatorPage.hidden = true;
+    detectivePage.hidden = true;
+    alphabetGamePage.hidden = true;
+    asteroidGamePage.hidden = true;
+    asteroidChallengeOverlay.hidden = true;
+    asteroidResult.hidden = true;
+    homePage.hidden = false;
+    backButton.hidden = true;
+    currentSection = "";
+    currentItems = [];
+    sectionGuide.replaceChildren();
+    updateGameProgression();
+    syncDashboardMusic(true);
+    document.querySelector(".topic-button").focus();
+  }
+
+  function updatePracticeStatus(section, completed = false) {
+    practiceStatus.classList.toggle("is-unlocked", completed);
+    if (completed) {
+      const total = WORDS[section].length;
+      practiceStatus.textContent = section === "alphabet"
+        ? `Alphabet complete! You explored and heard all ${total} letters. Both games are unlocked.`
+        : `Practice complete: ${total}/${total} ${sectionTitles[section]} items heard. Your games are unlocked.`;
+      practiceStatus.hidden = false;
+      return;
+    }
+    if (!window.EnglishTimeRewards.hasPracticeRequirement(section)) {
+      practiceStatus.hidden = true;
+      return;
+    }
+    const total = WORDS[section].length;
+    const reviewed = window.EnglishTimeRewards.getPracticeProgress(
+      section,
+      WORDS[section].map((item) => item.id)
+    );
+    practiceStatus.textContent = section === "alphabet"
+      ? `Explore and listen to all 26 letters to unlock the games (${reviewed}/${total}).`
+      : `Practice required: listen to every word to unlock the game (${reviewed}/${total}).`;
+    practiceStatus.hidden = false;
+  }
+
+  function playPracticeItem(item) {
+    const section = currentSection;
+    const itemIds = currentItems.map((practiceItem) => practiceItem.id);
+    let recorded = false;
+    const recordPracticeItem = () => {
+      if (recorded
+        || currentSection !== section
+        || !window.EnglishTimeRewards.hasPracticeRequirement(section)) {
+        return;
+      }
+      recorded = true;
+      const completed = window.EnglishTimeRewards.recordPractice(section, item.id, itemIds);
+      updatePracticeStatus(section, completed);
+    };
+    practiceAudioReady = false;
+    updatePracticeNavigation();
+    const onComplete = (played) => {
+      if (currentSection !== section) {
+        return;
+      }
+      practiceAudioReady = true;
+      updatePracticeNavigation();
+      if (!played) {
+        practiceStatus.textContent = "The audio could not be played. Try listening again.";
+        return;
+      }
+      recordPracticeItem();
+    };
+    if (section === "alphabet") {
+      playLetter(item.texto, onComplete, recordPracticeItem);
+    } else {
+      playWord(item, onComplete, recordPracticeItem);
+    }
+  }
+
+  function requestGame(game) {
+    if (!isGameAvailable(game)) {
+      const chain = gameChains.find((items) => items.includes(game));
+      const firstIncomplete = chain && chain.find((item) => !isGameCompleted(item));
+      const requestedIndex = chain ? chain.indexOf(game) : -1;
+      const pendingSteps = [];
+      if (chain && requestedIndex > 0) {
+        chain.slice(0, requestedIndex).filter((item) => !isGameCompleted(item)).forEach((item) => {
+          if (window.EnglishTimeRewards.hasGamePracticeRequirement(item.id)) {
+            pendingSteps.push(document.querySelector(`.topic-button[data-section="${item.practiceSection}"]`));
+          }
+          pendingSteps.push(item.button);
+        });
+      }
+      const prerequisite = firstIncomplete || game;
+      const needsPractice = window.EnglishTimeRewards.hasGamePracticeRequirement(prerequisite.id);
+      if (needsPractice) {
+        pendingSteps.push(document.querySelector(`.topic-button[data-section="${prerequisite.practiceSection}"]`));
+      }
+      if (!pendingSteps.length) {
+        pendingSteps.push(prerequisite.button);
+      }
+      notifyBlocked(pendingSteps);
+      homePracticeStatus.textContent = needsPractice
+        ? `Complete Practice: ${prerequisite.practiceTitle} to unlock ${prerequisite.title}.`
+        : `Complete the previous game in this path to unlock ${game.title}.`;
+      homePracticeStatus.hidden = false;
+      return;
+    }
+    homePracticeStatus.hidden = true;
+    pendingGame = game;
+    showGameMode(game);
+  }
+
+  function showGameMode(game) {
+    gameModeTitle.textContent = `${game.title}: choose your mode`;
+    const detectiveModes = [games.daysDetective.id, games.monthsDetective.id];
+    hardGameModeButton.hidden = game.id !== games.clock.id && !detectiveModes.includes(game.id);
+    hardGameModeButton.querySelector("span").textContent = detectiveModes.includes(game.id)
+      ? "Numbers hidden in the reference"
+      : "No hint first · listen to your choice";
+    gameModeOverlay.hidden = false;
+    normalGameModeButton.focus();
+  }
+
+  function shakePrerequisites(elements) {
+    [...new Set(elements.filter(Boolean))].forEach((element) => {
+      element.classList.remove("is-missing-prerequisite");
+      void element.offsetWidth;
+      element.classList.add("is-missing-prerequisite");
+      element.addEventListener("animationend", (event) => {
+        if (event.target === element && event.animationName === "missing-prerequisite-shake") {
+          element.classList.remove("is-missing-prerequisite");
+        }
+      }, { once: true });
+    });
+  }
+
+  function notifyBlocked(elements) {
+    shakePrerequisites(elements);
+    if (typeof navigator.vibrate === "function") {
+      navigator.vibrate(90);
+    }
+    window.EnglishTimeRewards.playBlockedFeedback();
+  }
+
+  function setButtonCue(button, className, label) {
+    button.classList.remove("is-practice-required", "is-game-unlocked", "is-game-completed");
+    button.classList.add(className);
+    let cue = button.querySelector(".game-state-cue");
+    if (!cue) {
+      cue = document.createElement("span");
+      cue.className = "game-state-cue";
+      cue.setAttribute("aria-hidden", "true");
+      button.append(cue);
+    }
+    cue.textContent = label;
+  }
+
+  function setGameLockOverlay(button) {
+    button.querySelectorAll(".dashboard-unlock-overlay").forEach((overlay) => overlay.remove());
+    button.classList.remove("is-dashboard-unlocking", "is-asteroid-unlocking");
+    if (button === asteroidGameButton) {
+      asteroidGroup.classList.remove("is-unlocking");
+    }
+    button.disabled = false;
+    let overlay = button.querySelector(".game-lock-overlay:not(.dashboard-unlock-overlay)");
+    if (overlay) {
+      return;
+    }
+    overlay = document.createElement("span");
+    overlay.className = "game-lock-overlay";
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.innerHTML = '<span class="lock-padlock">🔒</span>';
+    button.append(overlay);
+  }
+
+  function removeGameLockOverlay(button) {
+    const overlay = button.querySelector(".game-lock-overlay:not(.dashboard-unlock-overlay)");
+    if (!overlay) {
+      return;
+    }
+    overlay.classList.add("is-unlocking");
+    const removeOverlay = () => overlay.remove();
+    overlay.addEventListener("animationend", removeOverlay, { once: true });
+    window.setTimeout(removeOverlay, 600);
+  }
+
+  function isGameCompleted(game) {
+    return window.EnglishTimeRewards.isGameCompleted(game.id);
+  }
+
+  function isGameAvailable(game) {
+    if (isGameCompleted(game)) {
+      return true;
+    }
+    const chain = gameChains.find((items) => items.includes(game));
+    if (!chain) {
+      return false;
+    }
+    const firstIncomplete = chain.find((item) => !isGameCompleted(item));
+    return firstIncomplete === game
+      && !window.EnglishTimeRewards.hasGamePracticeRequirement(game.id);
+  }
+
+  function addRewardBadge(game) {
+    if (!game.button.querySelector(".game-reward-badge")) {
+      const badge = document.createElement("span");
+      badge.className = "game-reward-badge";
+      game.button.append(badge);
+    }
+    const settings = window.EnglishTimeRewards.readSettings();
+    const minutes = Number.isInteger(settings.gameMinutes[game.id])
+      ? settings.gameMinutes[game.id]
+      : settings.defaultMinutes;
+    game.button.querySelector(".game-reward-badge").textContent = `🏆 +${minutes} min`;
+  }
+
+  function updateGameProgression() {
+    const rewards = window.EnglishTimeRewards;
+    gameChains.forEach((chain) => {
+      const firstIncomplete = chain.find((game) => !isGameCompleted(game));
+      const hasCompletedGame = chain.some(isGameCompleted);
+      if (firstIncomplete
+        && hasCompletedGame
+        && rewards.hasGamePracticeRequirement(firstIncomplete.id)
+        && !rewards.isPracticeRetryRequired(firstIncomplete.id)) {
+        const cleared = rewards.clearPracticeRequirement(firstIncomplete.id);
+        if (!cleared) {
+          homePracticeStatus.textContent = `No se pudo guardar el desbloqueo de ${firstIncomplete.title}.`;
+          homePracticeStatus.hidden = false;
+        }
+      }
+      if (firstIncomplete
+        && !hasCompletedGame
+        && !rewards.hasGamePracticeRequirement(firstIncomplete.id)
+        && !rewards.isGamePracticeUnlocked(firstIncomplete.id)) {
+        const saved = rewards.requirePractice(firstIncomplete.id, firstIncomplete.practiceSection);
+        if (!saved) {
+          homePracticeStatus.textContent = `No se pudo guardar el bloqueo de práctica para ${firstIncomplete.title}.`;
+          homePracticeStatus.hidden = false;
+        }
+      }
+
+      chain.forEach((game) => {
+        const completed = isGameCompleted(game);
+        const locked = !completed && !isGameAvailable(game);
+        const wasLocked = game.button.classList.contains("is-game-locked");
+        game.button.classList.toggle("is-game-completed", completed);
+        game.button.classList.toggle("is-game-locked", locked);
+        game.button.classList.toggle("is-game-unlocked", !locked && !completed);
+        if (wasLocked && !locked && !completed) {
+          pendingUnlockedGameButtons.add(game.button);
+          pendingDashboardUnlockSound = true;
+        }
+        if (completed) {
+          game.button.setAttribute("aria-label", `${game.title}. Done!`);
+          setButtonCue(game.button, "is-game-completed", "✓ Done!");
+          removeGameLockOverlay(game.button);
+        } else if (locked) {
+          game.button.setAttribute(
+            "aria-label",
+            `${game.title}. ${rewards.hasGamePracticeRequirement(game.id)
+              ? `Complete Practice: ${game.practiceTitle} to unlock.`
+              : "Complete the previous game to unlock."}`
+          );
+          const cue = game.button.querySelector(".game-state-cue");
+          if (cue) {
+            cue.remove();
+          }
+          setButtonCue(
+            game.button,
+            "is-game-locked",
+            rewards.hasGamePracticeRequirement(game.id) ? "Falta práctica" : "Falta el anterior"
+          );
+          setGameLockOverlay(game.button);
+        } else {
+          game.button.removeAttribute("aria-label");
+          const cue = game.button.querySelector(".game-state-cue");
+          if (cue) {
+            cue.remove();
+          }
+          removeGameLockOverlay(game.button);
+        }
+        addRewardBadge(game);
+      });
+
+      const practiceButton = document.querySelector(`.topic-button[data-section="${chain[0].practiceSection}"]`);
+      const practiceRequired = Boolean(firstIncomplete
+        && rewards.hasGamePracticeRequirement(firstIncomplete.id));
+      if (practiceButton) {
+        if (practiceRequired) {
+          setButtonCue(practiceButton, "is-practice-required", "⬅ Practice");
+        } else {
+          practiceButton.classList.remove("is-practice-required");
+          const cue = practiceButton.querySelector(".game-state-cue");
+          if (cue) {
+            cue.remove();
+          }
+        }
+      }
+    });
+    updateAsteroidAccess();
+    updatePracticeConnections();
+    showDashboardUnlockCelebration();
+  }
+
+  function updatePracticeConnections() {
+    practiceLinks.replaceChildren();
+    const menuBounds = topicMenu.getBoundingClientRect();
+    practiceLinks.setAttribute("viewBox", `0 0 ${menuBounds.width} ${menuBounds.height}`);
+    if (!menuBounds.width || !menuBounds.height) {
+      return;
+    }
+    const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    ["greetings", "days", "months", "alphabet"].forEach((section) => {
+      const marker = document.createElementNS("http://www.w3.org/2000/svg", "marker");
+      marker.setAttribute("id", `practice-arrow-${section}`);
+      marker.setAttribute("viewBox", "0 0 8 8");
+      marker.setAttribute("refX", "7");
+      marker.setAttribute("refY", "4");
+      marker.setAttribute("markerWidth", "8");
+      marker.setAttribute("markerHeight", "8");
+      marker.setAttribute("orient", "auto");
+      marker.setAttribute("markerUnits", "userSpaceOnUse");
+      const arrow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      arrow.setAttribute("d", "M 0 0 L 8 4 L 0 8 Z");
+      arrow.setAttribute("class", `practice-link-arrow practice-link-arrow-${section}`);
+      marker.append(arrow);
+      defs.append(marker);
+    });
+    practiceLinks.append(defs);
+    const drawLink = (source, target, section, completed) => {
+      if (!source || !target) {
+        return;
+      }
+      const sourceBounds = source.getBoundingClientRect();
+      const targetBounds = target.getBoundingClientRect();
+      const startX = sourceBounds.left + sourceBounds.width / 2 - menuBounds.left;
+      const startY = sourceBounds.bottom - menuBounds.top;
+      const endX = targetBounds.left + targetBounds.width / 2 - menuBounds.left;
+      const endY = targetBounds.top - menuBounds.top;
+      const bend = Math.max(12, (endY - startY) * 0.45);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", `M ${startX} ${startY} C ${startX} ${startY + bend}, ${endX} ${endY - bend}, ${endX} ${endY}`);
+      path.setAttribute("pathLength", "1");
+      path.setAttribute("class", `practice-link practice-link-${section}`);
+      path.classList.toggle("is-completed", completed);
+      path.setAttribute("marker-end", `url(#practice-arrow-${section})`);
+      practiceLinks.append(path);
+    };
+    gameChains.forEach((chain) => {
+      const practiceButton = document.querySelector(`.topic-button[data-section="${chain[0].practiceSection}"]`);
+      drawLink(
+        practiceButton,
+        chain[0].button,
+        chain[0].practiceSection,
+        isGameAvailable(chain[0]) || isGameCompleted(chain[0])
+      );
+      chain.slice(1).forEach((game, index) => {
+        drawLink(chain[index].button, game.button, game.practiceSection, isGameCompleted(chain[index]));
+      });
+    });
+  }
+
+  function getAsteroidColumnProgress() {
+    const requiredGames = new Set(window.EnglishTimeRewards.readSettings().asteroid.requiredGames);
+    const columnStates = gameChains.map((chain) => {
+      const games = chain.filter((game) => requiredGames.has(game.id));
+      const completedCount = games.filter(isGameCompleted).length;
+      return {
+        section: chain[0].practiceSection,
+        games,
+        completedCount,
+        configured: games.length > 0,
+        completed: games.length > 0 && completedCount === games.length
+      };
+    });
+    return {
+      completedColumns: columnStates.filter((column) => column.completed).length,
+      configuredColumnCount: columnStates.filter((column) => column.configured).length,
+      columns: columnStates,
+      incompleteColumns: columnStates
+        .filter((column) => column.configured && !column.completed)
+        .map((column) => column.games)
+    };
+  }
+
+  function setAsteroidFuelLevel(percent) {
+    const level = Math.max(0, Math.min(100, Math.round(percent)));
+    asteroidFuelFill.style.transform = `scaleY(${level / 100})`;
+    asteroidFuelPercent.textContent = `${level}%`;
+    asteroidFuelTank.setAttribute("aria-valuenow", String(level));
+    asteroidFuelTank.setAttribute("aria-valuetext", `Combustible al ${level} por ciento`);
+  }
+
+  function pauseAsteroidFuelAnimation() {
+    if (!asteroidFuelAnimationRunning) {
+      return;
+    }
+    asteroidFuelAnimationId += 1;
+    if (asteroidFuelAnimationFrame) {
+      window.cancelAnimationFrame(asteroidFuelAnimationFrame);
+    }
+    asteroidFuelAnimationFrame = 0;
+    asteroidFuelAnimationRunning = false;
+    asteroidFuelQueue.unshift(asteroidFuelAnimationTargetColumns);
+    asteroidFuelAnimationTargetColumns = 0;
+    asteroidFuelSystem.classList.remove("is-refueling");
+    setAsteroidFuelLevel(asteroidFuelDisplayedColumns * 50);
+  }
+
+  function queueAsteroidFuelRefill(completedColumns) {
+    const targetColumns = Math.min(completedColumns, 2);
+    if (!hasAsteroidFuelBaseline) {
+      hasAsteroidFuelBaseline = true;
+      asteroidFuelRequestedColumns = targetColumns;
+      asteroidFuelDisplayedColumns = targetColumns;
+      setAsteroidFuelLevel(targetColumns * 50);
+      return;
+    }
+
+    if (targetColumns < asteroidFuelRequestedColumns) {
+      asteroidFuelAnimationId += 1;
+      if (asteroidFuelAnimationFrame) {
+        window.cancelAnimationFrame(asteroidFuelAnimationFrame);
+      }
+      asteroidFuelAnimationFrame = 0;
+      asteroidFuelAnimationRunning = false;
+      asteroidFuelAnimationTargetColumns = 0;
+      asteroidFuelQueue.length = 0;
+      asteroidFuelRequestedColumns = targetColumns;
+      asteroidFuelDisplayedColumns = targetColumns;
+      asteroidFuelSystem.classList.remove("is-refueling");
+      setAsteroidFuelLevel(targetColumns * 50);
+      return;
+    }
+
+    for (let nextColumn = asteroidFuelRequestedColumns + 1; nextColumn <= targetColumns; nextColumn += 1) {
+      asteroidFuelQueue.push(nextColumn);
+    }
+    asteroidFuelRequestedColumns = targetColumns;
+  }
+
+  function animateNextAsteroidFuelRefill() {
+    if (homePage.hidden || asteroidFuelAnimationRunning || !asteroidFuelQueue.length) {
+      return;
+    }
+
+    const nextColumn = asteroidFuelQueue.shift();
+    const startLevel = asteroidFuelDisplayedColumns * 50;
+    const targetLevel = nextColumn * 50;
+    const animationId = ++asteroidFuelAnimationId;
+    const startedAt = window.performance.now();
+    asteroidFuelAnimationRunning = true;
+    asteroidFuelAnimationTargetColumns = nextColumn;
+    asteroidFuelSystem.classList.remove("is-refueling");
+    void asteroidFuelSystem.offsetWidth;
+    asteroidFuelSystem.classList.add("is-refueling");
+
+    const animate = (timestamp) => {
+      if (animationId !== asteroidFuelAnimationId) {
+        return;
+      }
+      const progress = Math.min((timestamp - startedAt) / 4200, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setAsteroidFuelLevel(startLevel + (targetLevel - startLevel) * eased);
+      if (progress < 1) {
+        asteroidFuelAnimationFrame = window.requestAnimationFrame(animate);
+        return;
+      }
+
+      asteroidFuelAnimationFrame = 0;
+      asteroidFuelDisplayedColumns = nextColumn;
+      asteroidFuelAnimationRunning = false;
+      asteroidFuelAnimationTargetColumns = 0;
+      asteroidFuelSystem.classList.remove("is-refueling");
+      setAsteroidFuelLevel(targetLevel);
+      if (asteroidFuelQueue.length) {
+        animateNextAsteroidFuelRefill();
+      } else {
+        updateGameProgression();
+      }
+    };
+    asteroidFuelAnimationFrame = window.requestAnimationFrame(animate);
+  }
+
+  function updateAsteroidAccess() {
+    const asteroidSettings = window.EnglishTimeRewards.readSettings().asteroid;
+    const progress = getAsteroidColumnProgress();
+    const wasLocked = asteroidGameButton.classList.contains("is-game-locked");
+    queueAsteroidFuelRefill(progress.completedColumns);
+    const fuelUnlockPending = !asteroidSettings.allowDirectAccess
+      && progress.completedColumns >= 2
+      && (asteroidFuelDisplayedColumns < 2 || asteroidFuelAnimationRunning || asteroidFuelQueue.length > 0);
+    const unlocked = asteroidSettings.allowDirectAccess
+      || (progress.completedColumns >= 2 && !fuelUnlockPending);
+    asteroidGroup.classList.toggle("has-completed-column", progress.completedColumns > 0);
+    asteroidGroup.classList.toggle("is-asteroid-unlocked", unlocked);
+    asteroidGameButton.classList.toggle("is-game-locked", !unlocked);
+    asteroidGameButton.classList.toggle("is-game-unlocked", unlocked);
+    asteroidGameButton.querySelector(".topic-label").textContent = unlocked
+      ? "▶ JUGAR"
+      : "Asteroids · Gran Juego";
+    if (unlocked) {
+      asteroidGameButton.setAttribute("aria-label", "Asteroids · Gran Juego. Desbloqueado.");
+      removeGameLockOverlay(asteroidGameButton);
+      if (wasLocked) {
+        pendingAsteroidUnlockCelebration = true;
+        pendingDashboardUnlockSound = true;
+      }
+    } else {
+      asteroidGameButton.setAttribute(
+        "aria-label",
+        fuelUnlockPending
+          ? "Asteroids · Gran Juego. El combustible se está recargando."
+          : "Asteroids · Gran Juego. Completa dos columnas para desbloquear."
+      );
+      setGameLockOverlay(asteroidGameButton);
+    }
+    animateNextAsteroidFuelRefill();
+  }
+
+  function showDashboardUnlockCelebration() {
+    if (homePage.hidden) {
+      return;
+    }
+
+    const buttonsToUnlock = [...pendingUnlockedGameButtons]
+      .filter((button) => !button.classList.contains("is-game-locked")
+        && !button.classList.contains("is-game-completed"));
+    pendingUnlockedGameButtons.clear();
+    const asteroidJustUnlocked = pendingAsteroidUnlockCelebration
+      && asteroidGameButton.classList.contains("is-game-unlocked");
+    if (asteroidJustUnlocked) {
+      pendingAsteroidUnlockCelebration = false;
+      buttonsToUnlock.push(asteroidGameButton);
+    }
+    const playUnlockSound = pendingDashboardUnlockSound && buttonsToUnlock.length > 0;
+    if (!buttonsToUnlock.length && !playUnlockSound) {
+      return;
+    }
+    pendingDashboardUnlockSound = false;
+
+    const celebrationId = ++asteroidCelebrationId;
+    document.querySelectorAll(".dashboard-unlock-overlay").forEach((overlay) => {
+      const button = overlay.closest(".topic-button");
+      overlay.remove();
+      if (button) {
+        button.disabled = button.classList.contains("is-game-locked");
+        button.classList.remove("is-dashboard-unlocking", "is-asteroid-unlocking");
+      }
+    });
+    asteroidGroup.classList.remove("is-unlocking");
+    const overlays = buttonsToUnlock.map((button) => {
+      const overlay = document.createElement("span");
+      const isAsteroid = button === asteroidGameButton;
+      overlay.className = `game-lock-overlay dashboard-unlock-overlay${isAsteroid ? " asteroid-unlock-overlay" : ""}`;
+      overlay.setAttribute("aria-hidden", "true");
+      overlay.innerHTML = '<span class="lock-padlock">🔒</span>';
+      button.append(overlay);
+      button.disabled = true;
+      button.classList.add(isAsteroid ? "is-asteroid-unlocking" : "is-dashboard-unlocking");
+      if (isAsteroid) {
+        asteroidGroup.classList.add("is-unlocking");
+      }
+      return { button, overlay, isAsteroid };
+    });
+
+    window.requestAnimationFrame(() => {
+      overlays.forEach(({ overlay }) => overlay.classList.add("is-opening"));
+      if (playUnlockSound) {
+        window.EnglishTimeRewards.playFeedback("unlock");
+      }
+      window.setTimeout(() => {
+        overlays.forEach(({ overlay }) => {
+          if (overlay.isConnected) {
+            overlay.querySelector(".lock-padlock").textContent = "🔓";
+            overlay.classList.add("is-open");
+          }
+        });
+      }, 720);
+      window.setTimeout(() => {
+        if (celebrationId !== asteroidCelebrationId) {
+          return;
+        }
+        overlays.forEach(({ button, overlay, isAsteroid }) => {
+          overlay.remove();
+          button.disabled = button.classList.contains("is-game-locked");
+          button.classList.remove(isAsteroid ? "is-asteroid-unlocking" : "is-dashboard-unlocking");
+          if (isAsteroid) {
+            asteroidGroup.classList.remove("is-unlocking");
+          }
+        });
+      }, asteroidJustUnlocked ? 3200 : 2400);
+    });
+  }
+
+  function startAsteroidGame() {
+    const asteroidSettings = window.EnglishTimeRewards.readSettings().asteroid;
+    const progress = getAsteroidColumnProgress();
+    const fuelUnlockPending = !asteroidSettings.allowDirectAccess
+      && progress.completedColumns >= 2
+      && (asteroidFuelDisplayedColumns < 2 || asteroidFuelAnimationRunning || asteroidFuelQueue.length > 0);
+    if (fuelUnlockPending) {
+      notifyBlocked([asteroidFuelSystem]);
+      homePracticeStatus.textContent = "El combustible se está recargando. Asteroids estará listo en unos segundos.";
+      homePracticeStatus.hidden = false;
+      return;
+    }
+    if (progress.completedColumns < 2 && !asteroidSettings.allowDirectAccess) {
+      const missingGames = progress.incompleteColumns.flatMap((column) => (
+        column.filter((game) => !isGameCompleted(game))
+      ));
+      const missingSteps = [asteroidFuelSystem];
+      missingGames.forEach((game) => {
+        if (window.EnglishTimeRewards.hasGamePracticeRequirement(game.id)) {
+          missingSteps.push(document.querySelector(`.topic-button[data-section="${game.practiceSection}"]`));
+        }
+        missingSteps.push(game.button);
+      });
+      notifyBlocked(missingSteps);
+      homePracticeStatus.textContent = progress.configuredColumnCount < 2
+        ? "Configura minijuegos de al menos dos columnas en Admin para desbloquear Asteroids."
+        : `Desbloquea Asteroids completando dos columnas (${Math.min(progress.completedColumns, 2)}/2).`;
+      homePracticeStatus.hidden = false;
+      return;
+    }
+
+    pauseAsteroidFuelAnimation();
+    homePage.hidden = true;
+    fadeOutDashboardMusic();
+    sectionPage.hidden = true;
+    backpackGamePage.hidden = true;
+    clockScannerPage.hidden = true;
+    seasonsElevatorPage.hidden = true;
+    detectivePage.hidden = true;
+    alphabetGamePage.hidden = true;
+    asteroidGamePage.hidden = false;
+    asteroidResult.hidden = true;
+    backButton.hidden = false;
+    if (!asteroidGameApi) {
+      if (!window.AsteroidGame || typeof window.AsteroidGame.init !== "function") {
+        asteroidGamePage.hidden = true;
+        homePage.hidden = false;
+        backButton.hidden = true;
+        updateGameProgression();
+        syncDashboardMusic(true);
+        homePracticeStatus.textContent = "Asteroids no está disponible. Comprueba que js/asteroid-game.js esté cargado.";
+        homePracticeStatus.hidden = false;
+        return;
+      }
+      const callbacks = {
+        onNeedLife: (info, api) => showAsteroidChallenge("life", api),
+        onTimeExpired: (info, api) => showAsteroidChallenge("time", api),
+        onBoostChallenge: (boostType, info, api) => showAsteroidChallenge("boost", api, boostType),
+        onGameOver: showAsteroidGameOver
+      };
+      try {
+        const settings = window.EnglishTimeRewards.readSettings();
+        const engine = window.AsteroidGame;
+        // El renderizador llama a `font`, aunque el motor solo expone `_font`.
+        if (typeof engine.font !== "function" && typeof engine._font === "function") {
+          engine.font = engine._font;
+        }
+        engine.init(asteroidGameContainer, callbacks, {
+          audioMap: settings.asteroid.audioMap,
+          keepAspect: true,
+          aspectRatio: 9 / 16
+        });
+        asteroidGameApi = window.AsteroidGame.api;
+      } catch (error) {
+        console.error("No se pudo iniciar Asteroids.", error);
+        asteroidGamePage.hidden = true;
+        homePage.hidden = false;
+        backButton.hidden = true;
+        updateGameProgression();
+        syncDashboardMusic(true);
+        homePracticeStatus.textContent = `No se pudo iniciar Asteroids: ${error.message}`;
+        homePracticeStatus.hidden = false;
+        return;
+      }
+    } else if (window.AsteroidGame.state === "gameover") {
+      asteroidGameApi.start();
+    }
+    asteroidGameStatus.hidden = true;
+    asteroidGameStatus.textContent = "";
+  }
+
+  function showAsteroidChallenge(kind, api, boostType) {
+    const challenge = asteroidChallenges.get(kind);
+    if (!challenge) {
+      api.gameOver();
+      return;
+    }
+    activeAsteroidChallenge = { kind, api, boostType };
+    asteroidChallengeTitle.textContent = challenge.title;
+    asteroidChallengeMessage.textContent = challenge.message;
+    asteroidChallengeOptions.replaceChildren();
+    asteroidRequiredGames.filter(isGameAvailable).forEach((game) => {
+      const button = document.createElement("button");
+      button.className = "game-mode-button asteroid-challenge-game";
+      button.type = "button";
+      const title = document.createElement("strong");
+      title.textContent = game.title;
+      const detail = document.createElement("span");
+      detail.textContent = "Jugar en modo normal";
+      button.append(title, detail);
+      button.addEventListener("click", () => startGame(game, "normal"));
+      asteroidChallengeOptions.append(button);
+    });
+    if (!asteroidChallengeOptions.childElementCount) {
+      const unavailable = document.createElement("p");
+      unavailable.className = "asteroid-no-challenges";
+      unavailable.textContent = "No hay minijuegos disponibles ahora.";
+      asteroidChallengeOptions.append(unavailable);
+    }
+    asteroidSpendMinuteButton.hidden = kind !== "time";
+    asteroidSpendMinuteButton.disabled = window.EnglishTimeRewards.readSettings().availableMinutes < 1;
+    asteroidSkipBoostButton.hidden = kind !== "boost";
+    asteroidChallengeOverlay.hidden = false;
+    const firstOption = asteroidChallengeOptions.querySelector("button");
+    if (firstOption) {
+      firstOption.focus();
+    } else {
+      const fallbackButton = kind === "boost"
+        ? asteroidSkipBoostButton
+        : (kind === "time" && !asteroidSpendMinuteButton.disabled
+          ? asteroidSpendMinuteButton
+          : document.getElementById("asteroid-end-run"));
+      fallbackButton.focus();
+    }
+  }
+
+  function finishAsteroidChallenge(won, outcome) {
+    const challenge = activeAsteroidChallenge;
+    if (!challenge) {
+      return false;
+    }
+    activeAsteroidChallenge = null;
+    asteroidChallengeOverlay.hidden = true;
+    new Set(Object.values(games).map((game) => game.page)).forEach((page) => { page.hidden = true; });
+    asteroidGamePage.hidden = false;
+    backButton.hidden = false;
+    if (won) {
+      if (challenge.kind === "life") {
+        challenge.api.addLife();
+      } else if (challenge.kind === "time") {
+        challenge.api.addTime(60);
+      } else {
+        challenge.api.activateBoost(challenge.boostType);
+      }
+      const completedGame = outcome.gameId ? gamesById[outcome.gameId] : null;
+      asteroidGameStatus.textContent = `¡Reto superado! ${completedGame ? completedGame.title : "Minijuego"} completado.`;
+      asteroidGameStatus.hidden = false;
+    } else if (challenge.kind === "boost") {
+      challenge.api.denyBoost();
+    } else {
+      challenge.api.gameOver();
+    }
+    return true;
+  }
+
+  function showAsteroidGameOver(info) {
+    activeAsteroidChallenge = null;
+    asteroidChallengeOverlay.hidden = true;
+    asteroidGamePage.hidden = false;
+    backButton.hidden = false;
+    asteroidResultTitle.textContent = "Fin del vuelo";
+    asteroidResultSummary.textContent = `Puntuación: ${info.score} · Récord: ${info.best} · Nivel: ${info.level}`;
+    asteroidResult.hidden = false;
+    document.getElementById("asteroid-retry").focus();
+  }
+
+  function startGame(game, mode) {
+    gameModeOverlay.hidden = true;
+    asteroidChallengeOverlay.hidden = true;
+    pendingGame = null;
+    stopPlayback();
+    window.BackpackBallGame.stop();
+    window.ClockScannerGame.stop();
+    window.SeasonsElevatorGame.stop();
+    window.MissingDataGame.stop();
+    window.AlphabetGames.stop();
+    currentSection = "";
+    currentItems = [];
+    sectionPage.hidden = true;
+    pauseAsteroidFuelAnimation();
+    homePage.hidden = true;
+    fadeOutDashboardMusic();
+    const gamePages = new Set(Object.values(games).map((item) => item.page));
+    gamePages.forEach((page) => { page.hidden = true; });
+    asteroidGamePage.hidden = true;
+    game.page.hidden = false;
+    backButton.hidden = false;
+    mistakesCounter.hidden = false;
+    game.game.start(mode, game.variant);
+    game.focusTarget.focus();
+  }
+
+  function closeGameMode() {
+    gameModeOverlay.hidden = true;
+    if (pendingGame) {
+      (pendingGame.button || games.clock.button).focus();
+    }
+    pendingGame = null;
+  }
+
+  function startPendingGame(mode) {
+    if (pendingGame) {
+      startGame(pendingGame, mode);
+    }
+  }
+
+  function openBackpackGame() {
+    requestGame(games.backpack);
+  }
+
+  function openClockScannerGame() {
+    requestGame(games.clock);
+  }
+
+  function openSeasonsElevatorGame() {
+    requestGame(games.seasons);
+  }
+
+  function openDetail(index, focusTarget) {
+    currentIndex = index;
+    practiceAudioReady = false;
+    returnFocus = focusTarget || document.activeElement;
+    updateDetail();
+    detailOverlay.hidden = false;
+    fadeOutDashboardMusic();
+    document.getElementById("close-detail").focus();
+    playPracticeItem(currentItems[currentIndex]);
+  }
+
+  function updateDetail() {
+    const item = currentItems[currentIndex];
+    detailWord.textContent = item.texto;
+    detailTranslation.textContent = item.example
+      ? `${item.texto} is for ${item.example}`
+      : item.es;
+    wordPosition.textContent = `${currentIndex + 1} / ${currentItems.length}`;
+    updatePracticeNavigation();
+    updateContext(item);
+    detailArt.classList.toggle("alphabet-detail-art", Boolean(item.example));
+    if (item.example) {
+      detailArt.textContent = item.texto;
+    } else {
+      setImage(detailArt, item.imagen);
+    }
+  }
+
+  function updatePracticeNavigation() {
+    previousButton.disabled = !practiceAudioReady || currentIndex === 0;
+    nextButton.disabled = !practiceAudioReady || currentItems.length === 0;
+  }
+
+  function updateContext(item) {
+    detailContext.replaceChildren();
+
+    if (currentSection === "greetings") {
+      if (item.timeOfDay) {
+        detailContext.append(createTimeArc(item.timeOfDay));
+        detailContext.hidden = false;
+        return;
+      }
+
+      const cue = createGreetingCue(item.cue);
+      detailContext.hidden = !cue;
+      if (cue) {
+        detailContext.append(cue);
+      }
+      return;
+    }
+
+    if (currentSection === "days") {
+      const position = item.position || currentIndex + 1;
+      const isWeekend = Boolean(item.weekend);
+      detailContext.hidden = false;
+      detailContext.append(
+        createWeekGuide(position, false),
+        createGuideCaption(createDayIcon(isWeekend), isWeekend ? "Weekend" : "School day", isWeekend ? "legend-weekend" : "")
+      );
+      return;
+    }
+
+    if (currentSection === "months" && seasons[item.season]) {
+      const position = item.position || currentIndex + 1;
+      const season = seasons[item.season];
+      detailContext.hidden = false;
+      detailContext.append(
+        createMonthGuide(position, false),
+        createGuideCaption(season.icon, season.en, `season-caption season-${item.season}`)
+      );
+      return;
+    }
+
+    if (currentSection === "alphabet") {
+      const exampleIcon = document.createElement("span");
+      exampleIcon.className = "alphabet-example-icon";
+      exampleIcon.setAttribute("aria-hidden", "true");
+      exampleIcon.textContent = item.exampleIcon;
+      const example = document.createElement("strong");
+      example.className = "alphabet-example-word";
+      example.textContent = `${item.texto} is for ${item.example}`;
+      const hint = document.createElement("span");
+      hint.className = "alphabet-example-hint";
+      hint.textContent = `${item.example} starts with ${item.texto}`;
+      detailContext.hidden = false;
+      detailContext.append(exampleIcon, example, hint);
+      return;
+    }
+
+    detailContext.hidden = true;
+  }
+
+  function moveDetail(direction) {
+    if (!practiceAudioReady) {
+      return;
+    }
+    const nextIndex = currentIndex + direction;
+    if (nextIndex < 0) {
+      return;
+    }
+    if (nextIndex >= currentItems.length) {
+      closeDetail(false);
+      openHome();
+      return;
+    }
+    practiceAudioReady = false;
+    currentIndex = nextIndex;
+    updateDetail();
+    playPracticeItem(currentItems[currentIndex]);
+  }
+
+  function closeDetail(resumeDashboardMusic = true) {
+    stopPlayback();
+    practiceAudioReady = false;
+    detailOverlay.hidden = true;
+    if (resumeDashboardMusic) {
+      syncDashboardMusic();
+    }
+    if (returnFocus && document.contains(returnFocus)) {
+      returnFocus.focus();
+    }
+  }
+
+  function showGameOutcome(event) {
+    const outcome = event.detail;
+    stopPlayback();
+    mistakesCounter.hidden = true;
+    const game = outcome.gameId ? gamesById[outcome.gameId] : null;
+    if (outcome.won && game) {
+      window.EnglishTimeRewards.markGameCompleted(game.id);
+      updateGameProgression();
+    }
+
+    if (activeAsteroidChallenge) {
+      if (!outcome.won && game && !isGameCompleted(game)) {
+        window.EnglishTimeRewards.requirePractice(game.id, game.practiceSection, true);
+        updateGameProgression();
+      }
+      finishAsteroidChallenge(outcome.won, outcome);
+      return;
+    }
+
+    if (!outcome.won) {
+      let message = "Game over.";
+      if (game && !isGameCompleted(game)) {
+        const practiceSaved = window.EnglishTimeRewards.requirePractice(game.id, game.practiceSection, true);
+        updateGameProgression();
+        message = practiceSaved
+          ? `Game over. Complete Practice: ${game.practiceTitle} before trying ${game.title} again.`
+          : `Game over. Practice: ${game.practiceTitle} could not be saved; try again in this session.`;
+      } else if (game) {
+        message = `${game.title} is still complete. You can play it again any time.`;
+      }
+      openHome();
+      homePracticeStatus.textContent = message;
+      homePracticeStatus.hidden = false;
+      return;
+    }
+    resultTitle.textContent = "¡Buen trabajo!";
+    resultMinutes.textContent = `+${outcome.minutes}`;
+    resultBalance.textContent = `Saldo disponible: ${outcome.availableMinutes} min`;
+    gameResult.hidden = false;
+    document.getElementById("close-result-button").focus();
+  }
+
+  function closeGameOutcome() {
+    gameResult.hidden = true;
+    openHome();
+  }
+
+  function updateMinutesCounter() {
+    const availableMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
+    minutesCounterValue.textContent = `${availableMinutes} min`;
+    minutesBalance.textContent = `${availableMinutes} min`;
+  }
+
+  function updateMistakesCounter(event) {
+    const remaining = event.detail.remaining;
+    if (previousMistakesRemaining !== null && remaining < previousMistakesRemaining) {
+      mistakesCounter.classList.remove("is-life-lost");
+      void mistakesCounter.offsetWidth;
+      mistakesCounter.classList.add("is-life-lost");
+    }
+    previousMistakesRemaining = remaining;
+    mistakesCounterValue.textContent = `${remaining} ${remaining === 1 ? "error restante" : "errores restantes"}`;
+  }
+
+  function isInstalled() {
+    return navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+  }
+
+  function updateInstallButton() {
+    installButton.disabled = isInstalled();
+    installButton.textContent = isInstalled() ? "English Time ya está instalada" : "＋ Guardar acceso directo";
+  }
+
+  function showInstallGuide() {
+    installHelp.textContent = isInstalled()
+      ? "English Time ya está abierta como aplicación."
+      : "En Netlify, abre el menú del navegador y elige «Añadir a pantalla de inicio» o «Instalar aplicación».";
+    installAction.hidden = !deferredInstallPrompt;
+    installOverlay.hidden = false;
+    document.getElementById("close-install").focus();
+  }
+
+  async function triggerInstall() {
+    if (!deferredInstallPrompt) {
+      showInstallGuide();
+      return;
+    }
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice.outcome === "accepted") {
+        installOverlay.hidden = true;
+      } else {
+        showInstallGuide();
+      }
+    } catch (error) {
+      console.error("No se pudo iniciar la instalación de English Time.", error);
+      installHelp.textContent = "No se pudo abrir la instalación. Usa el menú del navegador para añadir English Time a la pantalla de inicio.";
+      installOverlay.hidden = false;
+    }
+  }
+
+  function closeInstallGuide() {
+    installOverlay.hidden = true;
+    installButton.focus();
+  }
+
+  function openMinutes() {
+    minutesReturnFocus = document.activeElement;
+    const availableMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
+    minutesBalance.textContent = `${availableMinutes} min`;
+    minutesHelp.textContent = availableMinutes
+      ? "Pide a un adulto que confirme tus minutos."
+      : "Completa un juego para ganar minutos de diversión libre.";
+    minutesStatus.textContent = "";
+    parentConfirmation.value = "";
+    redeemForm.hidden = true;
+    parentRedeemTrigger.hidden = availableMinutes === 0;
+    redeemButton.disabled = availableMinutes === 0;
+    parentConfirmation.disabled = availableMinutes === 0;
+    document.querySelector(".minutes-card").classList.remove("is-redeemed");
+    minutesOverlay.hidden = false;
+    if (availableMinutes) {
+      parentRedeemTrigger.focus();
+    } else {
+      document.getElementById("close-minutes").focus();
+    }
+  }
+
+  function closeMinutes() {
+    minutesOverlay.hidden = true;
+    if (minutesReturnFocus && document.contains(minutesReturnFocus)) {
+      minutesReturnFocus.focus();
+    }
+  }
+
+  redeemForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!["si", "sí"].includes(parentConfirmation.value.trim().toLocaleLowerCase())) {
+      minutesStatus.textContent = 'Ask Mom or Dad, then type "si" and press Enter.';
+      parentConfirmation.focus();
+      return;
+    }
+
+    const earnedMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
+    if (!earnedMinutes) {
+      minutesStatus.textContent = "There are no earned minutes to confirm yet.";
+      return;
+    }
+    if (!window.EnglishTimeRewards.resetAvailableMinutes()) {
+      minutesStatus.textContent = "The minutes could not be updated. Please try again.";
+      return;
+    }
+    window.EnglishTimeRewards.resetGameProgress();
+    updateGameProgression();
+
+    updateMinutesCounter();
+    redeemForm.hidden = true;
+    parentRedeemTrigger.hidden = true;
+    minutesHelp.textContent = `You earned ${earnedMinutes} minutes for your effort! Come back when you run out.`;
+    minutesStatus.textContent = "";
+    document.querySelector(".minutes-card").classList.add("is-redeemed");
+  });
+
+  window.addEventListener("english-time:game-outcome", showGameOutcome);
+  window.addEventListener("english-time:mistakes-changed", updateMistakesCounter);
+  mistakesCounter.addEventListener("animationend", (event) => {
+    if (event.target === mistakesCounter && event.animationName === "life-loss") {
+      mistakesCounter.classList.remove("is-life-lost");
+    }
+  });
+  window.addEventListener("english-time:practice-unlocked", (event) => {
+    updateGameProgression();
+    homePracticeStatus.textContent = `¡Práctica completada! Ya puedes jugar ${event.detail.gameIds.map((id) => gamesById[id] ? gamesById[id].title : id).join(", ")}.`;
+    homePracticeStatus.hidden = false;
+  });
+  window.addEventListener("english-time:game-progress-changed", updateGameProgression);
+  window.addEventListener("english-time:settings-changed", updateMinutesCounter);
+  window.addEventListener("english-time:settings-changed", updateGameProgression);
+  window.addEventListener("english-time:settings-changed", () => syncDashboardMusic());
+  window.addEventListener("english-time:storage-error", (event) => {
+    const error = event.detail && event.detail.error;
+    homePracticeStatus.textContent = `No se pudo guardar el progreso: ${error ? error.message : "error de almacenamiento"}.`;
+    homePracticeStatus.hidden = false;
+  });
+  window.addEventListener("storage", updateMinutesCounter);
+  window.addEventListener("storage", updateGameProgression);
+  window.addEventListener("storage", () => syncDashboardMusic());
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installAction.hidden = false;
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    updateInstallButton();
+    installOverlay.hidden = true;
+  });
+  window.addEventListener("resize", updatePracticeConnections);
+  homePage.addEventListener("scroll", updatePracticeConnections);
+  document.getElementById("close-result-button").addEventListener("click", closeGameOutcome);
+  document.getElementById("minutes-counter").addEventListener("click", openMinutes);
+  installButton.addEventListener("click", triggerInstall);
+  installAction.addEventListener("click", triggerInstall);
+  fullscreenAction.addEventListener("click", async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    if (!document.documentElement.requestFullscreen) {
+      installHelp.textContent = "Este navegador no permite activar pantalla completa. Usa la opción de instalación del menú.";
+      return;
+    }
+    try {
+      await document.documentElement.requestFullscreen();
+      installOverlay.hidden = true;
+    } catch (error) {
+      console.error("No se pudo activar la pantalla completa.", error);
+      installHelp.textContent = "No se pudo activar la pantalla completa. Usa el menú del navegador para añadir la app.";
+    }
+  });
+  document.getElementById("close-install").addEventListener("click", closeInstallGuide);
+  document.getElementById("close-minutes").addEventListener("click", closeMinutes);
+  parentRedeemTrigger.addEventListener("click", () => {
+    parentRedeemTrigger.hidden = true;
+    redeemForm.hidden = false;
+    parentConfirmation.focus();
+  });
+  asteroidGameButton.addEventListener("click", startAsteroidGame);
+  document.getElementById("asteroid-spend-minute").addEventListener("click", () => {
+    if (!activeAsteroidChallenge || activeAsteroidChallenge.kind !== "time") {
+      return;
+    }
+    if (window.EnglishTimeRewards.readSettings().availableMinutes < 1) {
+      asteroidChallengeMessage.textContent = "No tienes minutos disponibles para canjear.";
+      asteroidSpendMinuteButton.disabled = true;
+      return;
+    }
+    if (!window.EnglishTimeRewards.spendMinutes(1)) {
+      asteroidChallengeMessage.textContent = "No se pudo descontar el minuto. Inténtalo otra vez.";
+      return;
+    }
+    const challenge = activeAsteroidChallenge;
+    activeAsteroidChallenge = null;
+    asteroidChallengeOverlay.hidden = true;
+    challenge.api.addTime(60);
+    asteroidGameStatus.textContent = "Canjeaste 1 minuto por 60 segundos de vuelo.";
+    asteroidGameStatus.hidden = false;
+  });
+  document.getElementById("asteroid-skip-boost").addEventListener("click", () => {
+    if (activeAsteroidChallenge && activeAsteroidChallenge.kind === "boost") {
+      const challenge = activeAsteroidChallenge;
+      activeAsteroidChallenge = null;
+      asteroidChallengeOverlay.hidden = true;
+      challenge.api.denyBoost();
+    }
+  });
+  document.getElementById("asteroid-end-run").addEventListener("click", () => {
+    openHome();
+  });
+  document.getElementById("asteroid-challenge-close").addEventListener("click", () => {
+    if (!activeAsteroidChallenge) {
+      asteroidChallengeOverlay.hidden = true;
+      return;
+    }
+    const challenge = activeAsteroidChallenge;
+    activeAsteroidChallenge = null;
+    asteroidChallengeOverlay.hidden = true;
+    if (challenge.kind === "boost") {
+      challenge.api.denyBoost();
+    } else {
+      openHome();
+    }
+  });
+  document.getElementById("asteroid-retry").addEventListener("click", () => {
+    asteroidResult.hidden = true;
+    asteroidGameApi.start();
+  });
+  document.getElementById("asteroid-home").addEventListener("click", openHome);
+  document.getElementById("close-asteroid-result").addEventListener("click", openHome);
+
+  document.querySelectorAll(".topic-button[data-section]").forEach((button) => {
+    button.addEventListener("click", () => openSection(button.dataset.section));
+  });
+  games.backpack.button.addEventListener("click", openBackpackGame);
+  games.clock.button.addEventListener("click", openClockScannerGame);
+  games.seasons.button.addEventListener("click", openSeasonsElevatorGame);
+  games.daysDetective.button.addEventListener("click", () => requestGame(games.daysDetective));
+  games.monthsDetective.button.addEventListener("click", () => requestGame(games.monthsDetective));
+  games.soundMatch.button.addEventListener("click", () => requestGame(games.soundMatch));
+  games.alphabetListen.button.addEventListener("click", () => requestGame(games.alphabetListen));
+  games.alphabetLetterBlaster.button.addEventListener("click", () => requestGame(games.alphabetLetterBlaster));
+  normalGameModeButton.addEventListener("click", () => startPendingGame("normal"));
+  randomGameModeButton.addEventListener("click", () => startPendingGame("random"));
+  hardGameModeButton.addEventListener("click", () => startPendingGame("hard"));
+  document.getElementById("close-game-mode").addEventListener("click", closeGameMode);
+  backButton.addEventListener("click", openHome);
+  document.getElementById("close-detail").addEventListener("click", closeDetail);
+  document.getElementById("repeat-button").addEventListener("click", () => {
+    playPracticeItem(currentItems[currentIndex]);
+  });
+  previousButton.addEventListener("click", () => moveDetail(-1));
+  nextButton.addEventListener("click", () => moveDetail(1));
+  document.addEventListener("keydown", (event) => {
+    const target = event.target;
+    const isTextEntry = target instanceof HTMLElement
+      && (target.isContentEditable || target.matches("input, textarea, select"));
+    if (event.key.toLowerCase() === "a"
+      && !event.altKey
+      && !event.ctrlKey
+      && !event.metaKey
+      && !isTextEntry
+      && !homePage.hidden) {
+      event.preventDefault();
+      window.location.href = "admin.html";
+      return;
+    }
+
+    if (!gameModeOverlay.hidden && event.key === "Escape") {
+      closeGameMode();
+      return;
+    }
+    if (!gameResult.hidden && event.key === "Escape") {
+      closeGameOutcome();
+      return;
+    }
+    if (!minutesOverlay.hidden && event.key === "Escape") {
+      closeMinutes();
+      return;
+    }
+    if (!installOverlay.hidden && event.key === "Escape") {
+      closeInstallGuide();
+      return;
+    }
+    if (detailOverlay.hidden) {
+      return;
+    }
+    if (event.key === "Escape") {
+      closeDetail();
+    } else if (event.key === "ArrowLeft") {
+      moveDetail(-1);
+    } else if (event.key === "ArrowRight") {
+      moveDetail(1);
+    }
+  });
+
+  updateMinutesCounter();
+  updateInstallButton();
+  updateGameProgression();
+  syncDashboardMusic();
+  window.EnglishTimeApp = Object.freeze({
+    playWord,
+    playLetter,
+    playSpeech,
+    createTimeArc,
+    createGreetingCue
+  });
+})();

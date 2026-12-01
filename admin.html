@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090b14">
+  <title>Administrar recursos - English Time</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-page">
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <main class="app-shell admin-shell">
+    <header class="topbar">
+      <a class="brand admin-brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ENGLISH <strong>TIME</strong></span>
+      </a>
+      <span class="admin-heading">ADMINISTRAR RECURSOS</span>
+      <a class="admin-home-link" href="index.html">Volver a la app</a>
+    </header>
+
+    <section class="admin-main" aria-labelledby="admin-title">
+      <div class="admin-intro">
+        <div>
+          <p class="eyebrow">HERRAMIENTA TEMPORAL</p>
+          <h1 id="admin-title">Completar recursos</h1>
+          <p class="admin-help">Graba la pronunciación, escúchala y vuelve a grabar si quieres. También puedes añadir una imagen.</p>
+        </div>
+        <div class="workspace-picker">
+          <button class="secondary-button" id="choose-folder" type="button">Elegir carpeta del proyecto</button>
+          <p id="folder-status" class="field-status" aria-live="polite">Sin carpeta elegida: los archivos se descargarán para que los muevas a su carpeta.</p>
+        </div>
+      </div>
+
+      <details class="admin-panel">
+        <summary class="admin-panel-summary">
+          <span>🗂️ Recursos de palabras</span>
+          <span class="panel-hint">30 palabras · imagen y pronunciación</span>
+        </summary>
+        <div class="admin-panel-content">
+          <section class="editor-card" aria-live="polite">
+            <div class="editor-topline">
+              <span class="category-pill" id="category-name"></span>
+              <span class="progress-label" id="progress-label"></span>
+            </div>
+            <div class="progress-track" aria-hidden="true"><span id="progress-fill"></span></div>
+
+            <div class="word-heading">
+              <h2 id="word-name"></h2>
+              <p id="word-translation"></p>
+            </div>
+
+            <div class="media-fields">
+              <section class="media-field image-field" aria-labelledby="image-title">
+                <div class="field-heading">
+                  <h3 id="image-title">Imagen</h3>
+                  <code id="image-filename"></code>
+                </div>
+                <div class="image-preview" id="image-preview">
+                  <span id="image-placeholder" aria-hidden="true">Sin imagen</span>
+                  <img id="image-output" alt="" hidden>
+                </div>
+                <label class="file-label" for="image-input">Elegir imagen</label>
+                <input id="image-input" type="file" accept="image/*">
+                <button class="save-button" id="save-image" type="button" disabled>Guardar imagen PNG</button>
+                <p class="field-status" id="image-status" aria-live="polite">Aún no comprobada</p>
+              </section>
+
+              <section class="media-field audio-field" aria-labelledby="audio-title">
+                <div class="field-heading">
+                  <h3 id="audio-title">Audio</h3>
+                  <code id="audio-filename"></code>
+                </div>
+                <div class="record-controls">
+                  <button class="record-button" id="record-audio" type="button">● Grabar / regrabar</button>
+                  <button class="stop-button" id="stop-audio" type="button" hidden>Detener</button>
+                  <span class="record-indicator" id="record-indicator" hidden>Grabando…</span>
+                </div>
+                <audio id="audio-preview" controls hidden></audio>
+                <div class="audio-actions">
+                  <button class="save-button" id="save-audio" type="button" disabled>Guardar en audio/</button>
+                  <button class="secondary-button" id="download-audio" type="button" disabled>Descargar respaldo</button>
+                </div>
+                <p class="field-status" id="audio-status" aria-live="polite">Aún no comprobado</p>
+              </section>
+            </div>
+          </section>
+
+          <nav class="item-navigation" aria-label="Navegar por las palabras">
+            <button class="secondary-button" id="previous-item" type="button">← Anterior</button>
+            <button class="secondary-button" id="next-item" type="button">Siguiente →</button>
+          </nav>
+          <p class="format-note">La grabación WebM recorta silencios y aplica limpieza y nivelación moderadas; pruébala antes de guardarla. Las imágenes se convierten a PNG (los GIF quedan como imagen fija).</p>
+        </div>
+      </details>
+
+      <details class="admin-panel">
+        <summary class="admin-panel-summary">
+          <span>🔊 Audios globales de feedback</span>
+          <span class="panel-hint">5 sonidos opcionales</span>
+        </summary>
+        <div class="admin-panel-content">
+          <p class="panel-description">Si falta un sonido, el juego continúa sin interrumpirse. Elige un audio y pulsa Guardar para asignarlo.</p>
+          <div class="feedback-grid">
+            <section class="feedback-item" data-feedback="correct">
+              <div class="feedback-title"><span aria-hidden="true">✅</span><div><h3>Opción correcta</h3><span>Ideal: ~1 segundo</span></div></div>
+              <audio class="feedback-preview" id="feedback-audio-correct" controls preload="none" hidden></audio>
+              <div class="feedback-actions">
+                <label class="file-label" for="feedback-input-correct">Elegir audio</label>
+                <input class="feedback-input" id="feedback-input-correct" type="file" accept="audio/*">
+                <button class="secondary-button feedback-test" type="button">▶ Probar</button>
+                <button class="save-button feedback-save" type="button" disabled>Guardar</button>
+              </div>
+              <p class="field-status feedback-status" aria-live="polite">Sin asignar</p>
+            </section>
+            <section class="feedback-item" data-feedback="incorrect">
+              <div class="feedback-title"><span aria-hidden="true">❌</span><div><h3>Opción incorrecta</h3><span>Ideal: ~1 segundo</span></div></div>
+              <audio class="feedback-preview" id="feedback-audio-incorrect" controls preload="none" hidden></audio>
+              <div class="feedback-actions">
+                <label class="file-label" for="feedback-input-incorrect">Elegir audio</label>
+                <input class="feedback-input" id="feedback-input-incorrect" type="file" accept="audio/*">
+                <button class="secondary-button feedback-test" type="button">▶ Probar</button>
+                <button class="save-button feedback-save" type="button" disabled>Guardar</button>
+              </div>
+              <p class="field-status feedback-status" aria-live="polite">Sin asignar</p>
+            </section>
+            <section class="feedback-item" data-feedback="win">
+              <div class="feedback-title"><span aria-hidden="true">🏆</span><div><h3>Logro conseguido</h3><span>Ideal: ~3 segundos</span></div></div>
+              <audio class="feedback-preview" id="feedback-audio-win" controls preload="none" hidden></audio>
+              <div class="feedback-actions">
+                <label class="file-label" for="feedback-input-win">Elegir audio</label>
+                <input class="feedback-input" id="feedback-input-win" type="file" accept="audio/*">
+                <button class="secondary-button feedback-test" type="button">▶ Probar</button>
+                <button class="save-button feedback-save" type="button" disabled>Guardar</button>
+              </div>
+              <p class="field-status feedback-status" aria-live="polite">Sin asignar</p>
+            </section>
+            <section class="feedback-item" data-feedback="fail">
+              <div class="feedback-title"><span aria-hidden="true">🔁</span><div><h3>Reintentar</h3><span>Ideal: ~3 segundos</span></div></div>
+              <audio class="feedback-preview" id="feedback-audio-fail" controls preload="none" hidden></audio>
+              <div class="feedback-actions">
+                <label class="file-label" for="feedback-input-fail">Elegir audio</label>
+                <input class="feedback-input" id="feedback-input-fail" type="file" accept="audio/*">
+                <button class="secondary-button feedback-test" type="button">▶ Probar</button>
+                <button class="save-button feedback-save" type="button" disabled>Guardar</button>
+              </div>
+              <p class="field-status feedback-status" aria-live="polite">Sin asignar</p>
+            </section>
+            <section class="feedback-item" data-feedback="unlock">
+              <div class="feedback-title"><span aria-hidden="true">🔓</span><div><h3>Desbloqueo</h3><span>Ideal: ~1 segundo</span></div></div>
+              <audio class="feedback-preview" id="feedback-audio-unlock" controls preload="none" hidden></audio>
+              <div class="feedback-actions">
+                <label class="file-label" for="feedback-input-unlock">Elegir audio</label>
+                <input class="feedback-input" id="feedback-input-unlock" type="file" accept="audio/*">
+                <button class="secondary-button feedback-test" type="button">▶ Probar</button>
+                <button class="save-button feedback-save" type="button" disabled>Guardar</button>
+              </div>
+              <div class="record-controls unlock-record-controls">
+                <button class="record-button unlock-record-button" type="button">● Grabar sonido</button>
+                <button class="stop-button unlock-stop-button" type="button" hidden>Detener</button>
+                <button class="secondary-button unlock-download-button" type="button" disabled>Descargar respaldo</button>
+                <span class="record-indicator unlock-record-indicator" hidden>Grabando…</span>
+              </div>
+              <p class="field-status feedback-status" aria-live="polite">Sin asignar</p>
+            </section>
+          </div>
+        </div>
+      </details>
+
+      <details class="admin-panel">
+        <summary class="admin-panel-summary">
+          <span>🎵 Música de fondo del dashboard</span>
+          <span class="panel-hint">Bucle · 70% de volumen</span>
+        </summary>
+        <div class="admin-panel-content">
+          <p class="panel-description">Elige un audio, pruébalo y guárdalo. La música se pausa al entrar a un juego y puedes silenciarla desde el dashboard.</p>
+          <section class="feedback-item dashboard-music-item" data-feedback="dashboard-music">
+            <div class="feedback-title"><span aria-hidden="true">🎵</span><div><h3>Música del dashboard</h3><span>Audio opcional en bucle</span></div></div>
+            <audio class="feedback-preview" id="feedback-audio-dashboard-music" controls preload="none" hidden></audio>
+            <div class="feedback-actions">
+              <label class="file-label" for="feedback-input-dashboard-music">Elegir audio</label>
+              <input class="feedback-input" id="feedback-input-dashboard-music" type="file" accept="audio/*">
+              <button class="secondary-button feedback-test" type="button">▶ Probar</button>
+              <button class="save-button feedback-save" type="button" disabled>Guardar</button>
+              <button class="secondary-button feedback-clear" type="button" disabled>Limpiar</button>
+            </div>
+            <p class="field-status feedback-status" role="status" aria-live="polite">Sin asignar</p>
+          </section>
+        </div>
+      </details>
+
+      <details class="admin-panel">
+        <summary class="admin-panel-summary">
+          <span>🏆 Minutos de recompensa</span>
+          <span class="panel-hint">Saldo guardado en este navegador</span>
+        </summary>
+        <div class="admin-panel-content">
+          <div class="reward-settings-row">
+            <label for="default-reward-minutes">Minutos por defecto al ganar</label>
+            <div class="number-control"><input id="default-reward-minutes" type="number" min="0" step="1" value="2"><span>min</span></div>
+          </div>
+          <div class="reward-balance">
+            <span>Tiempo disponible <strong id="available-minutes">0 min</strong></span>
+            <button class="secondary-button" id="reset-minutes" type="button">Reiniciar saldo</button>
+          </div>
+          <div class="game-rewards-heading">
+            <div><h3>Recompensa por minijuego</h3><p>Ajusta la recompensa del modo normal; el modo aleatorio la duplica.</p></div>
+            <button class="secondary-button" id="add-game-reward" type="button">＋ Añadir</button>
+          </div>
+          <div class="game-rewards-list" id="game-rewards-list"></div>
+          <p class="field-status" id="rewards-status" role="status" aria-live="polite"></p>
+          <button class="save-button reward-save" id="save-rewards" type="button">Guardar recompensas</button>
+        </div>
+      </details>
+
+      <details class="admin-panel">
+        <summary class="admin-panel-summary">
+          <span>☄️ Gran Juego: Asteroids</span>
+          <span class="panel-hint">Efectos, letras y requisitos</span>
+        </summary>
+        <div class="admin-panel-content">
+          <p class="panel-description">Graba o asigna efectos y pronunciaciones de letras. Letter Blaster usa las grabaciones A–Z de esta sección y recurre a la voz inglesa del navegador si un archivo falta o no se reproduce. Completa dos columnas de los juegos seleccionados para abrir Asteroids. El micrófono se comparte mientras el panel permanece abierto; los silencios se recortan automáticamente.</p>
+          <label class="asteroid-direct-access">
+            <input id="asteroid-direct-access" type="checkbox">
+            <span>Permitir jugar Asteroids directamente, sin completar los requisitos</span>
+          </label>
+          <div class="feedback-grid asteroid-audio-settings" id="asteroid-audio-settings"></div>
+          <section class="asteroid-requirements">
+            <h3>Pronunciaciones de letras · A–Z</h3>
+            <p class="panel-description">Graba o asigna cada letra. Letter Blaster permite repetir la grabación y usa la voz inglesa como respaldo; Asteroids también conserva su respaldo de voz inglesa.</p>
+            <div class="alphabet-audio-grid" id="alphabet-audio-settings"></div>
+          </section>
+          <section class="asteroid-requirements">
+            <h3>Minijuegos que cuentan para las columnas</h3>
+            <p class="panel-description">Completa todos los juegos seleccionados de dos columnas cualesquiera.</p>
+            <div class="asteroid-required-games" id="asteroid-required-games"></div>
+          </section>
+          <p class="field-status" id="asteroid-settings-status" role="status" aria-live="polite"></p>
+          <button class="save-button reward-save" id="save-asteroid-settings" type="button">Guardar ajustes de Asteroids</button>
+        </div>
+      </details>
+
+      <div class="admin-message" id="admin-message" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/rewards-config.js"></script>
+  <script src="js/rewards.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

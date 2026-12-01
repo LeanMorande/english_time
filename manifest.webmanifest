@@ -1,0 +1,20 @@
+{
+  "id": "./index.html",
+  "name": "English Time",
+  "short_name": "English Time",
+  "description": "Practica inglés y gana minutos de diversión libre.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b14",
+  "theme_color": "#090b14",
+  "icons": [
+    {
+      "src": "img/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

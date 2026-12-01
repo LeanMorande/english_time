@@ -1,0 +1,90 @@
+# English learning app
+
+Coloca los archivos opcionales en las carpetas indicadas. Si falta un audio, la app pronuncia la palabra con la voz del navegador.
+El inicio organiza Greetings, Days, Months y Alphabet en cuatro columnas temáticas, con práctica y minijuegos juntos. En tablet vertical las columnas caben en el tablero; en móvil se agrupan de dos en dos y en escritorio la página permite desplazamiento vertical. La página temporal de administración (`admin.html`), accesible con la tecla **A** desde el inicio, graba audio en WebM y convierte las imágenes elegidas a PNG.
+Elige allí la carpeta raíz del proyecto y permite el acceso al micrófono para guardar directamente en `audio/` e `img/`. El micrófono se mantiene disponible mientras el panel de grabación está abierto y las grabaciones WebM se recortan automáticamente antes de guardarlas. Si el navegador no permite acceso directo, descargará los archivos para moverlos manualmente. Sound Match está disponible como tarjeta propia en el dashboard.
+En `js/data.js`, los días siguen el orden Sunday (1) a Saturday (7); los meses incluyen su posición y estación para el hemisferio norte. Las guías visuales usan iconos, colores y posiciones para mostrar saludos, semana y estaciones.
+La sección de días se presenta en una lista vertical; Greetings y Months usan tarjetas verticales 9:16 con imágenes ampliadas.
+En Netlify, `manifest.webmanifest` permite instalar English Time en la pantalla de inicio; el botón inicial muestra la instalación del navegador o una guía y ofrece pantalla completa. La práctica se respalda en `sessionStorage` si `localStorage` no está disponible.
+
+## Feedback y recompensas
+En Admin, los cuatro sonidos opcionales se guardan en `audio/feedback/` conservando su extensión: `correct`, `incorrect`, `win` y `fail`. Si no se asigna un sonido, se omite sin interrumpir la app.
+Los minutos por defecto, las recompensas por ID y las rutas de feedback se exportan a `js/rewards-config.js`, para que viajen con la carpeta al desplegarla. Si Admin descarga el archivo, muévelo a `js/` junto a los audios en `audio/feedback/` y vuelve a desplegar.
+El contador animado de la esquina superior derecha abre el saldo; la entrada para canjear queda detrás del enlace discreto para padres. Para confirmar, escribe `si` y pulsa Enter. El saldo se guarda en el almacenamiento local de ese navegador; no se sincroniza entre dispositivos.
+Cada juego ofrece modo normal y modo aleatorio; el modo aleatorio duplica la recompensa configurada. The Clock Scanner también tiene modo difícil, y Day Detective y Month Detective permiten ocultar los números de referencia en modo difícil o aleatorio; los modos aleatorio y difícil mezclan las rondas en cada partida. Se permiten dos errores por partida; el segundo reproduce el sonido largo de fallo y obliga a completar la práctica correspondiente antes de volver a jugar. Al perder, la app vuelve al dashboard y muestra el motivo del bloqueo. La ruta de progreso libera los minijuegos en orden: ganar uno habilita la práctica necesaria para el siguiente; los juegos ya ganados permanecen disponibles y marcados como completados. Canjear los minutos reinicia las misiones.
+El panel colapsado **Gran Juego: Asteroids** permite grabar o asignar sus cinco efectos de `audio/asteroid/` y las letras A–Z de `audio/letters/`; si falta una letra, se usa la voz inglesa del navegador. Los asteroides muestran una letra y la pronuncian al romperse. El joystick analógico unifica giro y propulsión (WASD/flechas; espacio dispara) y el disparo tiene una barra de calor con enfriamiento breve. También permite elegir qué minijuegos se requieren para desbloquearlo. Completar esas misiones abre la tarjeta del Gran Juego; durante la partida, se pueden ganar vidas, tiempo o potenciadores superando minijuegos. Un minuto acumulado también se puede canjear por 60 segundos de vuelo. Los ajustes se exportan en `js/rewards-config.js`.
+La práctica del Abecedario recorre A–Z con una letra grande, audio de Admin (o voz inglesa de respaldo) y una asociación visual. **Listen & Find** comprueba reconocimiento auditivo; **Initial Sound Pop** reproduce una palabra inglesa, muestra su pista visual y pide elegir su letra inicial, con botón para repetir el audio. Ambos juegos siguen el bloqueo por práctica, el límite de dos errores y las recompensas compartidas. Se puede incluir cada uno como requisito de desbloqueo de Asteroids desde Admin.
+Al ganar un minijuego, el aviso muestra los minutos obtenidos y el saldo disponible; **OK** vuelve directamente al dashboard. Asteroids cuenta las columnas que tienen completados todos los minijuegos requeridos en su ruta; los dos indicadores reflejan el progreso y Admin puede habilitar el acceso directo.
+Al recorrer una sección de práctica, el progreso se registra al iniciar cada reproducción (o al completarse si el navegador no informa el inicio), cuenta cada ID una sola vez y **Next** espera a que termine el audio. Al pulsar **Next** en el último elemento, la app vuelve automáticamente al dashboard.
+## Backpack or Ball
+Arrastra cada día a 🎒 school day o ⚽ weekend después de que su audio termine; se reproduce automáticamente y puedes repetirlo cuantas veces quieras. Los días aparecen en orden y solo se colorean al clasificarlos correctamente. **Day Detective** y **Month Detective** reproducen automáticamente cada pista y permiten repetirla; la guía superior muestra posiciones sin señalar la respuesta, oculta los números en modos difícil/aleatorio y revela con animación la palabra al acertar.
+
+## The Clock Scanner
+En modo normal, la pista se reproduce al entrar a cada escena; en difícil no se revela la respuesta y se oye la opción elegida antes del feedback. Las flechas muestran claramente la dirección; al perder, la app vuelve al dashboard para pedir la práctica correspondiente. Sound Match reproduce cada saludo y permite repetir el audio; muestra el arco de franja del día sin etiquetas o, para despedidas como “See you later”, la pista visual de acercamiento/alejamiento. Seis aciertos conceden el logro y la recompensa `escanner-del-reloj` (3 minutos iniciales).
+
+## The Seasons Elevator
+Escucha cada mes y arrástralo a Winter, Spring, Summer o Autumn. El calendario empieza sin colores y solo pinta los meses respondidos correctamente. Clasificar los 12 meses concede el logro y la recompensa configurada en `ascensor-de-las-estaciones`.
+
+## Audio
+audio/hello.webm
+audio/hi.webm
+audio/good-morning.webm
+audio/good-afternoon.webm
+audio/good-evening.webm
+audio/good-night.webm
+audio/goodbye.webm
+audio/bye.webm
+audio/see-you-later.webm
+audio/thank-you.webm
+audio/please.webm
+audio/monday.webm
+audio/tuesday.webm
+audio/wednesday.webm
+audio/thursday.webm
+audio/friday.webm
+audio/saturday.webm
+audio/sunday.webm
+audio/january.webm
+audio/february.webm
+audio/march.webm
+audio/april.webm
+audio/may.webm
+audio/june.webm
+audio/july.webm
+audio/august.webm
+audio/september.webm
+audio/october.webm
+audio/november.webm
+audio/december.webm
+
+## Imágenes o GIF
+img/hello.png
+img/hi.png
+img/good-morning.png
+img/good-afternoon.png
+img/good-evening.png
+img/good-night.png
+img/goodbye.png
+img/bye.png
+img/see-you-later.png
+img/thank-you.png
+img/please.png
+img/monday.png
+img/tuesday.png
+img/wednesday.png
+img/thursday.png
+img/friday.png
+img/saturday.png
+img/sunday.png
+img/january.png
+img/february.png
+img/march.png
+img/april.png
+img/may.png
+img/june.png
+img/july.png
+img/august.png
+img/september.png
+img/october.png
+img/november.png
+img/december.png
