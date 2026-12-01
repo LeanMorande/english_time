@@ -1,5 +1,6 @@
 // Minijuego de saludos que reutiliza los audios y resultados compartidos.
 (() => {
+  const translate = (text, variables = {}) => window.EnglishTimeApp.translate(text, variables);
   const gameId = "escanner-del-reloj";
   const periods = [
     { id: "morning", label: "Morning", emoji: "🌅" },
@@ -55,13 +56,13 @@
     session.beginQuestion();
     audioButton.hidden = gameMode === "hard";
     audioButton.disabled = false;
-    audioButton.textContent = "🔊 Listen to the greeting";
+    audioButton.textContent = translate("🔊 Listen to the greeting");
     periodEmoji.textContent = round.period.emoji;
-    periodLabel.textContent = round.period.label;
+    periodLabel.textContent = translate(round.period.label);
     scene.classList.toggle("is-approaching", round.arriving);
     scene.classList.toggle("is-leaving", !round.arriving);
-    directionLabel.textContent = round.arriving ? "Approaching" : "Leaving";
-    progress.textContent = `Scene ${index + 1} of 6`;
+    directionLabel.textContent = translate(round.arriving ? "Approaching" : "Leaving");
+    progress.textContent = translate("Scene {current} of 6", { current: index + 1 });
     choices.replaceChildren();
 
     const isValidForScene = (item) => round.arriving
@@ -82,7 +83,7 @@
       choices.append(button);
     });
     if (gameMode === "hard") {
-      progress.textContent = `Scene ${index + 1} of 6 · choose without a hint`;
+      progress.textContent = translate("Scene {current} of 6 · choose without a hint", { current: index + 1 });
     } else {
       playHint(round);
     }
@@ -115,12 +116,12 @@
       }
       if (!played) {
         audioButton.disabled = false;
-        progress.textContent = "The audio could not be played. Try again.";
+        progress.textContent = translate("The audio could not be played. Try again.");
         return;
       }
       session.markAudioPlayed();
       audioButton.disabled = false;
-      audioButton.textContent = "🔊 Listen again";
+      audioButton.textContent = translate("Listen again");
       choices.querySelectorAll("button").forEach((button) => { button.disabled = false; });
     });
   }
@@ -154,7 +155,7 @@
         active = true;
         audioButton.disabled = false;
         buttons.forEach((button) => { button.disabled = false; });
-        progress.textContent = "The audio could not be played. Try again.";
+        progress.textContent = translate("The audio could not be played. Try again.");
         return;
       }
       const attempt = session.recordAnswer(isCorrect);
@@ -177,7 +178,7 @@
 
         index += 1;
         if (index === 6) {
-          progress.textContent = "You completed all 6 scenes! 🏆";
+          progress.textContent = translate("You completed all 6 scenes! 🏆");
           choices.replaceChildren();
           window.EnglishTimeRewards.award(gameId, () => start(gameMode), gameMode);
           return;

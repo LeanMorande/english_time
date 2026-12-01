@@ -1,5 +1,309 @@
 // Interfaz y navegación de English Time.
 (() => {
+  const languageStorageKey = "english-time-language-v1";
+  const portuguese = Object.freeze({
+    "Música": "Música",
+    "Idioma": "Idioma",
+    "Cambiar a español": "Mudar para espanhol",
+    "Mudar para português": "Mudar para português",
+    "LET'S LEARN TOGETHER": "VAMOS APRENDER JUNTOS",
+    "Ready to": "Preparado para",
+    "learn?": "aprender?",
+    "Choose a topic and let's say it out loud!": "Escolhe um tema e vamos dizê-lo em voz alta!",
+    "Greetings": "Saudações",
+    "Days": "Dias",
+    "Days of the week": "Dias da semana",
+    "Months": "Meses",
+    "Alphabet": "Alfabeto",
+    "Practice greetings": "Praticar saudações",
+    "Practice days": "Praticar os dias",
+    "Practice months": "Praticar os meses",
+    "Explore A–Z": "Explorar de A a Z",
+    "No cuenta para la columna": "Não conta para a coluna",
+    "Sound Match": "Desafio de sons",
+    "The Clock Scanner": "Scanner do relógio",
+    "Backpack or Ball": "Mochila ou bola",
+    "Day Detective": "Detetive dos dias",
+    "The Seasons Elevator": "Elevador das estações",
+    "Month Detective": "Detetive dos meses",
+    "Listen & Find": "Ouve e encontra",
+    "Letter Blaster": "Disparo de letras",
+    "FUEL": "COMBUSTÍVEL",
+    "Asteroids · Gran Juego": "Asteroids · Grande jogo",
+    "Tap any card to hear the word": "Toca em qualquer cartão para ouvir a palavra",
+    "Completa las misiones y gana minutos libres de diversión.": "Completa as missões e ganha minutos de diversão livre.",
+    "SAY IT WITH ME": "DIZ COMIGO",
+    "DRAG AND CLASSIFY": "ARRASTA E CLASSIFICA",
+    "Sort each day into 🎒 school day or ⚽ weekend. Listen before choosing.": "Classifica cada dia como 🎒 dia de escola ou ⚽ fim de semana. Ouve antes de escolheres.",
+    "🎒 school day": "🎒 dia de escola",
+    "⚽ weekend": "⚽ fim de semana",
+    "Days in order": "Dias por ordem",
+    "Sort the day": "Classifica o dia",
+    "LISTEN AND CHOOSE": "OUVE E ESCOLHE",
+    "Look at the time and see if someone is arriving or leaving. Choose the right greeting.": "Observa a hora e vê se alguém está a chegar ou a partir. Escolhe a saudação certa.",
+    "🔊 Listen to the greeting": "🔊 Ouve a saudação",
+    "Choose a greeting": "Escolhe uma saudação",
+    "DRAG AND SORT": "ARRASTA E ORDENA",
+    "Tap 📅 to listen, then send each month to its season.": "Toca em 📅 para ouvir e depois coloca cada mês na estação certa.",
+    "Months by season": "Meses por estação",
+    "🔊 Tap to listen or drag": "🔊 Toca para ouvir ou arrasta",
+    "Choose the month’s season": "Escolhe a estação do mês",
+    "Winter": "Inverno",
+    "Winter months": "Meses de inverno",
+    "Spring": "Primavera",
+    "Spring months": "Meses de primavera",
+    "Summer": "Verão",
+    "Summer months": "Meses de verão",
+    "Autumn": "Outono",
+    "Autumn months": "Meses de outono",
+    "FIND THE MISSING FACT": "ENCONTRA O FACTO EM FALTA",
+    "🔊 Listen again": "🔊 Ouve novamente",
+    "Choose the missing fact": "Escolhe o facto em falta",
+    "ALPHABET CHALLENGE": "DESAFIO DO ALFABETO",
+    "Choose a letter": "Escolhe uma letra",
+    "GRAN JUEGO": "GRANDE JOGO",
+    "LISTEN AND REPEAT": "OUVE E REPETE",
+    "Listen again": "Ouve novamente",
+    "Previous": "Anterior",
+    "Next": "Seguinte",
+    "minutos para diversión libre": "minutos de diversão livre",
+    "CHOOSE YOUR MODE": "ESCOLHE O TEU MODO",
+    "How would you like to play?": "Como gostarias de jogar?",
+    "Normal": "Normal",
+    "Play in order": "Jogar por ordem",
+    "🔀 Random": "🔀 Aleatório",
+    "Shuffled order · double reward": "Ordem aleatória · recompensa a dobrar",
+    "🔥 Hard": "🔥 Difícil",
+    "No hint first · listen to your choice": "Sem pista inicial · ouve a tua escolha",
+    "Numbers hidden in the reference": "Números ocultos na referência",
+    "RETO DE VUELO": "DESAFIO DE VOO",
+    "⏱️ Usar 1 minuto": "⏱️ Usar 1 minuto",
+    "Canjear 1 minuto por 60 segundos de vuelo": "Trocar 1 minuto por 60 segundos de voo",
+    "Continuar sin potenciador": "Continuar sem potenciador",
+    "Omitir este reto opcional": "Ignorar este desafio opcional",
+    "Volver al tablero": "Voltar ao painel",
+    "MISIÓN TERMINADA": "MISSÃO CONCLUÍDA",
+    "Reintentar": "Tentar novamente",
+    "Volver al dashboard": "Voltar ao painel",
+    "YOUR REWARD": "A TUA RECOMPENSA",
+    "Minutos ganados para diversión libre": "Minutos ganhos para diversão livre",
+    "Ask Mom or Dad to confirm your minutes.": "Pede a um adulto para confirmar os teus minutos.",
+    "si eres papa o mama click aqui": "Se és pai ou mãe, clica aqui",
+    "Type “si” and press Enter with a parent.": "Escreve «sim» e carrega em Enter com um adulto.",
+    "Confirm with Mom or Dad": "Confirmar com um adulto",
+    "ENGLISH TIME EN TU TABLET": "ENGLISH TIME NO TEU TABLET",
+    "Guarda el acceso directo": "Guarda o atalho",
+    "En el menú del navegador, elige «Añadir a pantalla de inicio» o «Instalar aplicación».": "No menu do navegador, escolhe «Adicionar ao ecrã principal» ou «Instalar aplicação».",
+    "Instalar English Time": "Instalar o English Time",
+    "Usar pantalla completa": "Usar ecrã inteiro",
+    "Close": "Fechar",
+    "Cerrar": "Fechar",
+    "Cerrar reto": "Fechar desafio",
+    "Cerrar resultado": "Fechar resultado",
+    "Volver al inicio": "Voltar ao início",
+    "Combustible de Asteroids": "Combustível do Asteroids",
+    "Combustible al {level} por ciento": "Combustível a {level} por cento",
+    "Silenciar música de fondo": "Desativar música de fundo",
+    "Activar música de fondo": "Ativar música de fundo",
+    "Reproducir música de fondo": "Reproduzir música de fundo",
+    "Configura música de fondo en Admin": "Configura a música de fundo no Admin",
+    "Pulsa Música para permitir la reproducción.": "Toca em Música para permitir a reprodução.",
+    "No se pudo reproducir la música. Comprueba el archivo configurado en Admin.": "Não foi possível reproduzir a música. Verifica o ficheiro configurado no Admin.",
+    "No se pudo cargar la música. Comprueba el archivo configurado en Admin.": "Não foi possível carregar a música. Verifica o ficheiro configurado no Admin.",
+    "Practice complete: {total}/{total} {section} items heard. Your games are unlocked.": "Prática concluída: ouviste {total}/{total} itens de {section}. Os jogos estão desbloqueados.",
+    "Alphabet complete! You explored and heard all {total} letters. Both games are unlocked.": "Alfabeto concluído! Exploraste e ouviste as {total} letras. Os dois jogos estão desbloqueados.",
+    "Explore and listen to all 26 letters to unlock the games ({reviewed}/{total}).": "Explora e ouve as 26 letras para desbloquear os jogos ({reviewed}/{total}).",
+    "Practice required: listen to every word to unlock the game ({reviewed}/{total}).": "É necessário praticar: ouve todas as palavras para desbloquear o jogo ({reviewed}/{total}).",
+    "The audio could not be played. Try listening again.": "Não foi possível reproduzir o áudio. Tenta ouvi-lo novamente.",
+    "The audio could not be played. Try again.": "Não foi possível reproduzir o áudio. Tenta novamente.",
+    "Complete Practice: {practiceTitle} to unlock {title}.": "Conclui a prática de {practiceTitle} para desbloquear {title}.",
+    "Complete the previous game in this path to unlock {title}.": "Conclui o jogo anterior deste percurso para desbloquear {title}.",
+    "{title}: choose your mode": "{title}: escolhe o teu modo",
+    "Practice: {practiceTitle} could not be saved; try again in this session.": "Não foi possível guardar a prática de {practiceTitle}; tenta novamente nesta sessão.",
+    "Game over. Complete Practice: {practiceTitle} before trying {title} again.": "Fim de jogo. Conclui a prática de {practiceTitle} antes de tentares {title} novamente.",
+    "Game over.": "Fim de jogo.",
+    "{title} is still complete. You can play it again any time.": "{title} continua concluído. Podes voltar a jogar quando quiseres.",
+    "Saldo disponible: {minutes} min": "Saldo disponível: {minutes} min",
+    "error restante": "erro restante",
+    "errores restantes": "erros restantes",
+    "English Time ya está instalada": "O English Time já está instalado",
+    "＋ Guardar acceso directo": "＋ Guardar atalho",
+    "English Time ya está abierta como aplicación.": "O English Time já está aberto como aplicação.",
+    "No se pudo iniciar la instalación. Usa el menú del navegador para añadir English Time a la pantalla de inicio.": "Não foi possível iniciar a instalação. Usa o menu do navegador para adicionar o English Time ao ecrã principal.",
+    "Pide a un adulto que confirme tus minutos.": "Pede a um adulto para confirmar os teus minutos.",
+    "Completa un juego para ganar minutos de diversión libre.": "Conclui um jogo para ganhares minutos de diversão livre.",
+    "Ask Mom or Dad, then type \"si\" and press Enter.": "Pede ajuda a um adulto e escreve «sim»; depois carrega em Enter.",
+    "There are no earned minutes to confirm yet.": "Ainda não há minutos ganhos para confirmar.",
+    "The minutes could not be updated. Please try again.": "Não foi possível atualizar os minutos. Tenta novamente.",
+    "You earned {minutes} minutes for your effort! Come back when you run out.": "Ganhaste {minutes} minutos pelo teu esforço! Volta quando os terminares.",
+    "¡Buen trabajo!": "Muito bem!",
+    "¡Práctica completada! Ya puedes jugar {games}.": "Prática concluída! Já podes jogar: {games}.",
+    "No se pudo guardar el progreso: {error}.": "Não foi possível guardar o progresso: {error}.",
+    "No tienes minutos disponibles para canjear.": "Não tens minutos disponíveis para trocar.",
+    "No se pudo descontar el minuto. Inténtalo otra vez.": "Não foi possível descontar o minuto. Tenta novamente.",
+    "Canjeaste 1 minuto por 60 segundos de vuelo.": "Trocaste 1 minuto por 60 segundos de voo.",
+    "Language changed, but couldn't save the preference.": "O idioma mudou, mas não foi possível guardar a preferência.",
+    "No se pudo guardar el desbloqueo de {title}.": "Não foi possível guardar o desbloqueio de {title}.",
+    "No se pudo guardar el bloqueo de práctica para {title}.": "Não foi possível guardar o bloqueio de prática para {title}.",
+    "Done!": "Concluído!",
+    "Falta práctica": "Falta praticar",
+    "Falta el anterior": "Falta o anterior",
+    "⬅ Practice": "⬅ Praticar",
+    "No se pudo reproducir el aviso de bloqueo.": "Não foi possível reproduzir o aviso de bloqueio.",
+    "El combustible se está recargando. Asteroids estará listo en unos segundos.": "O combustível está a ser recarregado. O Asteroids ficará pronto dentro de alguns segundos.",
+    "Configura minijuegos de al menos dos columnas en Admin para desbloquear Asteroids.": "Configura minijogos em pelo menos duas colunas no Admin para desbloquear o Asteroids.",
+    "Desbloquea Asteroids completando dos columnas ({completed}/2).": "Desbloqueia o Asteroids ao concluir duas colunas ({completed}/2).",
+    "Asteroids no está disponible. Comprueba que js/asteroid-game.js esté cargado.": "O Asteroids não está disponível. Confirma se js/asteroid-game.js foi carregado.",
+    "No se pudo iniciar Asteroids: {error}": "Não foi possível iniciar o Asteroids: {error}",
+    "Jugar en modo normal": "Jogar no modo normal",
+    "No hay minijuegos disponibles ahora.": "Não há minijogos disponíveis neste momento.",
+    "¡Reto superado! {game} completado.": "Desafio concluído! {game} está concluído.",
+    "Fin del vuelo": "Fim do voo",
+    "Puntuación: {score} · Récord: {best} · Nivel: {level}": "Pontuação: {score} · Recorde: {best} · Nível: {level}",
+    "Game over. Practice: {practiceTitle} could not be saved; try again in this session.": "Fim de jogo. Não foi possível guardar a prática de {practiceTitle}; tenta novamente nesta sessão.",
+    "🔊 Escucha de nuevo": "🔊 Ouve novamente",
+    "🔊 Escucha la letra {letter} otra vez": "🔊 Ouve novamente a letra {letter}",
+    "🔊 Listen to the letter again": "🔊 Ouve novamente a letra",
+    "Target letter {letter}": "Letra-alvo {letter}",
+    "Letter {letter}": "Letra {letter}",
+    "The letter {letter} audio is unavailable. Add its recording in Admin, then try again.": "O áudio da letra {letter} não está disponível. Adiciona a gravação no Admin e tenta novamente.",
+    "Audio for {letter} is unavailable. Add its recording in Admin, then try again.": "O áudio de {letter} não está disponível. Adiciona a gravação no Admin e tenta novamente.",
+    "Audio is unavailable. Try again or check the letter recording in Admin.": "O áudio não está disponível. Tenta novamente ou verifica a gravação da letra no Admin.",
+    "Challenge {current} of {total} · choose the letter": "Desafio {current} de {total} · escolhe a letra",
+    "Challenge {current} of {total}": "Desafio {current} de {total}",
+    "Listen to the letter, then blast the matching target.": "Ouve a letra e dispara contra o alvo correspondente.",
+    "Listen to the letter, then choose it.": "Ouve a letra e escolhe-a.",
+    "Listen to letter {letter} again": "Ouve novamente a letra {letter}",
+    "The audio could not be played. Try again or check the letter recording in Admin.": "Não foi possível reproduzir o áudio. Tenta novamente ou verifica a gravação da letra no Admin.",
+    "You completed all 6 scenes! 🏆": "Concluíste as 6 cenas! 🏆",
+    "Scene {current} of 6": "Cena {current} de 6",
+    "Scene {current} of 6 · choose without a hint": "Cena {current} de 6 · escolhe sem uma pista",
+    "Listen to the greeting": "Ouve a saudação",
+    "Approaching": "A chegar",
+    "Leaving": "A partir",
+    "Morning": "Manhã",
+    "Afternoon": "Tarde",
+    "Evening": "Fim de tarde",
+    "Night": "Noite",
+    "Day {current} of {total} · listen before sorting": "Dia {current} de {total} · ouve antes de classificar",
+    "{day}. Tap to listen or drag to sort.": "{day}. Toca para ouvir ou arrasta para classificar.",
+    "Day {current} of {total} · choose a category": "Dia {current} de {total} · escolhe uma categoria",
+    "You sorted all 7 days! 🏆": "Ordenaste os 7 dias! 🏆",
+    "School": "Escola",
+    "Weekend": "Fim de semana",
+    "School day": "Dia de escola",
+    "Day {day} of 7": "Dia {day} de 7",
+    "Weekend sun": "Sol de fim de semana",
+    "School building": "Escola",
+    "Day {position}: {day}{kind}": "{position}: {day}{kind}",
+    ", weekend": ", fim de semana",
+    ", school day": ", dia de escola",
+    "month {position}": "mês {position}",
+    "Month {position} of 12": "Mês {position} de 12",
+    "Alphabet A to Z": "Alfabeto de A a Z",
+    "Daily cycle: morning, afternoon, evening, night": "Ciclo diário: manhã, tarde, fim de tarde e noite",
+    "Two people coming together to greet": "Duas pessoas aproximam-se para se cumprimentarem",
+    "Two people moving apart to say goodbye": "Duas pessoas afastam-se para se despedirem",
+    "Two people parting and meeting again later": "Duas pessoas despedem-se e voltam a encontrar-se mais tarde",
+    "A to Z": "De A a Z",
+    "{letter} is for {example}": "{letter} de {example}",
+    "{example} starts with {letter}": "{example} começa com {letter}",
+    "{position}. {month}": "{position}. {month}",
+    "Choose the day's number.": "Escolhe o número do dia.",
+    "Choose the month's number.": "Escolhe o número do mês.",
+    "Which greeting did you hear?": "Que saudação ouviste?",
+    "Days of the week reference": "Referência dos dias da semana",
+    "Months reference": "Referência dos meses",
+    "Listen for the day": "Ouve o dia",
+    "Listen for the month": "Ouve o mês",
+    "🔊 Hear the day again": "🔊 Ouve novamente o dia",
+    "🔊 Hear the month again": "🔊 Ouve novamente o mês",
+    "{word}, correct": "{word}, correto",
+    "You solved all {total} challenges! 🏆": "Resolveste os {total} desafios! 🏆",
+    "letter {letter}": "letra {letter}",
+    "The audio for {letter} is unavailable. Add its recording in Admin, then try again.": "O áudio da letra {letter} não está disponível. Adiciona a gravação no Admin e tenta novamente.",
+    "Asteroids · Gran Juego. Desbloqueado.": "Asteroids · Grande jogo. Desbloqueado.",
+    "Asteroids · Gran Juego. El combustible se está recargando.": "Asteroids · Grande jogo. O combustível está a ser recarregado.",
+    "Asteroids · Gran Juego. Completa dos columnas para desbloquear.": "Asteroids · Grande jogo. Conclui duas colunas para desbloquear.",
+    "▶ JUGAR": "▶ JOGAR",
+    "ASTEROIDES": "ASTEROIDES",
+    "ENGLISH TIME! · MISIÓN ESPACIAL": "ENGLISH TIME! · MISSÃO ESPACIAL",
+    "TOCA PARA EMPEZAR": "TOCA PARA COMEÇAR",
+    "TOCA PARA REINTENTAR": "TOCA PARA TENTAR NOVAMENTE",
+    "PAUSA": "PAUSA",
+    "TOCA PARA CONTINUAR": "TOCA PARA CONTINUAR",
+    "PUNTOS": "PONTOS",
+    "NIVEL": "NÍVEL",
+    "RÉCORD": "RECORDE",
+    "FIN DE LA MISIÓN": "FIM DA MISSÃO",
+    "¡NECESITAS UNA VIDA!": "PRECISAS DE UMA VIDA!",
+    "¡TIEMPO AGOTADO!": "TEMPO ESGOTADO!",
+    "¡CÁPSULA DE PODER!": "CÁPSULA DE PODER!",
+    "Supera el minijuego para continuar": "Conclui o minijogo para continuares",
+    "Minijuego en curso…": "Minijogo em curso…",
+    "¡NIVEL {n}!": "NÍVEL {n}!",
+    "GIRO": "RODAR",
+    "TURBO": "TURBO",
+    "FUEGO": "DISPARAR",
+    "GIRA · AVANZA": "RODA · AVANÇA",
+    "COMBO": "COMBO",
+    "ENFRIANDO": "A ARREFECER",
+    "CALOR": "CALOR",
+    "DISPARO DOBLE": "TIRO DUPLO",
+    "ESCUDO": "ESCUDO",
+    "LÁSER VELOZ": "LASER RÁPIDO",
+    "Learning topics": "Temas de aprendizagem",
+    "Home": "Início",
+    "Data Detective": "Detetive de dados",
+    "Asteroids": "Asteroids",
+    "Gana una recompensa": "Ganha uma recompensa",
+    "JOYSTICK · WASD / FLECHAS": "JOYSTICK · WASD / SETAS",
+    "ESPACIO DISPARA · RECOGE CÁPSULAS": "ESPAÇO DISPARA · RECOLHE CÁPSULAS",
+    "SOBREVIVE HASTA QUE EL TIEMPO ACABE": "SOBREVIVE ATÉ O TEMPO ACABAR",
+    "Complete Practice: {practiceTitle} to unlock.": "Conclui a prática de {practiceTitle} para desbloquear.",
+    "Complete the previous game to unlock.": "Conclui o jogo anterior para desbloquear.",
+    "{title}. {status}": "{title}. {status}",
+    "{title}. Done!": "{title}. Concluído!",
+    "{position}: {day}{kind}": "{position}: {day}{kind}",
+    "{month}, month {position}": "{month}, mês {position}",
+    "{position}. {word}": "{position}. {word}",
+    "Month {current} of {total}": "Mês {current} de {total}",
+    "Month {current} of {total} · choose a season": "Mês {current} de {total} · escolhe uma estação",
+    "{position}. {month}. Tap to listen or drag to a season.": "{position}. {month}. Toca para ouvir ou arrasta para uma estação.",
+    "You sorted all {total} months! 🏆": "Ordenaste os {total} meses! 🏆",
+    "Listen to the letter again": "Ouve novamente a letra",
+    "¡Necesitas una vida!": "Precisas de uma vida!",
+    "Supera un minijuego para recuperar una vida.": "Conclui um minijogo para recuperares uma vida.",
+    "¡Se acabó el tiempo!": "O tempo acabou!",
+    "Gana un minijuego o usa 1 minuto para continuar.": "Vence um minijogo ou usa 1 minuto para continuares.",
+    "¡Reto de potenciador!": "Desafio de potenciador!",
+    "Supera un minijuego para activar el potenciador.": "Conclui um minijogo para ativares o potenciador.",
+    "En Netlify, abre el menú del navegador y elige «Añadir a pantalla de inicio» o «Instalar aplicación».": "No Netlify, abre o menu do navegador e escolhe «Adicionar ao ecrã principal» ou «Instalar aplicação».",
+    "Este navegador no permite activar pantalla completa. Usa la opción de instalación del menú.": "Este navegador não permite ativar o ecrã inteiro. Usa a opção de instalação do menu.",
+    "No se pudo activar la pantalla completa. Usa el menú del navegador para añadir la app.": "Não foi possível ativar o ecrã inteiro. Usa o menu do navegador para adicionar a aplicação.",
+    "Asteroids estará listo en unos segundos.": "O Asteroids ficará pronto dentro de alguns segundos."
+  });
+  let currentLanguage = "es";
+  try {
+    const storedLanguage = window.localStorage.getItem(languageStorageKey);
+    if (storedLanguage === "es" || storedLanguage === "pt") {
+      currentLanguage = storedLanguage;
+    }
+  } catch (error) {
+    console.error("No se pudo leer el idioma guardado.", error);
+  }
+
+  function translate(text, variables = {}) {
+    let translated = currentLanguage === "pt" ? (portuguese[text] || text) : text;
+    Object.entries(variables).forEach(([name, value]) => {
+      const replacement = currentLanguage === "pt" && typeof value === "string"
+        ? (portuguese[value] || value)
+        : value;
+      translated = translated.replace(new RegExp(`\\{${name}\\}`, "g"), String(replacement));
+    });
+    return translated;
+  }
+
   const sectionTitles = {
     greetings: "Greetings",
     days: "Days of the week",
@@ -31,6 +335,7 @@
   const dashboardMusicToggle = document.getElementById("dashboard-music-toggle");
   const dashboardMusicIcon = document.getElementById("dashboard-music-icon");
   const dashboardMusicStatus = document.getElementById("dashboard-music-status");
+  const languageSelector = document.getElementById("language-selector");
   const asteroidChallengeOverlay = document.getElementById("asteroid-challenge-overlay");
   const asteroidChallengeTitle = document.getElementById("asteroid-challenge-title");
   const asteroidChallengeMessage = document.getElementById("asteroid-challenge-message");
@@ -186,6 +491,14 @@
     }
   };
   const gamesById = Object.fromEntries(Object.values(games).map((game) => [game.id, game]));
+  function gameDisplayTitle(game) {
+    return translate(game.title);
+  }
+
+  function sectionDisplayTitle(section) {
+    return translate(sectionTitles[section]);
+  }
+
   const gameChains = [
     [games.soundMatch, games.clock],
     [games.backpack, games.daysDetective],
@@ -240,6 +553,52 @@
   const pendingUnlockedGameButtons = new Set();
   const asteroidFuelQueue = [];
 
+  function setLocalizedText(element, text, variables = {}) {
+    element.dataset.i18n = text;
+    element.dataset.i18nVariables = JSON.stringify(variables);
+    element.textContent = translate(text, variables);
+  }
+
+  function updateStaticTranslations() {
+    document.documentElement.lang = currentLanguage === "pt" ? "pt-PT" : "es";
+    document.querySelectorAll("[data-i18n]").forEach((element) => {
+      const variables = element.dataset.i18nVariables
+        ? JSON.parse(element.dataset.i18nVariables)
+        : {};
+      element.textContent = translate(element.dataset.i18n, variables);
+    });
+    document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
+      element.setAttribute("aria-label", translate(element.dataset.i18nAriaLabel));
+    });
+    languageSelector.querySelectorAll("[data-language]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.language === currentLanguage));
+    });
+  }
+
+  function setInterfaceLanguage(language) {
+    if (!["es", "pt"].includes(language) || language === currentLanguage) {
+      return;
+    }
+    currentLanguage = language;
+    let preferenceSaved = true;
+    try {
+      window.localStorage.setItem(languageStorageKey, currentLanguage);
+    } catch (error) {
+      preferenceSaved = false;
+      console.error("No se pudo guardar el idioma seleccionado.", error);
+    }
+    updateStaticTranslations();
+    updateDashboardMusicControl();
+    updateGameProgression();
+    updateInstallButton();
+    updateMinutesCounter();
+    setAsteroidFuelLevel(asteroidFuelDisplayedColumns * 50);
+    if (!preferenceSaved) {
+      setLocalizedText(homePracticeStatus, "Language changed, but couldn't save the preference.");
+      homePracticeStatus.hidden = false;
+    }
+  }
+
   function isDashboardMusicArea() {
     return !homePage.hidden || (!sectionPage.hidden && detailOverlay.hidden);
   }
@@ -247,6 +606,7 @@
   function updateDashboardMusicControl() {
     const available = Boolean(dashboardMusicAudio);
     dashboardMusicToggle.hidden = homePage.hidden;
+    languageSelector.hidden = homePage.hidden;
     dashboardMusicToggle.disabled = !available;
     dashboardMusicToggle.classList.toggle("is-muted", dashboardMusicMuted || !available);
     dashboardMusicToggle.setAttribute("aria-pressed", String(available && !dashboardMusicMuted));
@@ -254,12 +614,12 @@
     dashboardMusicToggle.setAttribute(
       "aria-label",
       !available
-        ? "Configura música de fondo en Admin"
+        ? translate("Configura música de fondo en Admin")
         : dashboardMusicNeedsGesture
-          ? "Reproducir música de fondo"
+          ? translate("Reproducir música de fondo")
           : dashboardMusicMuted
-            ? "Activar música de fondo"
-            : "Silenciar música de fondo"
+            ? translate("Activar música de fondo")
+            : translate("Silenciar música de fondo")
     );
     dashboardMusicToggle.title = dashboardMusicToggle.getAttribute("aria-label");
   }
@@ -343,9 +703,12 @@
           return;
         }
         dashboardMusicNeedsGesture = Boolean(error && error.name === "NotAllowedError");
-        dashboardMusicStatus.textContent = dashboardMusicNeedsGesture
-          ? "Pulsa Música para permitir la reproducción."
-          : "No se pudo reproducir la música. Comprueba el archivo configurado en Admin.";
+        setLocalizedText(
+          dashboardMusicStatus,
+          dashboardMusicNeedsGesture
+            ? "Pulsa Música para permitir la reproducción."
+            : "No se pudo reproducir la música. Comprueba el archivo configurado en Admin."
+        );
         dashboardMusicStatus.hidden = false;
         updateDashboardMusicControl();
         if (!dashboardMusicNeedsGesture) {
@@ -354,7 +717,7 @@
       });
     } catch (error) {
       dashboardMusicNeedsGesture = false;
-      dashboardMusicStatus.textContent = "No se pudo reproducir la música. Comprueba el archivo configurado en Admin.";
+      setLocalizedText(dashboardMusicStatus, "No se pudo reproducir la música. Comprueba el archivo configurado en Admin.");
       dashboardMusicStatus.hidden = false;
       updateDashboardMusicControl();
       console.error("No se pudo reproducir la música del dashboard.", error);
@@ -379,7 +742,7 @@
           if (dashboardMusicAudio !== audio) {
             return;
           }
-          dashboardMusicStatus.textContent = "No se pudo cargar la música. Comprueba el archivo configurado en Admin.";
+          setLocalizedText(dashboardMusicStatus, "No se pudo cargar la música. Comprueba el archivo configurado en Admin.");
           dashboardMusicStatus.hidden = false;
           updateDashboardMusicControl();
           console.error("No se pudo cargar la música del dashboard.", audio.error);
@@ -452,7 +815,7 @@
       return null;
     }
 
-    const svg = makeSvg(`greeting-cue cue-${cue}`, "0 0 64 28", labels[cue]);
+    const svg = makeSvg(`greeting-cue cue-${cue}`, "0 0 64 28", translate(labels[cue]));
     if (cue === "meet") {
       svg.innerHTML = `
         <circle cx="9" cy="7" r="4"></circle><path d="M2 25c0-6 3-10 7-10s7 4 7 10"></path>
@@ -477,7 +840,7 @@
     const svg = makeSvg(
       `time-arc${activePeriod ? " is-active" : ""}`,
       "0 0 320 142",
-      "Daily cycle: morning, afternoon, evening, night"
+      translate("Daily cycle: morning, afternoon, evening, night")
     );
     const centerX = 160;
     const centerY = 120;
@@ -517,7 +880,7 @@
         label.setAttribute("text-anchor", "middle");
         label.setAttribute("dominant-baseline", "middle");
         label.setAttribute("class", "time-label");
-        label.textContent = period.label;
+        label.textContent = translate(period.label);
         svg.append(label);
       }
     });
@@ -578,7 +941,11 @@
       const isWeekend = position === 1 || position === 7;
       const step = document.createElement("div");
       step.className = `week-step${isWeekend ? " is-weekend" : ""}${activePosition === position ? " is-current" : ""}`;
-      step.setAttribute("aria-label", `${position}: ${day.name}${isWeekend ? ", weekend" : ", school day"}`);
+      step.setAttribute("aria-label", translate("{position}: {day}{kind}", {
+        position,
+        day: day.name,
+        kind: isWeekend ? translate(", weekend") : translate(", school day")
+      }));
       const number = document.createElement("span");
       number.className = "week-number";
       number.textContent = String(position);
@@ -594,8 +961,8 @@
       const legend = document.createElement("div");
       legend.className = "guide-legend";
       legend.append(
-        createGuideCaption(createDayIcon(false), "School"),
-        createGuideCaption(createDayIcon(true), "Weekend", "legend-weekend")
+        createGuideCaption(createDayIcon(false), translate("School")),
+        createGuideCaption(createDayIcon(true), translate("Weekend"), "legend-weekend")
       );
       guide.append(legend);
     }
@@ -611,7 +978,10 @@
       const position = index + 1;
       const dot = document.createElement("span");
       dot.className = `month-dot season-${month.season}${activePosition === position ? " is-current" : ""}`;
-      dot.setAttribute("aria-label", `${month.texto}, month ${position}`);
+      dot.setAttribute("aria-label", translate("{month}, month {position}", {
+        month: month.texto,
+        position
+      }));
       dot.textContent = String(position);
       track.append(dot);
     });
@@ -627,7 +997,7 @@
         icon.setAttribute("aria-hidden", "true");
         icon.textContent = season.icon;
         const label = document.createElement("span");
-        label.textContent = season.en;
+        label.textContent = translate(season.en);
         chip.append(icon, label);
         legend.append(chip);
       });
@@ -810,12 +1180,14 @@
       const position = document.createElement("span");
       position.className = "card-position";
       position.textContent = String(item.position || index + 1);
-      position.setAttribute("aria-label", `Day ${item.position || index + 1} of 7`);
+      position.setAttribute("aria-label", translate("Day {day} of 7", {
+        day: item.position || index + 1
+      }));
       const kind = document.createElement("span");
       kind.className = `day-kind${item.weekend ? " is-weekend" : ""}`;
       kind.append(createDayIcon(Boolean(item.weekend)));
       const kindLabel = document.createElement("span");
-      kindLabel.textContent = item.weekend ? "Weekend" : "School";
+      kindLabel.textContent = translate(item.weekend ? "Weekend" : "School");
       kind.append(kindLabel);
       button.append(position, kind);
     }
@@ -827,11 +1199,13 @@
       const position = document.createElement("span");
       position.className = "month-position";
       position.textContent = String(item.position || index + 1).padStart(2, "0");
-      position.setAttribute("aria-label", `Month ${item.position || index + 1} of 12`);
+      position.setAttribute("aria-label", translate("Month {position} of 12", {
+        position: item.position || index + 1
+      }));
       const icon = document.createElement("span");
       icon.className = "month-season-icon";
       icon.textContent = season.icon;
-      icon.setAttribute("aria-label", season.en);
+      icon.setAttribute("aria-label", translate(season.en));
       meta.append(position, icon);
       button.append(meta);
     }
@@ -890,7 +1264,7 @@
     } else if (section === "alphabet") {
       const guide = document.createElement("div");
       guide.className = "alphabet-reference-guide";
-      guide.setAttribute("aria-label", "Alphabet A to Z");
+      guide.setAttribute("aria-label", translate("Alphabet A to Z"));
       currentItems.forEach((item) => {
         const letter = document.createElement("span");
         letter.textContent = item.texto;
@@ -912,7 +1286,7 @@
     practiceAudioReady = false;
     currentSection = section;
     currentItems = WORDS[section];
-    sectionTitle.textContent = sectionTitles[section];
+    sectionTitle.textContent = sectionDisplayTitle(section);
     updatePracticeStatus(section);
     renderSectionGuide(section);
     renderWords(section);
@@ -970,9 +1344,13 @@
     practiceStatus.classList.toggle("is-unlocked", completed);
     if (completed) {
       const total = WORDS[section].length;
-      practiceStatus.textContent = section === "alphabet"
-        ? `Alphabet complete! You explored and heard all ${total} letters. Both games are unlocked.`
-        : `Practice complete: ${total}/${total} ${sectionTitles[section]} items heard. Your games are unlocked.`;
+      setLocalizedText(
+        practiceStatus,
+        section === "alphabet"
+          ? "Alphabet complete! You explored and heard all {total} letters. Both games are unlocked."
+          : "Practice complete: {total}/{total} {section} items heard. Your games are unlocked.",
+        { total, section: sectionTitles[section] }
+      );
       practiceStatus.hidden = false;
       return;
     }
@@ -985,9 +1363,13 @@
       section,
       WORDS[section].map((item) => item.id)
     );
-    practiceStatus.textContent = section === "alphabet"
-      ? `Explore and listen to all 26 letters to unlock the games (${reviewed}/${total}).`
-      : `Practice required: listen to every word to unlock the game (${reviewed}/${total}).`;
+    setLocalizedText(
+      practiceStatus,
+      section === "alphabet"
+        ? "Explore and listen to all 26 letters to unlock the games ({reviewed}/{total})."
+        : "Practice required: listen to every word to unlock the game ({reviewed}/{total}).",
+      { reviewed, total }
+    );
     practiceStatus.hidden = false;
   }
 
@@ -1014,7 +1396,7 @@
       practiceAudioReady = true;
       updatePracticeNavigation();
       if (!played) {
-        practiceStatus.textContent = "The audio could not be played. Try listening again.";
+        setLocalizedText(practiceStatus, "The audio could not be played. Try listening again.");
         return;
       }
       recordPracticeItem();
@@ -1049,9 +1431,16 @@
         pendingSteps.push(prerequisite.button);
       }
       notifyBlocked(pendingSteps);
-      homePracticeStatus.textContent = needsPractice
-        ? `Complete Practice: ${prerequisite.practiceTitle} to unlock ${prerequisite.title}.`
-        : `Complete the previous game in this path to unlock ${game.title}.`;
+      setLocalizedText(
+        homePracticeStatus,
+        needsPractice
+          ? "Complete Practice: {practiceTitle} to unlock {title}."
+          : "Complete the previous game in this path to unlock {title}.",
+        {
+          practiceTitle: prerequisite.practiceTitle,
+          title: (needsPractice ? prerequisite : game).title
+        }
+      );
       homePracticeStatus.hidden = false;
       return;
     }
@@ -1061,12 +1450,12 @@
   }
 
   function showGameMode(game) {
-    gameModeTitle.textContent = `${game.title}: choose your mode`;
+    setLocalizedText(gameModeTitle, "{title}: choose your mode", { title: game.title });
     const detectiveModes = [games.daysDetective.id, games.monthsDetective.id];
     hardGameModeButton.hidden = game.id !== games.clock.id && !detectiveModes.includes(game.id);
     hardGameModeButton.querySelector("span").textContent = detectiveModes.includes(game.id)
-      ? "Numbers hidden in the reference"
-      : "No hint first · listen to your choice";
+      ? translate("Numbers hidden in the reference")
+      : translate("No hint first · listen to your choice");
     gameModeOverlay.hidden = false;
     normalGameModeButton.focus();
   }
@@ -1175,7 +1564,9 @@
         && !rewards.isPracticeRetryRequired(firstIncomplete.id)) {
         const cleared = rewards.clearPracticeRequirement(firstIncomplete.id);
         if (!cleared) {
-          homePracticeStatus.textContent = `No se pudo guardar el desbloqueo de ${firstIncomplete.title}.`;
+          setLocalizedText(homePracticeStatus, "No se pudo guardar el desbloqueo de {title}.", {
+            title: firstIncomplete.title
+          });
           homePracticeStatus.hidden = false;
         }
       }
@@ -1185,7 +1576,9 @@
         && !rewards.isGamePracticeUnlocked(firstIncomplete.id)) {
         const saved = rewards.requirePractice(firstIncomplete.id, firstIncomplete.practiceSection);
         if (!saved) {
-          homePracticeStatus.textContent = `No se pudo guardar el bloqueo de práctica para ${firstIncomplete.title}.`;
+          setLocalizedText(homePracticeStatus, "No se pudo guardar el bloqueo de práctica para {title}.", {
+            title: firstIncomplete.title
+          });
           homePracticeStatus.hidden = false;
         }
       }
@@ -1202,15 +1595,20 @@
           pendingDashboardUnlockSound = true;
         }
         if (completed) {
-          game.button.setAttribute("aria-label", `${game.title}. Done!`);
-          setButtonCue(game.button, "is-game-completed", "✓ Done!");
+          game.button.setAttribute("aria-label", translate("{title}. Done!", { title: gameDisplayTitle(game) }));
+          setButtonCue(game.button, "is-game-completed", `✓ ${translate("Done!")}`);
           removeGameLockOverlay(game.button);
         } else if (locked) {
           game.button.setAttribute(
             "aria-label",
-            `${game.title}. ${rewards.hasGamePracticeRequirement(game.id)
-              ? `Complete Practice: ${game.practiceTitle} to unlock.`
-              : "Complete the previous game to unlock."}`
+            translate("{title}. {status}", {
+              title: gameDisplayTitle(game),
+              status: rewards.hasGamePracticeRequirement(game.id)
+                ? translate("Complete Practice: {practiceTitle} to unlock.", {
+                  practiceTitle: translate(game.practiceTitle)
+                })
+                : translate("Complete the previous game to unlock.")
+            })
           );
           const cue = game.button.querySelector(".game-state-cue");
           if (cue) {
@@ -1219,7 +1617,7 @@
           setButtonCue(
             game.button,
             "is-game-locked",
-            rewards.hasGamePracticeRequirement(game.id) ? "Falta práctica" : "Falta el anterior"
+            rewards.hasGamePracticeRequirement(game.id) ? translate("Falta práctica") : translate("Falta el anterior")
           );
           setGameLockOverlay(game.button);
         } else {
@@ -1238,7 +1636,7 @@
         && rewards.hasGamePracticeRequirement(firstIncomplete.id));
       if (practiceButton) {
         if (practiceRequired) {
-          setButtonCue(practiceButton, "is-practice-required", "⬅ Practice");
+          setButtonCue(practiceButton, "is-practice-required", translate("⬅ Practice"));
         } else {
           practiceButton.classList.remove("is-practice-required");
           const cue = practiceButton.querySelector(".game-state-cue");
@@ -1339,7 +1737,7 @@
     asteroidFuelFill.style.transform = `scaleY(${level / 100})`;
     asteroidFuelPercent.textContent = `${level}%`;
     asteroidFuelTank.setAttribute("aria-valuenow", String(level));
-    asteroidFuelTank.setAttribute("aria-valuetext", `Combustible al ${level} por ciento`);
+    asteroidFuelTank.setAttribute("aria-valuetext", translate("Combustible al {level} por ciento", { level }));
   }
 
   function pauseAsteroidFuelAnimation() {
@@ -1448,10 +1846,10 @@
     asteroidGameButton.classList.toggle("is-game-locked", !unlocked);
     asteroidGameButton.classList.toggle("is-game-unlocked", unlocked);
     asteroidGameButton.querySelector(".topic-label").textContent = unlocked
-      ? "▶ JUGAR"
-      : "Asteroids · Gran Juego";
+      ? translate("▶ JUGAR")
+      : translate("Asteroids · Gran Juego");
     if (unlocked) {
-      asteroidGameButton.setAttribute("aria-label", "Asteroids · Gran Juego. Desbloqueado.");
+      asteroidGameButton.setAttribute("aria-label", translate("Asteroids · Gran Juego. Desbloqueado."));
       removeGameLockOverlay(asteroidGameButton);
       if (wasLocked) {
         pendingAsteroidUnlockCelebration = true;
@@ -1461,8 +1859,8 @@
       asteroidGameButton.setAttribute(
         "aria-label",
         fuelUnlockPending
-          ? "Asteroids · Gran Juego. El combustible se está recargando."
-          : "Asteroids · Gran Juego. Completa dos columnas para desbloquear."
+          ? translate("Asteroids · Gran Juego. El combustible se está recargando.")
+          : translate("Asteroids · Gran Juego. Completa dos columnas para desbloquear.")
       );
       setGameLockOverlay(asteroidGameButton);
     }
@@ -1552,7 +1950,7 @@
       && (asteroidFuelDisplayedColumns < 2 || asteroidFuelAnimationRunning || asteroidFuelQueue.length > 0);
     if (fuelUnlockPending) {
       notifyBlocked([asteroidFuelSystem]);
-      homePracticeStatus.textContent = "El combustible se está recargando. Asteroids estará listo en unos segundos.";
+      setLocalizedText(homePracticeStatus, "El combustible se está recargando. Asteroids estará listo en unos segundos.");
       homePracticeStatus.hidden = false;
       return;
     }
@@ -1568,9 +1966,13 @@
         missingSteps.push(game.button);
       });
       notifyBlocked(missingSteps);
-      homePracticeStatus.textContent = progress.configuredColumnCount < 2
-        ? "Configura minijuegos de al menos dos columnas en Admin para desbloquear Asteroids."
-        : `Desbloquea Asteroids completando dos columnas (${Math.min(progress.completedColumns, 2)}/2).`;
+      setLocalizedText(
+        homePracticeStatus,
+        progress.configuredColumnCount < 2
+          ? "Configura minijuegos de al menos dos columnas en Admin para desbloquear Asteroids."
+          : "Desbloquea Asteroids completando dos columnas ({completed}/2).",
+        { completed: Math.min(progress.completedColumns, 2) }
+      );
       homePracticeStatus.hidden = false;
       return;
     }
@@ -1594,7 +1996,7 @@
         backButton.hidden = true;
         updateGameProgression();
         syncDashboardMusic(true);
-        homePracticeStatus.textContent = "Asteroids no está disponible. Comprueba que js/asteroid-game.js esté cargado.";
+        setLocalizedText(homePracticeStatus, "Asteroids no está disponible. Comprueba que js/asteroid-game.js esté cargado.");
         homePracticeStatus.hidden = false;
         return;
       }
@@ -1613,6 +2015,39 @@
         }
         engine.init(asteroidGameContainer, callbacks, {
           audioMap: settings.asteroid.audioMap,
+          texts: {
+            title: translate("ASTEROIDES"),
+            subtitle: translate("ENGLISH TIME! · MISIÓN ESPACIAL"),
+            tapToStart: translate("TOCA PARA EMPEZAR"),
+            tapToRetry: translate("TOCA PARA REINTENTAR"),
+            paused: translate("PAUSA"),
+            tapToResume: translate("TOCA PARA CONTINUAR"),
+            score: translate("PUNTOS"),
+            level: translate("NIVEL"),
+            best: translate("RÉCORD"),
+            gameOver: translate("FIN DE LA MISIÓN"),
+            challengeLife: translate("¡NECESITAS UNA VIDA!"),
+            challengeTime: translate("¡TIEMPO AGOTADO!"),
+            challengeBoost: translate("¡CÁPSULA DE PODER!"),
+            challengeHint: translate("Supera el minijuego para continuar"),
+            waiting: translate("Minijuego en curso…"),
+            levelUp: translate("¡NIVEL {n}!"),
+            rotate: translate("GIRO"),
+            thrust: translate("TURBO"),
+            fire: translate("FUEGO"),
+            menuHelp: [
+              translate("JOYSTICK · WASD / FLECHAS"),
+              translate("ESPACIO DISPARA · RECOGE CÁPSULAS"),
+              translate("SOBREVIVE HASTA QUE EL TIEMPO ACABE")
+            ],
+            combo: translate("COMBO"),
+            cooling: translate("ENFRIANDO"),
+            heat: translate("CALOR"),
+            turnThrust: translate("GIRA · AVANZA"),
+            boostDouble: translate("DISPARO DOBLE"),
+            boostShield: translate("ESCUDO"),
+            boostLaser: translate("LÁSER VELOZ")
+          },
           keepAspect: true,
           aspectRatio: 9 / 16
         });
@@ -1624,7 +2059,7 @@
         backButton.hidden = true;
         updateGameProgression();
         syncDashboardMusic(true);
-        homePracticeStatus.textContent = `No se pudo iniciar Asteroids: ${error.message}`;
+        setLocalizedText(homePracticeStatus, "No se pudo iniciar Asteroids: {error}", { error: error.message });
         homePracticeStatus.hidden = false;
         return;
       }
@@ -1642,17 +2077,17 @@
       return;
     }
     activeAsteroidChallenge = { kind, api, boostType };
-    asteroidChallengeTitle.textContent = challenge.title;
-    asteroidChallengeMessage.textContent = challenge.message;
+    asteroidChallengeTitle.textContent = translate(challenge.title);
+    asteroidChallengeMessage.textContent = translate(challenge.message);
     asteroidChallengeOptions.replaceChildren();
     asteroidRequiredGames.filter(isGameAvailable).forEach((game) => {
       const button = document.createElement("button");
       button.className = "game-mode-button asteroid-challenge-game";
       button.type = "button";
       const title = document.createElement("strong");
-      title.textContent = game.title;
+      title.textContent = gameDisplayTitle(game);
       const detail = document.createElement("span");
-      detail.textContent = "Jugar en modo normal";
+      detail.textContent = translate("Jugar en modo normal");
       button.append(title, detail);
       button.addEventListener("click", () => startGame(game, "normal"));
       asteroidChallengeOptions.append(button);
@@ -1660,7 +2095,7 @@
     if (!asteroidChallengeOptions.childElementCount) {
       const unavailable = document.createElement("p");
       unavailable.className = "asteroid-no-challenges";
-      unavailable.textContent = "No hay minijuegos disponibles ahora.";
+      unavailable.textContent = translate("No hay minijuegos disponibles ahora.");
       asteroidChallengeOptions.append(unavailable);
     }
     asteroidSpendMinuteButton.hidden = kind !== "time";
@@ -1699,7 +2134,9 @@
         challenge.api.activateBoost(challenge.boostType);
       }
       const completedGame = outcome.gameId ? gamesById[outcome.gameId] : null;
-      asteroidGameStatus.textContent = `¡Reto superado! ${completedGame ? completedGame.title : "Minijuego"} completado.`;
+      setLocalizedText(asteroidGameStatus, "¡Reto superado! {game} completado.", {
+        game: completedGame ? completedGame.title : "Minijuego"
+      });
       asteroidGameStatus.hidden = false;
     } else if (challenge.kind === "boost") {
       challenge.api.denyBoost();
@@ -1714,8 +2151,8 @@
     asteroidChallengeOverlay.hidden = true;
     asteroidGamePage.hidden = false;
     backButton.hidden = false;
-    asteroidResultTitle.textContent = "Fin del vuelo";
-    asteroidResultSummary.textContent = `Puntuación: ${info.score} · Récord: ${info.best} · Nivel: ${info.level}`;
+    setLocalizedText(asteroidResultTitle, "Fin del vuelo");
+    setLocalizedText(asteroidResultSummary, "Puntuación: {score} · Récord: {best} · Nivel: {level}", info);
     asteroidResult.hidden = false;
     document.getElementById("asteroid-retry").focus();
   }
@@ -1787,8 +2224,8 @@
     const item = currentItems[currentIndex];
     detailWord.textContent = item.texto;
     detailTranslation.textContent = item.example
-      ? `${item.texto} is for ${item.example}`
-      : item.es;
+      ? translate("{letter} is for {example}", { letter: item.texto, example: item.example })
+      : currentLanguage === "pt" ? (item.pt || item.es) : item.es;
     wordPosition.textContent = `${currentIndex + 1} / ${currentItems.length}`;
     updatePracticeNavigation();
     updateContext(item);
@@ -1829,7 +2266,7 @@
       detailContext.hidden = false;
       detailContext.append(
         createWeekGuide(position, false),
-        createGuideCaption(createDayIcon(isWeekend), isWeekend ? "Weekend" : "School day", isWeekend ? "legend-weekend" : "")
+        createGuideCaption(createDayIcon(isWeekend), translate(isWeekend ? "Weekend" : "School day"), isWeekend ? "legend-weekend" : "")
       );
       return;
     }
@@ -1840,7 +2277,7 @@
       detailContext.hidden = false;
       detailContext.append(
         createMonthGuide(position, false),
-        createGuideCaption(season.icon, season.en, `season-caption season-${item.season}`)
+        createGuideCaption(season.icon, translate(season.en), `season-caption season-${item.season}`)
       );
       return;
     }
@@ -1852,10 +2289,10 @@
       exampleIcon.textContent = item.exampleIcon;
       const example = document.createElement("strong");
       example.className = "alphabet-example-word";
-      example.textContent = `${item.texto} is for ${item.example}`;
+      example.textContent = translate("{letter} is for {example}", { letter: item.texto, example: item.example });
       const hint = document.createElement("span");
       hint.className = "alphabet-example-hint";
-      hint.textContent = `${item.example} starts with ${item.texto}`;
+      hint.textContent = translate("{example} starts with {letter}", { example: item.example, letter: item.texto });
       detailContext.hidden = false;
       detailContext.append(exampleIcon, example, hint);
       return;
@@ -1916,23 +2353,26 @@
 
     if (!outcome.won) {
       let message = "Game over.";
+      let messageVariables = {};
       if (game && !isGameCompleted(game)) {
         const practiceSaved = window.EnglishTimeRewards.requirePractice(game.id, game.practiceSection, true);
         updateGameProgression();
         message = practiceSaved
-          ? `Game over. Complete Practice: ${game.practiceTitle} before trying ${game.title} again.`
-          : `Game over. Practice: ${game.practiceTitle} could not be saved; try again in this session.`;
+          ? "Game over. Complete Practice: {practiceTitle} before trying {title} again."
+          : "Game over. Practice: {practiceTitle} could not be saved; try again in this session.";
+        messageVariables = { practiceTitle: game.practiceTitle, title: game.title };
       } else if (game) {
-        message = `${game.title} is still complete. You can play it again any time.`;
+        message = "{title} is still complete. You can play it again any time.";
+        messageVariables = { title: game.title };
       }
       openHome();
-      homePracticeStatus.textContent = message;
+      setLocalizedText(homePracticeStatus, message, messageVariables);
       homePracticeStatus.hidden = false;
       return;
     }
-    resultTitle.textContent = "¡Buen trabajo!";
+    setLocalizedText(resultTitle, "¡Buen trabajo!");
     resultMinutes.textContent = `+${outcome.minutes}`;
-    resultBalance.textContent = `Saldo disponible: ${outcome.availableMinutes} min`;
+    setLocalizedText(resultBalance, "Saldo disponible: {minutes} min", { minutes: outcome.availableMinutes });
     gameResult.hidden = false;
     document.getElementById("close-result-button").focus();
   }
@@ -1956,7 +2396,7 @@
       mistakesCounter.classList.add("is-life-lost");
     }
     previousMistakesRemaining = remaining;
-    mistakesCounterValue.textContent = `${remaining} ${remaining === 1 ? "error restante" : "errores restantes"}`;
+    mistakesCounterValue.textContent = `${remaining} ${translate(remaining === 1 ? "error restante" : "errores restantes")}`;
   }
 
   function isInstalled() {
@@ -1965,13 +2405,14 @@
 
   function updateInstallButton() {
     installButton.disabled = isInstalled();
-    installButton.textContent = isInstalled() ? "English Time ya está instalada" : "＋ Guardar acceso directo";
+    setLocalizedText(installButton, isInstalled() ? "English Time ya está instalada" : "＋ Guardar acceso directo");
   }
 
   function showInstallGuide() {
-    installHelp.textContent = isInstalled()
+    const helpText = isInstalled()
       ? "English Time ya está abierta como aplicación."
       : "En Netlify, abre el menú del navegador y elige «Añadir a pantalla de inicio» o «Instalar aplicación».";
+    setLocalizedText(installHelp, helpText);
     installAction.hidden = !deferredInstallPrompt;
     installOverlay.hidden = false;
     document.getElementById("close-install").focus();
@@ -1994,7 +2435,7 @@
       }
     } catch (error) {
       console.error("No se pudo iniciar la instalación de English Time.", error);
-      installHelp.textContent = "No se pudo abrir la instalación. Usa el menú del navegador para añadir English Time a la pantalla de inicio.";
+      setLocalizedText(installHelp, "No se pudo iniciar la instalación. Usa el menú del navegador para añadir English Time a la pantalla de inicio.");
       installOverlay.hidden = false;
     }
   }
@@ -2008,9 +2449,10 @@
     minutesReturnFocus = document.activeElement;
     const availableMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
     minutesBalance.textContent = `${availableMinutes} min`;
-    minutesHelp.textContent = availableMinutes
+    const helpText = availableMinutes
       ? "Pide a un adulto que confirme tus minutos."
       : "Completa un juego para ganar minutos de diversión libre.";
+    setLocalizedText(minutesHelp, helpText);
     minutesStatus.textContent = "";
     parentConfirmation.value = "";
     redeemForm.hidden = true;
@@ -2035,19 +2477,19 @@
 
   redeemForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (!["si", "sí"].includes(parentConfirmation.value.trim().toLocaleLowerCase())) {
-      minutesStatus.textContent = 'Ask Mom or Dad, then type "si" and press Enter.';
+    if (!["si", "sí", "sim"].includes(parentConfirmation.value.trim().toLocaleLowerCase())) {
+      setLocalizedText(minutesStatus, 'Ask Mom or Dad, then type "si" and press Enter.');
       parentConfirmation.focus();
       return;
     }
 
     const earnedMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
     if (!earnedMinutes) {
-      minutesStatus.textContent = "There are no earned minutes to confirm yet.";
+      setLocalizedText(minutesStatus, "There are no earned minutes to confirm yet.");
       return;
     }
     if (!window.EnglishTimeRewards.resetAvailableMinutes()) {
-      minutesStatus.textContent = "The minutes could not be updated. Please try again.";
+      setLocalizedText(minutesStatus, "The minutes could not be updated. Please try again.");
       return;
     }
     window.EnglishTimeRewards.resetGameProgress();
@@ -2056,7 +2498,9 @@
     updateMinutesCounter();
     redeemForm.hidden = true;
     parentRedeemTrigger.hidden = true;
-    minutesHelp.textContent = `You earned ${earnedMinutes} minutes for your effort! Come back when you run out.`;
+    setLocalizedText(minutesHelp, "You earned {minutes} minutes for your effort! Come back when you run out.", {
+      minutes: earnedMinutes
+    });
     minutesStatus.textContent = "";
     document.querySelector(".minutes-card").classList.add("is-redeemed");
   });
@@ -2070,7 +2514,9 @@
   });
   window.addEventListener("english-time:practice-unlocked", (event) => {
     updateGameProgression();
-    homePracticeStatus.textContent = `¡Práctica completada! Ya puedes jugar ${event.detail.gameIds.map((id) => gamesById[id] ? gamesById[id].title : id).join(", ")}.`;
+    setLocalizedText(homePracticeStatus, "¡Práctica completada! Ya puedes jugar {games}.", {
+      games: event.detail.gameIds.map((id) => gamesById[id] ? gamesById[id].title : id).join(", ")
+    });
     homePracticeStatus.hidden = false;
   });
   window.addEventListener("english-time:game-progress-changed", updateGameProgression);
@@ -2079,12 +2525,17 @@
   window.addEventListener("english-time:settings-changed", () => syncDashboardMusic());
   window.addEventListener("english-time:storage-error", (event) => {
     const error = event.detail && event.detail.error;
-    homePracticeStatus.textContent = `No se pudo guardar el progreso: ${error ? error.message : "error de almacenamiento"}.`;
+    setLocalizedText(homePracticeStatus, "No se pudo guardar el progreso: {error}.", {
+      error: error ? error.message : "error de almacenamiento"
+    });
     homePracticeStatus.hidden = false;
   });
   window.addEventListener("storage", updateMinutesCounter);
   window.addEventListener("storage", updateGameProgression);
   window.addEventListener("storage", () => syncDashboardMusic());
+  languageSelector.querySelectorAll("[data-language]").forEach((button) => {
+    button.addEventListener("click", () => setInterfaceLanguage(button.dataset.language));
+  });
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
@@ -2107,7 +2558,7 @@
       return;
     }
     if (!document.documentElement.requestFullscreen) {
-      installHelp.textContent = "Este navegador no permite activar pantalla completa. Usa la opción de instalación del menú.";
+      setLocalizedText(installHelp, "Este navegador no permite activar pantalla completa. Usa la opción de instalación del menú.");
       return;
     }
     try {
@@ -2115,7 +2566,7 @@
       installOverlay.hidden = true;
     } catch (error) {
       console.error("No se pudo activar la pantalla completa.", error);
-      installHelp.textContent = "No se pudo activar la pantalla completa. Usa el menú del navegador para añadir la app.";
+      setLocalizedText(installHelp, "No se pudo activar la pantalla completa. Usa el menú del navegador para añadir la app.");
     }
   });
   document.getElementById("close-install").addEventListener("click", closeInstallGuide);
@@ -2131,19 +2582,19 @@
       return;
     }
     if (window.EnglishTimeRewards.readSettings().availableMinutes < 1) {
-      asteroidChallengeMessage.textContent = "No tienes minutos disponibles para canjear.";
+      setLocalizedText(asteroidChallengeMessage, "No tienes minutos disponibles para canjear.");
       asteroidSpendMinuteButton.disabled = true;
       return;
     }
     if (!window.EnglishTimeRewards.spendMinutes(1)) {
-      asteroidChallengeMessage.textContent = "No se pudo descontar el minuto. Inténtalo otra vez.";
+      setLocalizedText(asteroidChallengeMessage, "No se pudo descontar el minuto. Inténtalo otra vez.");
       return;
     }
     const challenge = activeAsteroidChallenge;
     activeAsteroidChallenge = null;
     asteroidChallengeOverlay.hidden = true;
     challenge.api.addTime(60);
-    asteroidGameStatus.textContent = "Canjeaste 1 minuto por 60 segundos de vuelo.";
+    setLocalizedText(asteroidGameStatus, "Canjeaste 1 minuto por 60 segundos de vuelo.");
     asteroidGameStatus.hidden = false;
   });
   document.getElementById("asteroid-skip-boost").addEventListener("click", () => {
@@ -2243,6 +2694,7 @@
     }
   });
 
+  updateStaticTranslations();
   updateMinutesCounter();
   updateInstallButton();
   updateGameProgression();
@@ -2252,6 +2704,7 @@
     playLetter,
     playSpeech,
     createTimeArc,
-    createGreetingCue
+    createGreetingCue,
+    translate
   });
 })();

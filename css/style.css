@@ -294,7 +294,7 @@ p {
   line-height: 1.08;
 }
 
-.intro h1 span {
+.intro h1 span:last-child {
   color: var(--mint);
 }
 
@@ -4425,10 +4425,16 @@ body::before {
   }
 }
 
-.topbar .dashboard-music-toggle {
+.topbar-left-controls {
   grid-column: 1;
   grid-row: 1;
   justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.topbar .dashboard-music-toggle {
   display: inline-flex;
   min-width: 88px;
   min-height: 48px;
@@ -4450,8 +4456,112 @@ body::before {
   display: none;
 }
 
+.language-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid rgba(164, 211, 255, 0.22);
+  border-radius: 14px;
+  background: rgba(15, 22, 38, 0.9);
+}
+
+.language-selector[hidden] {
+  display: none;
+}
+
+.language-button {
+  display: inline-flex;
+  min-width: 42px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #c2ccdc;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.language-button svg {
+  width: 20px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.language-button[aria-pressed="true"] {
+  border-color: rgba(114, 240, 194, 0.55);
+  background: rgba(114, 240, 194, 0.14);
+  color: #c8ffeb;
+}
+
+.language-button:focus-visible {
+  outline: 3px solid #fff0a8;
+  outline-offset: 2px;
+}
+
+.language-button:active {
+  transform: scale(0.96);
+}
+
 .dashboard-music-toggle:not(:disabled):active {
   transform: scale(0.96);
+}
+
+@media (max-width: 650px) {
+  .topbar-left-controls {
+    gap: 4px;
+  }
+
+  .topbar .dashboard-music-toggle {
+    min-width: 68px;
+    min-height: 42px;
+    gap: 4px;
+    padding: 6px 7px;
+    font-size: 11px;
+  }
+
+  .language-selector {
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .language-button {
+    min-width: 36px;
+    min-height: 36px;
+    gap: 2px;
+    padding: 4px;
+    font-size: 10px;
+  }
+
+  .language-button svg {
+    width: 17px;
+    height: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar .dashboard-music-toggle {
+    min-width: 42px;
+  }
+
+  .topbar .dashboard-music-toggle > span:last-child {
+    display: none;
+  }
+
+  .language-button {
+    min-width: 31px;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 9px;
+  }
 }
 
 .dashboard-music-toggle:focus-visible {

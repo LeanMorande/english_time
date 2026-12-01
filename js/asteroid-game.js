@@ -135,6 +135,13 @@
       rotate: 'GIRO',
       thrust: 'TURBO',
       fire: 'FUEGO',
+      combo: 'COMBO',
+      cooling: 'ENFRIANDO',
+      heat: 'CALOR',
+      turnThrust: 'GIRA · AVANZA',
+      boostDouble: 'DISPARO DOBLE',
+      boostShield: 'ESCUDO',
+      boostLaser: 'LÁSER VELOZ',
       menuHelp: [
         'JOYSTICK · WASD / FLECHAS',
         'ESPACIO DISPARA · RECOGE CÁPSULAS',
@@ -144,6 +151,11 @@
     audioMap: {},
     audio: { volume: 1, muted: false }
   };
+
+  function boostLabel(type, texts) {
+    var key = type === 'double' ? 'boostDouble' : (type === 'shield' ? 'boostShield' : 'boostLaser');
+    return texts[key] || BOOST_DEFS[type].label;
+  }
 
   /* ==========================================================================
    * 3. AUDIO DESACOPLADO (rutas opcionales, fallo silencioso)
@@ -1161,7 +1173,7 @@
         count: 18, speed: 130, size: 2.4 * this.scale, life: 0.5,
         colors: [BOOST_DEFS[key].color, '#ffffff'], smoke: false, ring: false
       });
-      this._floater(this.ship.x, this.ship.y - this.ship.r * 2.4, BOOST_DEFS[key].label, BOOST_DEFS[key].color);
+      this._floater(this.ship.x, this.ship.y - this.ship.r * 2.4, boostLabel(key, this.config.texts), BOOST_DEFS[key].color);
     }
     var p = this.pendingChallenge;
     if (p && p.kind === 'boost') {
@@ -2272,7 +2284,7 @@
     if (this.combo > 1) {
       ctx.fillStyle = '#ffd166';
       ctx.font = this.font(10 * s, '800');
-      ctx.fillText('x' + this.combo + ' COMBO', pad, pad + 63 * s);
+      ctx.fillText('x' + this.combo + ' ' + T.combo, pad, pad + 63 * s);
     }
 
     if (this.ship) {
@@ -2282,7 +2294,7 @@
       ctx.textBaseline = 'alphabetic';
       ctx.font = this.font(7.5 * s, '800');
       ctx.fillStyle = heatColor;
-      ctx.fillText(this.ship.overheatTimer > 0 ? 'ENFRIANDO' : 'CALOR', heatX, heatY - 3 * s);
+      ctx.fillText(this.ship.overheatTimer > 0 ? T.cooling : T.heat, heatX, heatY - 3 * s);
       roundRect(ctx, heatX, heatY, heatW, heatH, heatH / 2);
       ctx.fillStyle = 'rgba(255,255,255,0.12)';
       ctx.fill();
@@ -2321,7 +2333,7 @@
       ctx.textBaseline = 'alphabetic';
       ctx.font = this.font(8.5 * s, '800');
       ctx.fillStyle = def.color;
-      ctx.fillText(def.label + '  ' + Math.ceil(this.boost.timeLeft) + 's', w / 2, by - 4 * s);
+      ctx.fillText(boostLabel(this.boost.active, T) + '  ' + Math.ceil(this.boost.timeLeft) + 's', w / 2, by - 4 * s);
       roundRect(ctx, bx, by, bw, bh, bh / 2);
       ctx.fillStyle = 'rgba(255,255,255,0.12)';
       ctx.fill();
@@ -2431,6 +2443,7 @@
   };
 
   AsteroidGameEngine.prototype._drawControls = function (ctx) {
+    var T = this.config.texts;
     var dim = this.state === 'playing' ? 1 : 0.35;
     var joy = this.controls.joystick;
     var fire = this.controls.fire;
@@ -2467,14 +2480,14 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = this.font(8 * this.scale, '800');
-    ctx.fillText('FUEGO', 0, 0);
+    ctx.fillText(T.fire, 0, 0);
     ctx.restore();
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillStyle = 'rgba(207,228,255,0.62)';
     ctx.font = this.font(7.5 * this.scale, '700');
-    ctx.fillText('GIRA · AVANZA', joy.x, joy.y + joy.r + 4 * this.scale);
+    ctx.fillText(T.turnThrust, joy.x, joy.y + joy.r + 4 * this.scale);
     ctx.restore();
   };
 
@@ -2606,7 +2619,7 @@
         ctx.restore();
         ctx.font = this.font(13 * s, '800');
         ctx.fillStyle = def.color;
-        ctx.fillText(def.label + '  ·  ' + this.config.boostDuration + 's', w / 2, by + 100 * s);
+        ctx.fillText(boostLabel(pc.data.type, T) + '  ·  ' + this.config.boostDuration + 's', w / 2, by + 100 * s);
       } else {
         ctx.save();
         ctx.translate(w / 2, by + 56 * s);

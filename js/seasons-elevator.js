@@ -1,5 +1,6 @@
 // Minijuego de clasificación de meses que reutiliza los audios y resultados compartidos.
 (() => {
+  const translate = (text, variables = {}) => window.EnglishTimeApp.translate(text, variables);
   const gameId = "ascensor-de-las-estaciones";
   const card = document.getElementById("seasons-month-card");
   const monthNumber = document.getElementById("seasons-month-number");
@@ -50,12 +51,15 @@
         return;
       }
       if (!played) {
-        progress.textContent = "The audio could not be played. Try again.";
+        progress.textContent = translate("The audio could not be played. Try again.");
         return;
       }
       session.markAudioPlayed();
       zones.forEach((zone) => { zone.disabled = false; });
-      progress.textContent = `Month ${index + 1} of ${months.length} · choose a season`;
+      progress.textContent = translate("Month {current} of {total} · choose a season", {
+        current: index + 1,
+        total: months.length
+      });
     });
   }
 
@@ -67,8 +71,14 @@
     card.style.transform = "";
     monthNumber.textContent = String(month.position);
     monthName.textContent = month.texto;
-    progress.textContent = `Month ${index + 1} of ${months.length}`;
-    card.setAttribute("aria-label", `${month.position}. ${month.texto}. Tap to listen or drag to a season.`);
+    progress.textContent = translate("Month {current} of {total}", {
+      current: index + 1,
+      total: months.length
+    });
+    card.setAttribute("aria-label", translate("{position}. {month}. Tap to listen or drag to a season.", {
+      position: month.position,
+      month: month.texto
+    }));
     renderCalendar();
     playCurrentMonth();
   }
@@ -122,7 +132,7 @@
       renderCalendar();
       if (index === months.length) {
         card.disabled = true;
-        progress.textContent = `You sorted all ${months.length} months! 🏆`;
+        progress.textContent = translate("You sorted all {total} months! 🏆", { total: months.length });
         window.EnglishTimeRewards.award(gameId, () => start(gameMode), gameMode);
         return;
       }

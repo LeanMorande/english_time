@@ -1,5 +1,6 @@
 // Minijuegos del abecedario con el mismo feedback, errores y recompensas que el resto.
 (() => {
+  const translate = (text, variables = {}) => window.EnglishTimeApp.translate(text, variables);
   const gameIds = {
     listen: "alphabet-listen-and-find",
     "letter-blaster": "alphabet-letter-blaster"
@@ -65,13 +66,18 @@
       }
       if (!played) {
         progress.textContent = variant === "letter-blaster"
-          ? `Audio for ${round.answer.texto} is unavailable. Add its recording in Admin, then try again.`
-          : "Audio is unavailable. Try again or check the letter recording in Admin.";
+          ? translate("Audio for {letter} is unavailable. Add its recording in Admin, then try again.", {
+            letter: round.answer.texto
+          })
+          : translate("Audio is unavailable. Try again or check the letter recording in Admin.");
         audioButton.disabled = false;
         return;
       }
       session.markAudioPlayed();
-      progress.textContent = `Challenge ${index + 1} of ${rounds.length} · choose the letter`;
+      progress.textContent = translate("Challenge {current} of {total} · choose the letter", {
+        current: index + 1,
+        total: rounds.length
+      });
       audioButton.disabled = false;
       setChoicesEnabled(true);
     };
@@ -212,15 +218,18 @@
     active = true;
     session.beginQuestion();
     const isLetterBlaster = variant === "letter-blaster";
-    title.textContent = isLetterBlaster ? "Letter Blaster" : "Listen & Find";
-    prompt.textContent = isLetterBlaster
+    title.textContent = translate(isLetterBlaster ? "Letter Blaster" : "Listen & Find");
+    prompt.textContent = translate(isLetterBlaster
       ? "Listen to the letter, then blast the matching target."
-      : "Listen to the letter, then choose it.";
-    progress.textContent = `Challenge ${index + 1} of ${rounds.length}`;
+      : "Listen to the letter, then choose it.");
+    progress.textContent = translate("Challenge {current} of {total}", {
+      current: index + 1,
+      total: rounds.length
+    });
     wordClue.hidden = true;
     audioButton.setAttribute("aria-label", isLetterBlaster
-      ? `Listen to letter ${round.answer.texto} again`
-      : "Listen to the letter again");
+      ? translate("Listen to letter {letter} again", { letter: round.answer.texto })
+      : translate("Listen to the letter again"));
     wordIcon.textContent = "";
     wordClue.removeAttribute("aria-label");
 
@@ -238,9 +247,9 @@
       } else {
         button.textContent = item.texto;
       }
-      button.setAttribute("aria-label", isLetterBlaster
-        ? `Target letter ${item.texto}`
-        : `Letter ${item.texto}`);
+      button.setAttribute("aria-label", translate(isLetterBlaster
+        ? "Target letter {letter}"
+        : "Letter {letter}", { letter: item.texto }));
       if (isLetterBlaster) {
         button.dataset.side = choices.children.length === 0 ? "Left" : "Right";
       }
@@ -287,7 +296,7 @@
         }
         index += 1;
         if (index === rounds.length) {
-          progress.textContent = `You solved all ${rounds.length} challenges! 🏆`;
+          progress.textContent = translate("You solved all {total} challenges! 🏆", { total: rounds.length });
           choices.replaceChildren();
           window.EnglishTimeRewards.award(gameIds[variant], () => start(gameMode, variant), gameMode);
           return;

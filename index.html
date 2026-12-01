@@ -20,12 +20,24 @@
 
   <main class="app-shell">
     <header class="topbar">
-      <button class="dashboard-music-toggle" id="dashboard-music-toggle" type="button" aria-label="Silenciar música de fondo" aria-pressed="true">
-        <span class="dashboard-music-icon" id="dashboard-music-icon" aria-hidden="true">♫</span>
-        <span>Música</span>
-      </button>
-      <button class="back-button" id="back-button" type="button" aria-label="Volver al inicio" hidden>
-        <span aria-hidden="true">←</span> Home
+      <div class="topbar-left-controls">
+        <button class="dashboard-music-toggle" id="dashboard-music-toggle" type="button" aria-label="Silenciar música de fondo" aria-pressed="true">
+          <span class="dashboard-music-icon" id="dashboard-music-icon" aria-hidden="true">♫</span>
+          <span data-i18n="Música">Música</span>
+        </button>
+        <div class="language-selector" id="language-selector" role="group" aria-label="Idioma" data-i18n-aria-label="Idioma">
+          <button class="language-button" type="button" data-language="es" aria-label="Cambiar a español" data-i18n-aria-label="Cambiar a español" aria-pressed="true">
+            <svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#aa151b" d="M0 0h24v16H0z"/><path fill="#f1bf00" d="M0 4h24v8H0z"/></svg>
+            <span>ES</span>
+          </button>
+          <button class="language-button" type="button" data-language="pt" aria-label="Mudar para português" data-i18n-aria-label="Mudar para português" aria-pressed="false">
+            <svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#046a38" d="M0 0h10v16H0z"/><path fill="#da291c" d="M10 0h14v16H10z"/><circle cx="10" cy="8" r="3.1" fill="#ffcd00"/><circle cx="10" cy="8" r="2.1" fill="#fff"/></svg>
+            <span>PT</span>
+          </button>
+        </div>
+      </div>
+      <button class="back-button" id="back-button" type="button" aria-label="Volver al inicio" data-i18n-aria-label="Volver al inicio" hidden>
+        <span aria-hidden="true">←</span> <span data-i18n="Home">Home</span>
       </button>
       <div class="brand" aria-label="English Time">
         <span class="brand-dot" aria-hidden="true"></span>
@@ -45,93 +57,93 @@
 
     <section class="page home-page" id="home-page" aria-labelledby="home-title">
       <div class="intro">
-        <p class="eyebrow">LET'S LEARN TOGETHER</p>
-        <h1 id="home-title">Ready to <span>learn?</span></h1>
-        <p class="intro-copy">Choose a topic and let's say it out loud!</p>
+        <p class="eyebrow" data-i18n="LET'S LEARN TOGETHER">LET'S LEARN TOGETHER</p>
+        <h1 id="home-title"><span data-i18n="Ready to">Ready to</span> <span data-i18n="learn?">learn?</span></h1>
+        <p class="intro-copy" data-i18n="Choose a topic and let's say it out loud!">Choose a topic and let's say it out loud!</p>
         <button class="install-app-button" id="install-app-button" type="button">
           <span aria-hidden="true">＋</span> Guardar acceso directo
         </button>
       </div>
-      <nav class="topic-menu" aria-label="Learning topics">
+      <nav class="topic-menu" aria-label="Learning topics" data-i18n-aria-label="Learning topics">
         <div class="topic-columns">
           <section class="topic-group topic-column topic-column-greetings" aria-labelledby="greetings-column-title">
-            <h2 class="topic-group-title" id="greetings-column-title"><span aria-hidden="true">💬</span> Greetings</h2>
+            <h2 class="topic-group-title" id="greetings-column-title"><span aria-hidden="true">💬</span> <span data-i18n="Greetings">Greetings</span></h2>
             <div class="topic-group-cards">
               <button class="topic-button topic-practice-button topic-greetings" type="button" data-section="greetings">
                 <span class="topic-emoji" aria-hidden="true">👋</span>
-                <span class="topic-label">Practice greetings</span>
-                <span class="practice-column-note" aria-hidden="true">No cuenta para la columna</span>
+                <span class="topic-label" data-i18n="Practice greetings">Practice greetings</span>
+                <span class="practice-column-note" aria-hidden="true" data-i18n="No cuenta para la columna">No cuenta para la columna</span>
               </button>
               <button class="topic-button topic-greetings" id="sound-match-button" type="button">
                 <span class="topic-emoji" aria-hidden="true">🔊</span>
-                <span class="topic-label">Sound Match</span>
+                <span class="topic-label" data-i18n="Sound Match">Sound Match</span>
               </button>
               <button class="topic-button topic-greetings" id="clock-scanner-button" type="button">
                 <span class="topic-emoji" aria-hidden="true">🌇</span>
-                <span class="topic-label">The Clock Scanner</span>
+                <span class="topic-label" data-i18n="The Clock Scanner">The Clock Scanner</span>
               </button>
             </div>
           </section>
           <section class="topic-group topic-column topic-column-days" aria-labelledby="days-column-title">
-            <h2 class="topic-group-title" id="days-column-title"><span aria-hidden="true">📅</span> Days</h2>
+            <h2 class="topic-group-title" id="days-column-title"><span aria-hidden="true">📅</span> <span data-i18n="Days">Days</span></h2>
             <div class="topic-group-cards">
               <button class="topic-button topic-practice-button topic-days" type="button" data-section="days">
                 <span class="topic-emoji" aria-hidden="true">🗓️</span>
-                <span class="topic-label">Practice days</span>
-                <span class="practice-column-note" aria-hidden="true">No cuenta para la columna</span>
+                <span class="topic-label" data-i18n="Practice days">Practice days</span>
+                <span class="practice-column-note" aria-hidden="true" data-i18n="No cuenta para la columna">No cuenta para la columna</span>
               </button>
               <button class="topic-button topic-days" id="backpack-game-button" type="button">
                 <span class="topic-emoji" aria-hidden="true">🎒</span>
-                <span class="topic-label">Backpack or Ball</span>
+                <span class="topic-label" data-i18n="Backpack or Ball">Backpack or Ball</span>
               </button>
               <button class="topic-button topic-days" id="days-detective-button" type="button">
                 <span class="topic-emoji" aria-hidden="true">🔎</span>
-                <span class="topic-label">Day Detective</span>
+                <span class="topic-label" data-i18n="Day Detective">Day Detective</span>
               </button>
             </div>
           </section>
           <section class="topic-group topic-column topic-column-months" aria-labelledby="months-column-title">
-            <h2 class="topic-group-title" id="months-column-title"><span aria-hidden="true">🗓️</span> Months</h2>
+            <h2 class="topic-group-title" id="months-column-title"><span aria-hidden="true">🗓️</span> <span data-i18n="Months">Months</span></h2>
             <div class="topic-group-cards">
               <button class="topic-button topic-practice-button topic-months" type="button" data-section="months">
                 <span class="topic-emoji" aria-hidden="true">📆</span>
-                <span class="topic-label">Practice months</span>
-                <span class="practice-column-note" aria-hidden="true">No cuenta para la columna</span>
+                <span class="topic-label" data-i18n="Practice months">Practice months</span>
+                <span class="practice-column-note" aria-hidden="true" data-i18n="No cuenta para la columna">No cuenta para la columna</span>
               </button>
               <button class="topic-button topic-months" id="seasons-elevator-button" type="button">
                 <span class="topic-emoji" aria-hidden="true">🍂</span>
-                <span class="topic-label">The Seasons Elevator</span>
+                <span class="topic-label" data-i18n="The Seasons Elevator">The Seasons Elevator</span>
               </button>
               <button class="topic-button topic-months" id="months-detective-button" type="button">
                 <span class="topic-emoji" aria-hidden="true">🕵️</span>
-                <span class="topic-label">Month Detective</span>
+                <span class="topic-label" data-i18n="Month Detective">Month Detective</span>
               </button>
             </div>
           </section>
           <section class="topic-group topic-column topic-column-alphabet" aria-labelledby="alphabet-column-title">
-            <h2 class="topic-group-title" id="alphabet-column-title"><span aria-hidden="true">🔤</span> Alphabet</h2>
+            <h2 class="topic-group-title" id="alphabet-column-title"><span aria-hidden="true">🔤</span> <span data-i18n="Alphabet">Alphabet</span></h2>
             <div class="topic-group-cards">
               <button class="topic-button topic-practice-button topic-alphabet" type="button" data-section="alphabet">
                 <span class="topic-emoji" aria-hidden="true">🔡</span>
-                <span class="topic-label">Explore A–Z</span>
-                <span class="practice-column-note" aria-hidden="true">No cuenta para la columna</span>
+                <span class="topic-label" data-i18n="Explore A–Z">Explore A–Z</span>
+                <span class="practice-column-note" aria-hidden="true" data-i18n="No cuenta para la columna">No cuenta para la columna</span>
               </button>
               <button class="topic-button topic-alphabet" id="alphabet-listen-button" type="button">
                 <span class="topic-emoji" aria-hidden="true">👂</span>
-                <span class="topic-label">Listen &amp; Find</span>
+                <span class="topic-label" data-i18n="Listen &amp; Find">Listen &amp; Find</span>
               </button>
               <button class="topic-button topic-alphabet" id="alphabet-letter-blaster-button" type="button">
                 <span class="topic-emoji" aria-hidden="true">💥</span>
-                <span class="topic-label">Letter Blaster</span>
+                <span class="topic-label" data-i18n="Letter Blaster">Letter Blaster</span>
               </button>
             </div>
           </section>
         </div>
-        <section class="topic-group asteroid-group" aria-label="Asteroids · Gran Juego">
+        <section class="topic-group asteroid-group" aria-label="Asteroids · Gran Juego" data-i18n-aria-label="Asteroids · Gran Juego">
           <div class="asteroid-launch-row">
             <div class="asteroid-fuel-system" id="asteroid-fuel-system">
-              <span class="asteroid-fuel-caption">FUEL</span>
-              <div class="asteroid-fuel-cylinder" id="asteroid-fuel-tank" role="progressbar" aria-label="Combustible de Asteroids" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%">
+              <span class="asteroid-fuel-caption" data-i18n="FUEL">FUEL</span>
+              <div class="asteroid-fuel-cylinder" id="asteroid-fuel-tank" role="progressbar" aria-label="Combustible de Asteroids" data-i18n-aria-label="Combustible de Asteroids" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%">
                 <span class="asteroid-fuel-fill" id="asteroid-fuel-fill" aria-hidden="true"></span>
                 <strong class="asteroid-fuel-percent" id="asteroid-fuel-percent" aria-hidden="true">0%</strong>
               </div>
@@ -139,7 +151,7 @@
             <span class="asteroid-fuel-hose" aria-hidden="true"></span>
             <button class="topic-button topic-asteroid" id="asteroid-game-button" type="button">
               <span class="topic-emoji" aria-hidden="true">☄️</span>
-              <span class="topic-label" id="asteroid-game-button-label">Asteroids · Gran Juego</span>
+              <span class="topic-label" id="asteroid-game-button-label" data-i18n="Asteroids · Gran Juego">Asteroids · Gran Juego</span>
             </button>
           </div>
         </section>
@@ -147,13 +159,13 @@
       </nav>
       <p class="dashboard-music-status" id="dashboard-music-status" role="status" aria-live="polite" hidden></p>
       <p class="practice-required-status" id="practice-required-status" role="status" aria-live="polite" hidden></p>
-      <p class="home-tip">Tap any card to hear the word</p>
-      <p class="home-motivation">Completa las misiones y gana minutos libres de diversión.</p>
+      <p class="home-tip" data-i18n="Tap any card to hear the word">Tap any card to hear the word</p>
+      <p class="home-motivation" data-i18n="Completa las misiones y gana minutos libres de diversión.">Completa las misiones y gana minutos libres de diversión.</p>
     </section>
 
     <section class="page section-page" id="section-page" hidden aria-live="polite">
       <div class="section-heading">
-        <p class="eyebrow" id="section-eyebrow">SAY IT WITH ME</p>
+        <p class="eyebrow" id="section-eyebrow" data-i18n="SAY IT WITH ME">SAY IT WITH ME</p>
         <h1 id="section-title"></h1>
         <p class="practice-status" id="practice-status" role="status" aria-live="polite" hidden></p>
       </div>
@@ -163,24 +175,24 @@
 
     <section class="page backpack-game-page" id="backpack-game-page" hidden aria-labelledby="backpack-game-title">
       <div class="section-heading">
-        <p class="eyebrow">DRAG AND CLASSIFY</p>
-        <h1 id="backpack-game-title">Backpack or Ball</h1>
-        <p class="backpack-game-instructions">Sort each day into 🎒 school day or ⚽ weekend. Listen before choosing.</p>
+        <p class="eyebrow" data-i18n="DRAG AND CLASSIFY">DRAG AND CLASSIFY</p>
+        <h1 id="backpack-game-title" data-i18n="Backpack or Ball">Backpack or Ball</h1>
+        <p class="backpack-game-instructions" data-i18n="Sort each day into 🎒 school day or ⚽ weekend. Listen before choosing.">Sort each day into 🎒 school day or ⚽ weekend. Listen before choosing.</p>
         <p class="backpack-game-progress" id="backpack-game-progress" aria-live="polite"></p>
       </div>
-      <div class="backpack-day-order" id="backpack-day-order" role="list" aria-label="Days in order"></div>
+      <div class="backpack-day-order" id="backpack-day-order" role="list" aria-label="Days in order" data-i18n-aria-label="Days in order"></div>
       <div class="backpack-game-board">
         <button class="backpack-day-card" id="backpack-day-card" type="button">
           <span class="backpack-day-calendar" aria-hidden="true">📅</span>
           <span class="backpack-day-name" id="backpack-day-name"></span>
           <span class="backpack-day-audio" aria-hidden="true">🔊</span>
         </button>
-        <div class="backpack-drop-zones" aria-label="Sort the day">
+        <div class="backpack-drop-zones" aria-label="Sort the day" data-i18n-aria-label="Sort the day">
           <button class="backpack-drop-zone backpack-school-zone" type="button" data-category="school">
-            <strong>🎒 school day</strong>
+            <strong data-i18n="🎒 school day">🎒 school day</strong>
           </button>
           <button class="backpack-drop-zone backpack-weekend-zone" type="button" data-category="weekend">
-            <strong>⚽ weekend</strong>
+            <strong data-i18n="⚽ weekend">⚽ weekend</strong>
           </button>
         </div>
       </div>
@@ -188,9 +200,9 @@
 
     <section class="page clock-scanner-page" id="clock-scanner-page" hidden aria-labelledby="clock-scanner-title">
       <div class="section-heading">
-        <p class="eyebrow">LISTEN AND CHOOSE</p>
-        <h1 id="clock-scanner-title">The Clock Scanner</h1>
-        <p class="clock-scanner-instructions">Look at the time and see if someone is arriving or leaving. Choose the right greeting.</p>
+        <p class="eyebrow" data-i18n="LISTEN AND CHOOSE">LISTEN AND CHOOSE</p>
+        <h1 id="clock-scanner-title" data-i18n="The Clock Scanner">The Clock Scanner</h1>
+        <p class="clock-scanner-instructions" data-i18n="Look at the time and see if someone is arriving or leaving. Choose the right greeting.">Look at the time and see if someone is arriving or leaving. Choose the right greeting.</p>
         <p class="clock-scanner-progress" id="clock-scanner-progress" aria-live="polite"></p>
       </div>
       <div class="clock-scanner-board">
@@ -209,38 +221,38 @@
             <strong id="clock-scanner-direction"></strong>
           </div>
         </div>
-        <button class="clock-scanner-audio" id="clock-scanner-audio" type="button">🔊 Listen to the greeting</button>
-        <div class="clock-scanner-choices" id="clock-scanner-choices" aria-label="Choose a greeting"></div>
+        <button class="clock-scanner-audio" id="clock-scanner-audio" type="button" data-i18n="🔊 Listen to the greeting">🔊 Listen to the greeting</button>
+        <div class="clock-scanner-choices" id="clock-scanner-choices" aria-label="Choose a greeting" data-i18n-aria-label="Choose a greeting"></div>
       </div>
     </section>
 
     <section class="page seasons-elevator-page" id="seasons-elevator-page" hidden aria-labelledby="seasons-elevator-title">
       <div class="section-heading">
-        <p class="eyebrow">DRAG AND SORT</p>
-        <h1 id="seasons-elevator-title">The Seasons Elevator</h1>
-        <p class="seasons-elevator-instructions">Tap 📅 to listen, then send each month to its season.</p>
+        <p class="eyebrow" data-i18n="DRAG AND SORT">DRAG AND SORT</p>
+        <h1 id="seasons-elevator-title" data-i18n="The Seasons Elevator">The Seasons Elevator</h1>
+        <p class="seasons-elevator-instructions" data-i18n="Tap 📅 to listen, then send each month to its season.">Tap 📅 to listen, then send each month to its season.</p>
         <p class="seasons-elevator-progress" id="seasons-elevator-progress" aria-live="polite"></p>
       </div>
-      <div class="seasons-calendar" id="seasons-calendar" role="list" aria-label="Months by season"></div>
+      <div class="seasons-calendar" id="seasons-calendar" role="list" aria-label="Months by season" data-i18n-aria-label="Months by season"></div>
       <div class="seasons-elevator-board">
         <button class="seasons-month-card" id="seasons-month-card" type="button">
           <span class="seasons-month-calendar" aria-hidden="true">📅</span>
           <span class="seasons-month-number" id="seasons-month-number"></span>
           <strong class="seasons-month-name" id="seasons-month-name"></strong>
-          <span class="seasons-month-audio" aria-hidden="true">🔊 Tap to listen or drag</span>
+          <span class="seasons-month-audio" aria-hidden="true" data-i18n="🔊 Tap to listen or drag">🔊 Tap to listen or drag</span>
         </button>
-        <div class="seasons-drop-zones" aria-label="Choose the month’s season">
+        <div class="seasons-drop-zones" aria-label="Choose the month’s season" data-i18n-aria-label="Choose the month’s season">
           <button class="seasons-drop-zone season-winter" type="button" data-season="winter">
-            <span aria-hidden="true">❄️</span><strong>Winter</strong><small>Winter months</small>
+            <span aria-hidden="true">❄️</span><strong data-i18n="Winter">Winter</strong><small data-i18n="Winter months">Winter months</small>
           </button>
           <button class="seasons-drop-zone season-spring" type="button" data-season="spring">
-            <span aria-hidden="true">🌸</span><strong>Spring</strong><small>Spring months</small>
+            <span aria-hidden="true">🌸</span><strong data-i18n="Spring">Spring</strong><small data-i18n="Spring months">Spring months</small>
           </button>
           <button class="seasons-drop-zone season-summer" type="button" data-season="summer">
-            <span aria-hidden="true">☀️</span><strong>Summer</strong><small>Summer months</small>
+            <span aria-hidden="true">☀️</span><strong data-i18n="Summer">Summer</strong><small data-i18n="Summer months">Summer months</small>
           </button>
           <button class="seasons-drop-zone season-autumn" type="button" data-season="autumn">
-            <span aria-hidden="true">🍂</span><strong>Autumn</strong><small>Autumn months</small>
+            <span aria-hidden="true">🍂</span><strong data-i18n="Autumn">Autumn</strong><small data-i18n="Autumn months">Autumn months</small>
           </button>
         </div>
       </div>
@@ -248,23 +260,23 @@
 
     <section class="page detective-page" id="detective-page" hidden aria-labelledby="detective-title">
       <div class="section-heading">
-        <p class="eyebrow">FIND THE MISSING FACT</p>
-        <h1 id="detective-title" tabindex="-1">Data Detective</h1>
+        <p class="eyebrow" data-i18n="FIND THE MISSING FACT">FIND THE MISSING FACT</p>
+        <h1 id="detective-title" tabindex="-1" data-i18n="Data Detective">Data Detective</h1>
         <p class="detective-progress" id="detective-progress" aria-live="polite"></p>
       </div>
       <div class="detective-board">
         <div class="detective-reference-guide" id="detective-reference-guide" role="list" hidden></div>
         <div class="detective-clue" id="detective-clue"></div>
         <p class="detective-prompt" id="detective-prompt"></p>
-        <button class="detective-audio" id="detective-audio" type="button">🔊 Listen again</button>
-        <div class="detective-options" id="detective-options" aria-label="Choose the missing fact"></div>
+        <button class="detective-audio" id="detective-audio" type="button" data-i18n="🔊 Listen again">🔊 Listen again</button>
+        <div class="detective-options" id="detective-options" aria-label="Choose the missing fact" data-i18n-aria-label="Choose the missing fact"></div>
       </div>
     </section>
 
     <section class="page alphabet-game-page" id="alphabet-game-page" hidden aria-labelledby="alphabet-game-title">
       <div class="section-heading">
-        <p class="eyebrow">ALPHABET CHALLENGE</p>
-        <h1 id="alphabet-game-title" tabindex="-1">Listen &amp; Find</h1>
+        <p class="eyebrow" data-i18n="ALPHABET CHALLENGE">ALPHABET CHALLENGE</p>
+        <h1 id="alphabet-game-title" tabindex="-1" data-i18n="Listen &amp; Find">Listen &amp; Find</h1>
         <p class="alphabet-game-progress" id="alphabet-game-progress" aria-live="polite"></p>
       </div>
       <div class="alphabet-game-board">
@@ -272,45 +284,45 @@
         <div class="alphabet-word-clue" id="alphabet-word-clue" role="img" hidden>
           <span class="alphabet-word-icon" id="alphabet-word-icon" aria-hidden="true"></span>
         </div>
-        <button class="alphabet-game-audio" id="alphabet-game-audio" type="button">🔊 Listen again</button>
-        <div class="alphabet-game-choices" id="alphabet-game-choices" role="group" aria-label="Choose a letter"></div>
+        <button class="alphabet-game-audio" id="alphabet-game-audio" type="button" data-i18n="🔊 Listen again">🔊 Listen again</button>
+        <div class="alphabet-game-choices" id="alphabet-game-choices" role="group" aria-label="Choose a letter" data-i18n-aria-label="Choose a letter"></div>
       </div>
     </section>
 
     <section class="page asteroid-game-page" id="asteroid-game-page" hidden aria-labelledby="asteroid-game-title">
       <div class="section-heading">
-        <p class="eyebrow">GRAN JUEGO</p>
-        <h1 id="asteroid-game-title">Asteroids</h1>
+        <p class="eyebrow" data-i18n="GRAN JUEGO">GRAN JUEGO</p>
+        <h1 id="asteroid-game-title" data-i18n="Asteroids">Asteroids</h1>
         <p class="asteroid-game-status" id="asteroid-game-status" role="status" aria-live="polite" hidden></p>
       </div>
       <div class="asteroid-game-container" id="asteroid-game-container"></div>
     </section>
 
     <section class="detail-overlay" id="detail-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-word" hidden>
-      <button class="close-button" id="close-detail" type="button" aria-label="Cerrar">×</button>
+      <button class="close-button" id="close-detail" type="button" aria-label="Cerrar" data-i18n-aria-label="Cerrar">×</button>
       <div class="detail-content">
-        <p class="eyebrow">LISTEN AND REPEAT</p>
+        <p class="eyebrow" data-i18n="LISTEN AND REPEAT">LISTEN AND REPEAT</p>
         <div class="detail-art image-placeholder" id="detail-art" aria-hidden="true">✦</div>
         <h2 class="detail-word" id="detail-word"></h2>
         <p class="detail-translation" id="detail-translation"></p>
         <div class="detail-context" id="detail-context" hidden></div>
         <button class="repeat-button" id="repeat-button" type="button">
-          <span aria-hidden="true">🔊</span> Listen again
+          <span aria-hidden="true">🔊</span> <span data-i18n="Listen again">Listen again</span>
         </button>
         <div class="detail-navigation">
-          <button class="nav-word-button" id="previous-word" type="button"><span aria-hidden="true">←</span> Previous</button>
+          <button class="nav-word-button" id="previous-word" type="button"><span aria-hidden="true">←</span> <span data-i18n="Previous">Previous</span></button>
           <span class="word-position" id="word-position"></span>
-          <button class="nav-word-button" id="next-word" type="button">Next <span aria-hidden="true">→</span></button>
+          <button class="nav-word-button" id="next-word" type="button"><span data-i18n="Next">Next</span> <span aria-hidden="true">→</span></button>
         </div>
       </div>
     </section>
 
     <section class="game-result-overlay" id="game-result" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
       <div class="game-result-card">
-        <h2 id="result-title">¡Buen trabajo!</h2>
+        <h2 id="result-title" data-i18n="¡Buen trabajo!">¡Buen trabajo!</h2>
         <div class="result-reward" id="result-reward">
           <strong id="result-minutes">+2</strong>
-          <span>minutos para diversión libre</span>
+          <span data-i18n="minutos para diversión libre">minutos para diversión libre</span>
         </div>
         <p class="result-balance" id="result-balance"></p>
         <button class="repeat-button result-done" id="close-result-button" type="button">OK</button>
@@ -319,63 +331,63 @@
 
     <section class="game-mode-overlay" id="game-mode-overlay" role="dialog" aria-modal="true" aria-labelledby="game-mode-title" hidden>
       <div class="game-mode-card">
-        <button class="result-close" id="close-game-mode" type="button" aria-label="Close">×</button>
-        <p class="eyebrow">CHOOSE YOUR MODE</p>
-        <h2 id="game-mode-title">How would you like to play?</h2>
+        <button class="result-close" id="close-game-mode" type="button" aria-label="Close" data-i18n-aria-label="Close">×</button>
+        <p class="eyebrow" data-i18n="CHOOSE YOUR MODE">CHOOSE YOUR MODE</p>
+        <h2 id="game-mode-title" data-i18n="How would you like to play?">How would you like to play?</h2>
         <button class="game-mode-button" id="normal-game-mode" type="button">
-          <strong>Normal</strong><span>Play in order</span>
+          <strong data-i18n="Normal">Normal</strong><span data-i18n="Play in order">Play in order</span>
         </button>
         <button class="game-mode-button random-game-mode" id="random-game-mode" type="button">
-          <strong>🔀 Random</strong><span>Shuffled order · double reward</span>
+          <strong data-i18n="🔀 Random">🔀 Random</strong><span data-i18n="Shuffled order · double reward">Shuffled order · double reward</span>
         </button>
         <button class="game-mode-button hard-game-mode" id="hard-game-mode" type="button" hidden>
-          <strong>🔥 Hard</strong><span>No hint first · listen to your choice</span>
+          <strong data-i18n="🔥 Hard">🔥 Hard</strong><span data-i18n="No hint first · listen to your choice">No hint first · listen to your choice</span>
         </button>
       </div>
     </section>
 
     <section class="game-mode-overlay" id="asteroid-challenge-overlay" role="dialog" aria-modal="true" aria-labelledby="asteroid-challenge-title" hidden>
       <div class="game-mode-card">
-        <button class="result-close" id="asteroid-challenge-close" type="button" aria-label="Cerrar reto">×</button>
-        <p class="eyebrow">RETO DE VUELO</p>
-        <h2 id="asteroid-challenge-title">Gana una recompensa</h2>
+        <button class="result-close" id="asteroid-challenge-close" type="button" aria-label="Cerrar reto" data-i18n-aria-label="Cerrar reto">×</button>
+        <p class="eyebrow" data-i18n="RETO DE VUELO">RETO DE VUELO</p>
+        <h2 id="asteroid-challenge-title" data-i18n="Gana una recompensa">Gana una recompensa</h2>
         <p class="asteroid-challenge-message" id="asteroid-challenge-message"></p>
         <div class="asteroid-challenge-options" id="asteroid-challenge-options"></div>
         <button class="game-mode-button asteroid-spend-minute" id="asteroid-spend-minute" type="button" hidden>
-          <strong>⏱️ Usar 1 minuto</strong><span>Canjear 1 minuto por 60 segundos de vuelo</span>
+          <strong data-i18n="⏱️ Usar 1 minuto">⏱️ Usar 1 minuto</strong><span data-i18n="Canjear 1 minuto por 60 segundos de vuelo">Canjear 1 minuto por 60 segundos de vuelo</span>
         </button>
         <button class="game-mode-button asteroid-skip-boost" id="asteroid-skip-boost" type="button" hidden>
-          <strong>Continuar sin potenciador</strong><span>Omitir este reto opcional</span>
+          <strong data-i18n="Continuar sin potenciador">Continuar sin potenciador</strong><span data-i18n="Omitir este reto opcional">Omitir este reto opcional</span>
         </button>
-        <button class="secondary-button asteroid-end-run" id="asteroid-end-run" type="button">Volver al tablero</button>
+        <button class="secondary-button asteroid-end-run" id="asteroid-end-run" type="button" data-i18n="Volver al tablero">Volver al tablero</button>
       </div>
     </section>
 
     <section class="game-result-overlay" id="asteroid-result" role="dialog" aria-modal="true" aria-labelledby="asteroid-result-title" hidden>
       <div class="game-result-card asteroid-result-card">
-        <button class="result-close" id="close-asteroid-result" type="button" aria-label="Cerrar resultado">×</button>
+        <button class="result-close" id="close-asteroid-result" type="button" aria-label="Cerrar resultado" data-i18n-aria-label="Cerrar resultado">×</button>
         <div class="result-trophy" aria-hidden="true">☄️</div>
-        <p class="eyebrow">MISIÓN TERMINADA</p>
+        <p class="eyebrow" data-i18n="MISIÓN TERMINADA">MISIÓN TERMINADA</p>
         <h2 id="asteroid-result-title">Fin del vuelo</h2>
         <p class="result-message" id="asteroid-result-summary"></p>
-        <button class="repeat-button" id="asteroid-retry" type="button">Reintentar</button>
-        <button class="secondary-button result-done" id="asteroid-home" type="button">Volver al dashboard</button>
+        <button class="repeat-button" id="asteroid-retry" type="button" data-i18n="Reintentar">Reintentar</button>
+        <button class="secondary-button result-done" id="asteroid-home" type="button" data-i18n="Volver al dashboard">Volver al dashboard</button>
       </div>
     </section>
 
     <section class="minutes-overlay" id="minutes-overlay" role="dialog" aria-modal="true" aria-labelledby="minutes-title" hidden>
       <div class="minutes-card">
-        <button class="result-close" id="close-minutes" type="button" aria-label="Close">×</button>
+        <button class="result-close" id="close-minutes" type="button" aria-label="Close" data-i18n-aria-label="Close">×</button>
         <div class="minutes-trophy" aria-hidden="true">⏱️</div>
-        <p class="eyebrow">YOUR REWARD</p>
-        <h2 id="minutes-title">Minutos ganados para diversión libre</h2>
+        <p class="eyebrow" data-i18n="YOUR REWARD">YOUR REWARD</p>
+        <h2 id="minutes-title" data-i18n="Minutos ganados para diversión libre">Minutos ganados para diversión libre</h2>
         <p class="minutes-balance" id="minutes-balance">0 min</p>
-        <p class="minutes-help" id="minutes-help">Ask Mom or Dad to confirm your minutes.</p>
-        <button class="parent-redeem-trigger" id="parent-redeem-trigger" type="button" hidden>si eres papa o mama click aqui</button>
+        <p class="minutes-help" id="minutes-help" data-i18n="Ask Mom or Dad to confirm your minutes.">Ask Mom or Dad to confirm your minutes.</p>
+        <button class="parent-redeem-trigger" id="parent-redeem-trigger" type="button" hidden data-i18n="si eres papa o mama click aqui">si eres papa o mama click aqui</button>
         <form class="redeem-form" id="redeem-form" hidden>
-          <label for="parent-confirmation">Type “si” and press Enter with a parent.</label>
+          <label for="parent-confirmation" data-i18n="Type “si” and press Enter with a parent.">Type “si” and press Enter with a parent.</label>
           <input id="parent-confirmation" name="confirmation" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="repeat-button" id="redeem-minutes" type="submit">Confirm with Mom or Dad</button>
+          <button class="repeat-button" id="redeem-minutes" type="submit" data-i18n="Confirm with Mom or Dad">Confirm with Mom or Dad</button>
         </form>
         <p class="minutes-status" id="minutes-status" role="status" aria-live="polite"></p>
       </div>
@@ -385,11 +397,11 @@
       <div class="install-card">
         <button class="result-close" id="close-install" type="button" aria-label="Cerrar">×</button>
         <div class="minutes-trophy" aria-hidden="true">📲</div>
-        <p class="eyebrow">ENGLISH TIME EN TU TABLET</p>
-        <h2 id="install-title">Guarda el acceso directo</h2>
-        <p class="install-help" id="install-help">En el menú del navegador, elige «Añadir a pantalla de inicio» o «Instalar aplicación».</p>
-        <button class="repeat-button" id="install-action" type="button">Instalar English Time</button>
-        <button class="secondary-button" id="fullscreen-action" type="button">Usar pantalla completa</button>
+        <p class="eyebrow" data-i18n="ENGLISH TIME EN TU TABLET">ENGLISH TIME EN TU TABLET</p>
+        <h2 id="install-title" data-i18n="Guarda el acceso directo">Guarda el acceso directo</h2>
+        <p class="install-help" id="install-help" data-i18n="En el menú del navegador, elige «Añadir a pantalla de inicio» o «Instalar aplicación».">En el menú del navegador, elige «Añadir a pantalla de inicio» o «Instalar aplicación».</p>
+        <button class="repeat-button" id="install-action" type="button" data-i18n="Instalar English Time">Instalar English Time</button>
+        <button class="secondary-button" id="fullscreen-action" type="button" data-i18n="Usar pantalla completa">Usar pantalla completa</button>
       </div>
     </section>
   </main>

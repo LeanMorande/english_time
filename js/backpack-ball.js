@@ -1,5 +1,6 @@
 // Minijuego de clasificación de días: audio y resultados se comparten con la app.
 (() => {
+  const translate = (text, variables = {}) => window.EnglishTimeApp.translate(text, variables);
   const gameId = "mochila-o-pelota";
   const card = document.getElementById("backpack-day-card");
   const dayName = document.getElementById("backpack-day-name");
@@ -42,8 +43,11 @@
     zones.forEach((zone) => { zone.disabled = !session.canAnswer(); });
     card.style.transform = "";
     dayName.textContent = day.texto;
-    progress.textContent = `Day ${index + 1} of ${days.length} · listen before sorting`;
-    card.setAttribute("aria-label", `${day.texto}. Tap to listen or drag to sort.`);
+    progress.textContent = translate("Day {current} of {total} · listen before sorting", {
+      current: index + 1,
+      total: days.length
+    });
+    card.setAttribute("aria-label", translate("{day}. Tap to listen or drag to sort.", { day: day.texto }));
     renderDayOrder();
     playDay(day);
   }
@@ -57,12 +61,15 @@
         return;
       }
       if (!played) {
-        progress.textContent = "The audio could not be played. Try again.";
+        progress.textContent = translate("The audio could not be played. Try again.");
         return;
       }
       session.markAudioPlayed();
       zones.forEach((zone) => { zone.disabled = false; });
-      progress.textContent = `Day ${index + 1} of ${days.length} · choose a category`;
+      progress.textContent = translate("Day {current} of {total} · choose a category", {
+        current: index + 1,
+        total: days.length
+      });
     });
   }
 
@@ -114,7 +121,7 @@
       renderDayOrder();
       if (index === days.length) {
         card.disabled = true;
-        progress.textContent = "You sorted all 7 days! 🏆";
+        progress.textContent = translate("You sorted all 7 days! 🏆");
         window.EnglishTimeRewards.award(gameId, () => start(gameMode), gameMode);
         return;
       }

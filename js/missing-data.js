@@ -1,5 +1,6 @@
 // Short multiple-choice games built from the existing word properties.
 (() => {
+  const translate = (text, variables = {}) => window.EnglishTimeApp.translate(text, variables);
   const gameIds = {
     days: "weekdays-detective",
     months: "months-detective",
@@ -82,7 +83,9 @@
     const items = isDays ? orderedDays : orderedMonths;
     referenceGuide.replaceChildren();
     referenceGuide.className = `detective-reference-guide is-${variantId}`;
-    referenceGuide.setAttribute("aria-label", isDays ? "Days of the week reference" : "Months reference");
+    referenceGuide.setAttribute("aria-label", translate(
+      isDays ? "Days of the week reference" : "Months reference"
+    ));
     const hideNumbers = gameMode !== "normal";
     referenceGuide.classList.toggle("hide-numbers", hideNumbers);
     items.forEach((item) => {
@@ -90,7 +93,9 @@
       step.className = "detective-reference-step";
       step.setAttribute("role", "listitem");
       step.dataset.item = item.id;
-      step.setAttribute("aria-label", hideNumbers ? item.texto : `${item.position}. ${item.texto}`);
+      step.setAttribute("aria-label", hideNumbers
+        ? item.texto
+        : translate("{position}. {word}", { position: item.position, word: item.texto }));
 
       const number = document.createElement("span");
       number.className = "detective-reference-number";
@@ -119,8 +124,11 @@
     if (hasReferenceGuide && referenceGuideVariant !== variantId) {
       renderReferenceGuide();
     }
-    title.textContent = titles[variantId];
-    progress.textContent = `Challenge ${index + 1} of ${rounds.length}`;
+    title.textContent = translate(titles[variantId]);
+    progress.textContent = translate("Challenge {current} of {total}", {
+      current: index + 1,
+      total: rounds.length
+    });
     const isSoundMatch = variantId === "sound";
     clue.replaceChildren();
     if (isSoundMatch) {
@@ -137,17 +145,17 @@
     clue.classList.toggle("is-audio-clue", isAudioClue);
     clue.classList.toggle("is-visual-cue", isSoundMatch);
     const clueLabel = variantId === "days"
-      ? "Listen for the day"
-      : variantId === "months" ? "Listen for the month" : round.clue;
+      ? translate("Listen for the day")
+      : variantId === "months" ? translate("Listen for the month") : round.clue;
     clue.setAttribute("aria-label", clueLabel);
-    prompt.textContent = round.prompt;
+    prompt.textContent = translate(round.prompt);
     options.replaceChildren();
     options.classList.toggle("is-number-grid", isAudioClue);
     audioButton.hidden = !round.audioClue && variantId !== "days";
     audioButton.disabled = !round.audioClue;
     audioButton.textContent = variantId === "days"
-      ? "🔊 Hear the day again"
-      : variantId === "months" ? "🔊 Hear the month again" : "🔊 Listen again";
+      ? translate("🔊 Hear the day again")
+      : variantId === "months" ? translate("🔊 Hear the month again") : translate("🔊 Listen again");
     round.choices.forEach((choice) => {
       const button = document.createElement("button");
       button.className = "detective-choice";
@@ -174,7 +182,7 @@
       }
       if (!played) {
         audioButton.disabled = false;
-        progress.textContent = "The audio could not be played. Try again.";
+        progress.textContent = translate("The audio could not be played. Try again.");
         return;
       }
       session.markAudioPlayed();
@@ -207,7 +215,7 @@
     if (revealsWord) {
       selectedButton.textContent = round.item.texto;
       selectedButton.classList.add("is-word-revealed");
-      selectedButton.setAttribute("aria-label", `${round.item.texto}, correct`);
+      selectedButton.setAttribute("aria-label", translate("{word}, correct", { word: round.item.texto }));
       const referenceStep = referenceGuide.querySelector(`[data-item="${round.item.id}"]`);
       if (referenceStep) {
         referenceStep.classList.add("is-correct");
@@ -233,7 +241,7 @@
         }
         index += 1;
         if (index === rounds.length) {
-          progress.textContent = `You solved all ${rounds.length} challenges! 🏆`;
+          progress.textContent = translate("You solved all {total} challenges! 🏆", { total: rounds.length });
           options.replaceChildren();
           window.EnglishTimeRewards.award(gameId, () => start(gameMode, variantId), gameMode);
           return;
@@ -254,7 +262,7 @@
         active = true;
         audioButton.disabled = false;
         buttons.forEach((button) => { button.disabled = false; });
-        progress.textContent = "The audio could not be played. Try again.";
+        progress.textContent = translate("The audio could not be played. Try again.");
         return;
       }
       finishAnswer();
