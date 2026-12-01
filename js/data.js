@@ -1,3 +1,4 @@
+// "texto" is the English practice stimulus; es/pt are optional meaning hints.
 // Contenido editable: para agregar una palabra, añade un objeto a la lista correspondiente.
 // Las rutas de imagen y audio son relativas a index.html.
 const WORDS = {

@@ -10,33 +10,13 @@
     "Ready to": "Preparado para",
     "learn?": "aprender?",
     "Choose a topic and let's say it out loud!": "Escolhe um tema e vamos dizê-lo em voz alta!",
-    "Greetings": "Saudações",
-    "Days": "Dias",
-    "Days of the week": "Dias da semana",
-    "Months": "Meses",
-    "Alphabet": "Alfabeto",
-    "Practice greetings": "Praticar saudações",
-    "Practice days": "Praticar os dias",
-    "Practice months": "Praticar os meses",
-    "Explore A–Z": "Explorar de A a Z",
     "No cuenta para la columna": "Não conta para a coluna",
-    "Sound Match": "Desafio de sons",
-    "The Clock Scanner": "Scanner do relógio",
-    "Backpack or Ball": "Mochila ou bola",
-    "Day Detective": "Detetive dos dias",
-    "The Seasons Elevator": "Elevador das estações",
-    "Month Detective": "Detetive dos meses",
-    "Listen & Find": "Ouve e encontra",
-    "Letter Blaster": "Disparo de letras",
     "FUEL": "COMBUSTÍVEL",
-    "Asteroids · Gran Juego": "Asteroids · Grande jogo",
     "Tap any card to hear the word": "Toca em qualquer cartão para ouvir a palavra",
     "Completa las misiones y gana minutos libres de diversión.": "Completa as missões e ganha minutos de diversão livre.",
     "SAY IT WITH ME": "DIZ COMIGO",
     "DRAG AND CLASSIFY": "ARRASTA E CLASSIFICA",
-    "Sort each day into 🎒 school day or ⚽ weekend. Listen before choosing.": "Classifica cada dia como 🎒 dia de escola ou ⚽ fim de semana. Ouve antes de escolheres.",
-    "🎒 school day": "🎒 dia de escola",
-    "⚽ weekend": "⚽ fim de semana",
+    "Sort each day into 🎒 school day or ⚽ weekend. Listen before choosing.": "Classifica cada dia em 🎒 school day ou ⚽ weekend. Ouve antes de escolheres.",
     "Days in order": "Dias por ordem",
     "Sort the day": "Classifica o dia",
     "LISTEN AND CHOOSE": "OUVE E ESCOLHE",
@@ -48,13 +28,9 @@
     "Months by season": "Meses por estação",
     "🔊 Tap to listen or drag": "🔊 Toca para ouvir ou arrasta",
     "Choose the month’s season": "Escolhe a estação do mês",
-    "Winter": "Inverno",
     "Winter months": "Meses de inverno",
-    "Spring": "Primavera",
     "Spring months": "Meses de primavera",
-    "Summer": "Verão",
     "Summer months": "Meses de verão",
-    "Autumn": "Outono",
     "Autumn months": "Meses de outono",
     "FIND THE MISSING FACT": "ENCONTRA O FACTO EM FALTA",
     "🔊 Listen again": "🔊 Ouve novamente",
@@ -116,6 +92,7 @@
     "Practice required: listen to every word to unlock the game ({reviewed}/{total}).": "É necessário praticar: ouve todas as palavras para desbloquear o jogo ({reviewed}/{total}).",
     "The audio could not be played. Try listening again.": "Não foi possível reproduzir o áudio. Tenta ouvi-lo novamente.",
     "The audio could not be played. Try again.": "Não foi possível reproduzir o áudio. Tenta novamente.",
+    "Minijuego": "Minijogo",
     "Complete Practice: {practiceTitle} to unlock {title}.": "Conclui a prática de {practiceTitle} para desbloquear {title}.",
     "Complete the previous game in this path to unlock {title}.": "Conclui o jogo anterior deste percurso para desbloquear {title}.",
     "{title}: choose your mode": "{title}: escolhe o teu modo",
@@ -126,9 +103,10 @@
     "Saldo disponible: {minutes} min": "Saldo disponível: {minutes} min",
     "error restante": "erro restante",
     "errores restantes": "erros restantes",
-    "English Time ya está instalada": "O English Time já está instalado",
     "＋ Guardar acceso directo": "＋ Guardar atalho",
-    "English Time ya está abierta como aplicación.": "O English Time já está aberto como aplicação.",
+    "✓ Atajo listo": "✓ Atalho pronto",
+    "Atajo listo": "Atalho pronto",
+    "Ya puedes salir del navegador. Se recomienda abrir English Time desde el acceso directo creado en la pantalla de inicio.": "Já podes sair do navegador. Recomendamos abrir o English Time através do atalho criado no ecrã principal.",
     "No se pudo iniciar la instalación. Usa el menú del navegador para añadir English Time a la pantalla de inicio.": "Não foi possível iniciar a instalação. Usa o menu do navegador para adicionar o English Time ao ecrã principal.",
     "Pide a un adulto que confirme tus minutos.": "Pede a um adulto para confirmar os teus minutos.",
     "Completa un juego para ganar minutos de diversión libre.": "Conclui um jogo para ganhares minutos de diversão livre.",
@@ -181,17 +159,10 @@
     "Listen to the greeting": "Ouve a saudação",
     "Approaching": "A chegar",
     "Leaving": "A partir",
-    "Morning": "Manhã",
-    "Afternoon": "Tarde",
-    "Evening": "Fim de tarde",
-    "Night": "Noite",
     "Day {current} of {total} · listen before sorting": "Dia {current} de {total} · ouve antes de classificar",
     "{day}. Tap to listen or drag to sort.": "{day}. Toca para ouvir ou arrasta para classificar.",
     "Day {current} of {total} · choose a category": "Dia {current} de {total} · escolhe uma categoria",
     "You sorted all 7 days! 🏆": "Ordenaste os 7 dias! 🏆",
-    "School": "Escola",
-    "Weekend": "Fim de semana",
-    "School day": "Dia de escola",
     "Day {day} of 7": "Dia {day} de 7",
     "Weekend sun": "Sol de fim de semana",
     "School building": "Escola",
@@ -222,9 +193,8 @@
     "You solved all {total} challenges! 🏆": "Resolveste os {total} desafios! 🏆",
     "letter {letter}": "letra {letter}",
     "The audio for {letter} is unavailable. Add its recording in Admin, then try again.": "O áudio da letra {letter} não está disponível. Adiciona a gravação no Admin e tenta novamente.",
-    "Asteroids · Gran Juego. Desbloqueado.": "Asteroids · Grande jogo. Desbloqueado.",
-    "Asteroids · Gran Juego. El combustible se está recargando.": "Asteroids · Grande jogo. O combustível está a ser recarregado.",
-    "Asteroids · Gran Juego. Completa dos columnas para desbloquear.": "Asteroids · Grande jogo. Conclui duas colunas para desbloquear.",
+    "Asteroids · Gran Juego. El combustible se está recargando.": "Asteroids · Gran Juego. O combustível está a ser recarregado.",
+    "Asteroids · Gran Juego. Completa dos columnas para desbloquear.": "Asteroids · Gran Juego. Conclui duas colunas para desbloquear.",
     "▶ JUGAR": "▶ JOGAR",
     "ASTEROIDES": "ASTEROIDES",
     "ENGLISH TIME! · MISIÓN ESPACIAL": "ENGLISH TIME! · MISSÃO ESPACIAL",
@@ -254,7 +224,6 @@
     "LÁSER VELOZ": "LASER RÁPIDO",
     "Learning topics": "Temas de aprendizagem",
     "Home": "Início",
-    "Data Detective": "Detetive de dados",
     "Asteroids": "Asteroids",
     "Gana una recompensa": "Ganha uma recompensa",
     "JOYSTICK · WASD / FLECHAS": "JOYSTICK · WASD / SETAS",
@@ -293,12 +262,13 @@
     console.error("No se pudo leer el idioma guardado.", error);
   }
 
-  function translate(text, variables = {}) {
+  function translate(text, variables = {}, preserveVariables = []) {
     let translated = currentLanguage === "pt" ? (portuguese[text] || text) : text;
     Object.entries(variables).forEach(([name, value]) => {
-      const replacement = currentLanguage === "pt" && typeof value === "string"
-        ? (portuguese[value] || value)
-        : value;
+      const localize = currentLanguage === "pt" && !preserveVariables.includes(name);
+      const replacement = Array.isArray(value)
+        ? value.map((item) => localize && typeof item === "string" ? (portuguese[item] || item) : item).join(", ")
+        : localize && typeof value === "string" ? (portuguese[value] || value) : value;
       translated = translated.replace(new RegExp(`\\{${name}\\}`, "g"), String(replacement));
     });
     return translated;
@@ -365,6 +335,7 @@
   const minutesStatus = document.getElementById("minutes-status");
   const installButton = document.getElementById("install-app-button");
   const installOverlay = document.getElementById("install-overlay");
+  const installTitle = document.getElementById("install-title");
   const installHelp = document.getElementById("install-help");
   const installAction = document.getElementById("install-action");
   const fullscreenAction = document.getElementById("fullscreen-action");
@@ -530,6 +501,7 @@
   let returnFocus = null;
   let minutesReturnFocus = null;
   let deferredInstallPrompt = null;
+  let shortcutReady = false;
   let pendingGame = null;
   let asteroidGameApi = null;
   let activeAsteroidChallenge = null;
@@ -549,6 +521,10 @@
   let dashboardMusicNeedsGesture = false;
   let dashboardMusicPlayRequest = 0;
   let dashboardMusicFadeTimer = 0;
+  let screenWakeLock = null;
+  let screenWakeLockDenied = false;
+  let screenWakeLockRequestPending = false;
+  let screenWakeLockRequestId = 0;
   let asteroidCelebrationId = 0;
   const pendingUnlockedGameButtons = new Set();
   const asteroidFuelQueue = [];
@@ -880,7 +856,7 @@
         label.setAttribute("text-anchor", "middle");
         label.setAttribute("dominant-baseline", "middle");
         label.setAttribute("class", "time-label");
-        label.textContent = translate(period.label);
+        label.textContent = period.label;
         svg.append(label);
       }
     });
@@ -945,7 +921,7 @@
         position,
         day: day.name,
         kind: isWeekend ? translate(", weekend") : translate(", school day")
-      }));
+      }, ["day"]));
       const number = document.createElement("span");
       number.className = "week-number";
       number.textContent = String(position);
@@ -981,7 +957,7 @@
       dot.setAttribute("aria-label", translate("{month}, month {position}", {
         month: month.texto,
         position
-      }));
+      }, ["month"]));
       dot.textContent = String(position);
       track.append(dot);
     });
@@ -997,7 +973,7 @@
         icon.setAttribute("aria-hidden", "true");
         icon.textContent = season.icon;
         const label = document.createElement("span");
-        label.textContent = translate(season.en);
+        label.textContent = season.en;
         chip.append(icon, label);
         legend.append(chip);
       });
@@ -1187,7 +1163,7 @@
       kind.className = `day-kind${item.weekend ? " is-weekend" : ""}`;
       kind.append(createDayIcon(Boolean(item.weekend)));
       const kindLabel = document.createElement("span");
-      kindLabel.textContent = translate(item.weekend ? "Weekend" : "School");
+      kindLabel.textContent = item.weekend ? "Weekend" : "School";
       kind.append(kindLabel);
       button.append(position, kind);
     }
@@ -1595,7 +1571,9 @@
           pendingDashboardUnlockSound = true;
         }
         if (completed) {
-          game.button.setAttribute("aria-label", translate("{title}. Done!", { title: gameDisplayTitle(game) }));
+          game.button.setAttribute("aria-label", translate("{title}. Done!", {
+            title: gameDisplayTitle(game)
+          }));
           setButtonCue(game.button, "is-game-completed", `✓ ${translate("Done!")}`);
           removeGameLockOverlay(game.button);
         } else if (locked) {
@@ -2224,7 +2202,7 @@
     const item = currentItems[currentIndex];
     detailWord.textContent = item.texto;
     detailTranslation.textContent = item.example
-      ? translate("{letter} is for {example}", { letter: item.texto, example: item.example })
+      ? translate("{letter} is for {example}", { letter: item.texto, example: item.example }, ["letter", "example"])
       : currentLanguage === "pt" ? (item.pt || item.es) : item.es;
     wordPosition.textContent = `${currentIndex + 1} / ${currentItems.length}`;
     updatePracticeNavigation();
@@ -2289,10 +2267,18 @@
       exampleIcon.textContent = item.exampleIcon;
       const example = document.createElement("strong");
       example.className = "alphabet-example-word";
-      example.textContent = translate("{letter} is for {example}", { letter: item.texto, example: item.example });
+      example.textContent = translate(
+        "{letter} is for {example}",
+        { letter: item.texto, example: item.example },
+        ["letter", "example"]
+      );
       const hint = document.createElement("span");
       hint.className = "alphabet-example-hint";
-      hint.textContent = translate("{example} starts with {letter}", { example: item.example, letter: item.texto });
+      hint.textContent = translate(
+        "{example} starts with {letter}",
+        { example: item.example, letter: item.texto },
+        ["example", "letter"]
+      );
       detailContext.hidden = false;
       detailContext.append(exampleIcon, example, hint);
       return;
@@ -2360,7 +2346,10 @@
         message = practiceSaved
           ? "Game over. Complete Practice: {practiceTitle} before trying {title} again."
           : "Game over. Practice: {practiceTitle} could not be saved; try again in this session.";
-        messageVariables = { practiceTitle: game.practiceTitle, title: game.title };
+        messageVariables = {
+          practiceTitle: game.practiceTitle,
+          title: game.title
+        };
       } else if (game) {
         message = "{title} is still complete. You can play it again any time.";
         messageVariables = { title: game.title };
@@ -2404,16 +2393,89 @@
   }
 
   function updateInstallButton() {
-    installButton.disabled = isInstalled();
-    setLocalizedText(installButton, isInstalled() ? "English Time ya está instalada" : "＋ Guardar acceso directo");
+    const installed = shortcutReady || isInstalled();
+    installButton.disabled = installed;
+    setLocalizedText(installButton, installed ? "✓ Atajo listo" : "＋ Guardar acceso directo");
+  }
+
+  async function requestScreenWakeLock() {
+    if (!navigator.wakeLock
+      || document.visibilityState !== "visible"
+      || screenWakeLock
+      || screenWakeLockDenied
+      || screenWakeLockRequestPending) {
+      return;
+    }
+
+    const requestId = ++screenWakeLockRequestId;
+    screenWakeLockRequestPending = true;
+    try {
+      const wakeLock = await navigator.wakeLock.request("screen");
+      if (requestId !== screenWakeLockRequestId || document.visibilityState !== "visible") {
+        if (requestId === screenWakeLockRequestId) {
+          screenWakeLockRequestPending = false;
+        }
+        await wakeLock.release();
+        return;
+      }
+      screenWakeLockRequestPending = false;
+      screenWakeLock = wakeLock;
+      wakeLock.addEventListener("release", () => {
+        if (screenWakeLock !== wakeLock) {
+          return;
+        }
+        screenWakeLock = null;
+        if (document.visibilityState === "visible") {
+          requestScreenWakeLock();
+        }
+      });
+    } catch (error) {
+      if (requestId === screenWakeLockRequestId) {
+        screenWakeLockRequestPending = false;
+        screenWakeLockDenied = true;
+        console.warn("No se pudo mantener activa la pantalla con Wake Lock.", error);
+      }
+    }
+  }
+
+  async function releaseScreenWakeLock() {
+    screenWakeLockRequestId += 1;
+    if (document.visibilityState !== "visible") {
+      screenWakeLockDenied = false;
+    }
+    screenWakeLockRequestPending = false;
+    const wakeLock = screenWakeLock;
+    screenWakeLock = null;
+    if (!wakeLock || wakeLock.released) {
+      return;
+    }
+    try {
+      await wakeLock.release();
+    } catch (error) {
+      console.warn("No se pudo liberar Wake Lock.", error);
+    }
   }
 
   function showInstallGuide() {
     const helpText = isInstalled()
-      ? "English Time ya está abierta como aplicación."
+      ? "Ya puedes salir del navegador. Se recomienda abrir English Time desde el acceso directo creado en la pantalla de inicio."
       : "En Netlify, abre el menú del navegador y elige «Añadir a pantalla de inicio» o «Instalar aplicación».";
     setLocalizedText(installHelp, helpText);
     installAction.hidden = !deferredInstallPrompt;
+    installOverlay.hidden = false;
+    document.getElementById("close-install").focus();
+  }
+
+  function showShortcutReadyMessage() {
+    shortcutReady = true;
+    updateInstallButton();
+    setLocalizedText(installTitle, "Atajo listo");
+    setLocalizedText(
+      installHelp,
+      "Ya puedes salir del navegador. Se recomienda abrir English Time desde el acceso directo creado en la pantalla de inicio."
+    );
+    installAction.hidden = true;
+    fullscreenAction.hidden = true;
     installOverlay.hidden = false;
     document.getElementById("close-install").focus();
   }
@@ -2429,7 +2491,7 @@
       await promptEvent.prompt();
       const choice = await promptEvent.userChoice;
       if (choice.outcome === "accepted") {
-        installOverlay.hidden = true;
+        showShortcutReadyMessage();
       } else {
         showInstallGuide();
       }
@@ -2442,7 +2504,7 @@
 
   function closeInstallGuide() {
     installOverlay.hidden = true;
-    installButton.focus();
+    (installButton.disabled ? document.querySelector(".topic-button") : installButton).focus();
   }
 
   function openMinutes() {
@@ -2515,7 +2577,7 @@
   window.addEventListener("english-time:practice-unlocked", (event) => {
     updateGameProgression();
     setLocalizedText(homePracticeStatus, "¡Práctica completada! Ya puedes jugar {games}.", {
-      games: event.detail.gameIds.map((id) => gamesById[id] ? gamesById[id].title : id).join(", ")
+      games: event.detail.gameIds.map((id) => gamesById[id] ? gamesById[id].title : id)
     });
     homePracticeStatus.hidden = false;
   });
@@ -2541,10 +2603,18 @@
     deferredInstallPrompt = event;
     installAction.hidden = false;
   });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      requestScreenWakeLock();
+    } else {
+      releaseScreenWakeLock();
+    }
+  });
+  window.addEventListener("pagehide", releaseScreenWakeLock);
+  window.addEventListener("pageshow", requestScreenWakeLock);
   window.addEventListener("appinstalled", () => {
     deferredInstallPrompt = null;
-    updateInstallButton();
-    installOverlay.hidden = true;
+    showShortcutReadyMessage();
   });
   window.addEventListener("resize", updatePracticeConnections);
   homePage.addEventListener("scroll", updatePracticeConnections);
@@ -2699,6 +2769,7 @@
   updateInstallButton();
   updateGameProgression();
   syncDashboardMusic();
+  requestScreenWakeLock();
   window.EnglishTimeApp = Object.freeze({
     playWord,
     playLetter,

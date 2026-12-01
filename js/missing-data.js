@@ -1,6 +1,8 @@
 // Short multiple-choice games built from the existing word properties.
 (() => {
-  const translate = (text, variables = {}) => window.EnglishTimeApp.translate(text, variables);
+  const translate = (text, variables = {}, preserveVariables = []) => (
+    window.EnglishTimeApp.translate(text, variables, preserveVariables)
+  );
   const gameIds = {
     days: "weekdays-detective",
     months: "months-detective",
@@ -95,7 +97,7 @@
       step.dataset.item = item.id;
       step.setAttribute("aria-label", hideNumbers
         ? item.texto
-        : translate("{position}. {word}", { position: item.position, word: item.texto }));
+        : translate("{position}. {word}", { position: item.position, word: item.texto }, ["word"]));
 
       const number = document.createElement("span");
       number.className = "detective-reference-number";
@@ -215,7 +217,10 @@
     if (revealsWord) {
       selectedButton.textContent = round.item.texto;
       selectedButton.classList.add("is-word-revealed");
-      selectedButton.setAttribute("aria-label", translate("{word}, correct", { word: round.item.texto }));
+      selectedButton.setAttribute(
+        "aria-label",
+        translate("{word}, correct", { word: round.item.texto }, ["word"])
+      );
       const referenceStep = referenceGuide.querySelector(`[data-item="${round.item.id}"]`);
       if (referenceStep) {
         referenceStep.classList.add("is-correct");

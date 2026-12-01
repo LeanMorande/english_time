@@ -1,6 +1,8 @@
 // Minijuegos del abecedario con el mismo feedback, errores y recompensas que el resto.
 (() => {
-  const translate = (text, variables = {}) => window.EnglishTimeApp.translate(text, variables);
+  const translate = (text, variables = {}, preserveVariables = []) => (
+    window.EnglishTimeApp.translate(text, variables, preserveVariables)
+  );
   const gameIds = {
     listen: "alphabet-listen-and-find",
     "letter-blaster": "alphabet-letter-blaster"
@@ -68,7 +70,7 @@
         progress.textContent = variant === "letter-blaster"
           ? translate("Audio for {letter} is unavailable. Add its recording in Admin, then try again.", {
             letter: round.answer.texto
-          })
+          }, ["letter"])
           : translate("Audio is unavailable. Try again or check the letter recording in Admin.");
         audioButton.disabled = false;
         return;
@@ -228,7 +230,7 @@
     });
     wordClue.hidden = true;
     audioButton.setAttribute("aria-label", isLetterBlaster
-      ? translate("Listen to letter {letter} again", { letter: round.answer.texto })
+      ? translate("Listen to letter {letter} again", { letter: round.answer.texto }, ["letter"])
       : translate("Listen to the letter again"));
     wordIcon.textContent = "";
     wordClue.removeAttribute("aria-label");
@@ -249,7 +251,7 @@
       }
       button.setAttribute("aria-label", translate(isLetterBlaster
         ? "Target letter {letter}"
-        : "Letter {letter}", { letter: item.texto }));
+        : "Letter {letter}", { letter: item.texto }, ["letter"]));
       if (isLetterBlaster) {
         button.dataset.side = choices.children.length === 0 ? "Left" : "Right";
       }

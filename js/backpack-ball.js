@@ -1,6 +1,8 @@
 // Minijuego de clasificación de días: audio y resultados se comparten con la app.
 (() => {
-  const translate = (text, variables = {}) => window.EnglishTimeApp.translate(text, variables);
+  const translate = (text, variables = {}, preserveVariables = []) => (
+    window.EnglishTimeApp.translate(text, variables, preserveVariables)
+  );
   const gameId = "mochila-o-pelota";
   const card = document.getElementById("backpack-day-card");
   const dayName = document.getElementById("backpack-day-name");
@@ -47,7 +49,11 @@
       current: index + 1,
       total: days.length
     });
-    card.setAttribute("aria-label", translate("{day}. Tap to listen or drag to sort.", { day: day.texto }));
+    card.setAttribute("aria-label", translate(
+      "{day}. Tap to listen or drag to sort.",
+      { day: day.texto },
+      ["day"]
+    ));
     renderDayOrder();
     playDay(day);
   }

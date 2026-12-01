@@ -1,6 +1,8 @@
 // Minijuego de clasificación de meses que reutiliza los audios y resultados compartidos.
 (() => {
-  const translate = (text, variables = {}) => window.EnglishTimeApp.translate(text, variables);
+  const translate = (text, variables = {}, preserveVariables = []) => (
+    window.EnglishTimeApp.translate(text, variables, preserveVariables)
+  );
   const gameId = "ascensor-de-las-estaciones";
   const card = document.getElementById("seasons-month-card");
   const monthNumber = document.getElementById("seasons-month-number");
@@ -78,7 +80,7 @@
     card.setAttribute("aria-label", translate("{position}. {month}. Tap to listen or drag to a season.", {
       position: month.position,
       month: month.texto
-    }));
+    }, ["month"]));
     renderCalendar();
     playCurrentMonth();
   }

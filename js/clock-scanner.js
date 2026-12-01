@@ -58,7 +58,7 @@
     audioButton.disabled = false;
     audioButton.textContent = translate("🔊 Listen to the greeting");
     periodEmoji.textContent = round.period.emoji;
-    periodLabel.textContent = translate(round.period.label);
+    periodLabel.textContent = round.period.label;
     scene.classList.toggle("is-approaching", round.arriving);
     scene.classList.toggle("is-leaving", !round.arriving);
     directionLabel.textContent = translate(round.arriving ? "Approaching" : "Leaving");
