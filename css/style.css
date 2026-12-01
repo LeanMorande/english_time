@@ -92,11 +92,27 @@ button:focus-visible {
 }
 
 .topbar {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   min-height: 48px;
   flex: 0 0 auto;
+}
+
+.developer-signature {
+  position: absolute;
+  z-index: 8;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(210, 221, 238, 0.5);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .brand {
@@ -234,6 +250,33 @@ button:focus-visible {
   gap: clamp(8px, 1.5vh, 14px);
   margin: 0 0 clamp(16px, 3vh, 28px);
   text-align: center;
+}
+
+.intro-hero {
+  display: flex;
+  max-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.5vh, 14px);
+  overflow: hidden;
+  opacity: 1;
+  transition: max-height 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms ease,
+    margin 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro.is-collapsed .intro-hero {
+  max-height: 0;
+  margin: 0;
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+
+.intro.is-collapsed {
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .install-app-button {
@@ -926,15 +969,92 @@ p {
   align-self: center;
   overflow: hidden;
   min-height: 0;
-  border: 1px solid rgba(124, 201, 255, 0.3);
-  border-radius: 20px;
   background: #04040e;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
 }
 
 .asteroid-game-container > .asteroid-game-root {
   width: 100%;
   height: 100%;
+}
+
+body.is-asteroid-fullscreen {
+  overflow: hidden;
+  background: #04040e;
+}
+
+body.is-asteroid-fullscreen .ambient {
+  display: none;
+}
+
+body.is-asteroid-fullscreen .app-shell {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background: #04040e;
+}
+
+body.is-asteroid-fullscreen .topbar {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: max(4px, env(safe-area-inset-top)) 10px 4px;
+  pointer-events: none;
+}
+
+body.is-asteroid-fullscreen .topbar-left-controls,
+body.is-asteroid-fullscreen .brand,
+body.is-asteroid-fullscreen .topbar-tools {
+  display: none;
+}
+
+body.is-asteroid-fullscreen .back-button {
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid rgba(150, 200, 255, 0.22);
+  border-radius: 12px;
+  background: rgba(4, 8, 22, 0.72);
+  color: #dcecff;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+}
+
+body.is-asteroid-fullscreen .asteroid-game-page {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 100dvh;
+  gap: 0;
+  padding: 0;
+  background: #04040e;
+}
+
+body.is-asteroid-fullscreen .asteroid-game-page .section-heading {
+  display: none;
+}
+
+body.is-asteroid-fullscreen .asteroid-game-container {
+  position: absolute;
+  z-index: 51;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  flex: none;
+  align-self: stretch;
+  border: 0;
+  border-radius: 0;
+  background: #04040e;
+  box-shadow: none;
 }
 
 .asteroid-challenge-options {
@@ -2080,7 +2200,7 @@ p {
 
 .game-mode-overlay {
   position: fixed;
-  z-index: 9;
+  z-index: 1000;
   inset: 0;
   display: grid;
   place-items: center;
@@ -2557,6 +2677,24 @@ p {
   margin-top: 22px;
 }
 
+.detail-guided-hint {
+  width: fit-content;
+  max-width: 100%;
+  margin: 14px 0 -4px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 216, 111, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 216, 111, 0.11);
+  color: #ffe294;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.detail-guided-hint[hidden] {
+  display: none;
+}
+
 .nav-word-button {
   display: flex;
   min-width: 105px;
@@ -2578,6 +2716,13 @@ p {
 .nav-word-button:disabled {
   opacity: 0.35;
   cursor: default;
+}
+
+.nav-word-button.is-guided-next {
+  border-color: #fff0a8;
+  background: #ffe294;
+  color: #1b1b12;
+  box-shadow: 0 0 0 4px rgba(255, 226, 111, 0.18), 0 0 22px rgba(255, 216, 111, 0.42);
 }
 
 .word-position {
@@ -3220,6 +3365,446 @@ p {
   }
 }
 
+.topic-menu .topic-columns.dashboard-columns {
+  width: min(100%, 600px);
+  grid-template-columns: minmax(0, 1fr);
+  align-self: center;
+}
+
+.game-lock-overlay.is-unlocking,
+.game-lock-overlay.is-unlocking::after,
+.practice-status.is-unlocked,
+.topic-button.is-dashboard-unlocking,
+.asteroid-group.is-unlocking,
+.asteroid-group .topic-asteroid.is-asteroid-unlocking,
+.asteroid-group .topic-asteroid.is-asteroid-unlocking::before,
+.topic-button .dashboard-unlock-overlay.is-opening,
+.asteroid-fuel-system.is-refueling .asteroid-fuel-cylinder,
+.asteroid-fuel-system.is-refueling .asteroid-fuel-hose::after,
+.asteroid-column-gate.is-celebrating {
+  animation-duration: 2.2s;
+}
+
+.topic-button.is-missing-prerequisite,
+.topic-button.is-practice-required.is-missing-prerequisite {
+  animation: missing-prerequisite-shake 5.2s ease-in-out;
+}
+
+.topbar .parent-settings-trigger {
+  min-height: 48px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 216, 111, 0.42);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(91, 67, 25, 0.72), rgba(39, 32, 21, 0.94));
+  color: #ffe8ad;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.parent-settings-trigger:hover,
+.parent-settings-trigger:focus-visible {
+  border-color: #ffe294;
+  background: rgba(91, 67, 25, 0.9);
+}
+
+.column-selector {
+  display: grid;
+  width: min(100%, 600px);
+  min-height: 72px;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(30, 39, 59, 0.9), rgba(16, 22, 36, 0.94));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.column-selector-copy {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.column-selector-caption {
+  color: #a4acc0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.column-selector-copy strong {
+  color: var(--mint);
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.column-selector-position {
+  color: #c6cee0;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.column-selector-step {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid rgba(114, 240, 194, 0.38);
+  border-radius: 15px;
+  background: rgba(114, 240, 194, 0.11);
+  color: #c4ffe8;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.column-selector-step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.column-selector-step:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.dashboard-columns {
+  width: min(100%, 600px);
+  grid-template-columns: minmax(0, 1fr);
+  align-self: center;
+}
+
+.topic-column.is-topic-arriving {
+  animation: topic-arrive 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+body.is-topic-completion-sequence .topic-column.is-topic-departing {
+  animation: topic-completion-depart 2s cubic-bezier(0.4, 0, 0.2, 1) both;
+  pointer-events: none;
+}
+
+body.is-topic-completion-sequence .topic-column.is-topic-arriving {
+  animation-name: topic-completion-arrive;
+  animation-duration: 2s;
+}
+
+.topic-button.is-parent-disabled {
+  border-color: rgba(177, 191, 224, 0.28);
+  filter: saturate(0.48) brightness(0.72);
+}
+
+.topic-button.is-parent-disabled .topic-label,
+.topic-button.is-parent-disabled .topic-emoji {
+  opacity: 0.68;
+}
+
+.topic-button.is-parent-locking {
+  animation: parent-locking 5.2s ease-in-out both;
+}
+
+.parent-settings-overlay {
+  position: fixed;
+  z-index: 12;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: rgba(8, 10, 18, 0.94);
+  backdrop-filter: blur(16px);
+  animation: fade-in 180ms ease-out;
+}
+
+.parent-settings-card {
+  position: relative;
+  display: flex;
+  width: min(100%, 620px);
+  max-height: 100%;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  padding: clamp(24px, 5vw, 38px);
+  border: 1px solid rgba(255, 216, 111, 0.34);
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 216, 111, 0.1), transparent 42%), #141a29;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+}
+
+.parent-settings-card .eyebrow {
+  margin: 0;
+  color: #ffe294;
+}
+
+.parent-settings-card h2 {
+  margin: 0;
+  font-size: clamp(24px, 5vw, 34px);
+}
+
+.parent-settings-help {
+  margin: 0 0 4px;
+  color: #c2ccdc;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.parent-settings-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.parent-settings-section {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.parent-settings-section legend {
+  padding: 0 5px;
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.parent-settings-choice {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  color: #e5e9f4;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.parent-settings-column-choice {
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffe294;
+  font-weight: 900;
+}
+
+.parent-settings-choice input {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 auto;
+  accent-color: #72f0c2;
+}
+
+.parent-settings-choice input:disabled {
+  opacity: 0.45;
+}
+
+.parent-settings-count {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 4px 0 0;
+  padding: 12px;
+  border: 1px solid rgba(114, 240, 194, 0.22);
+  border-radius: 15px;
+  background: rgba(114, 240, 194, 0.045);
+}
+
+.parent-settings-count legend {
+  grid-column: 1 / -1;
+  padding: 0 4px;
+  color: #ffe294;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.parent-settings-count label {
+  color: #dfe8f2;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.parent-settings-count select {
+  min-width: 72px;
+  min-height: 42px;
+  padding: 7px 28px 7px 10px;
+  border: 1px solid rgba(114, 240, 194, 0.38);
+  border-radius: 12px;
+  background: #172538;
+  color: #eafff6;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.parent-settings-status {
+  min-height: 20px;
+  margin: 0;
+  color: #ffe294;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.parent-settings-card > .repeat-button {
+  align-self: center;
+}
+
+.word-card.is-guided-step {
+  position: relative;
+  z-index: 1;
+  border: 3px solid #fff0a8;
+  box-shadow: 0 0 0 4px rgba(255, 226, 111, 0.2), 0 0 30px rgba(255, 216, 111, 0.38);
+  animation: guided-card-pulse 5s ease-in-out infinite;
+}
+
+.guided-card-badge {
+  position: absolute;
+  z-index: 4;
+  top: -13px;
+  left: 50%;
+  min-width: 92px;
+  padding: 5px 9px;
+  border: 2px solid #fff8ca;
+  border-radius: 999px;
+  background: #ffe294;
+  color: #1b1b12;
+  font-size: 11px;
+  font-weight: 1000;
+  line-height: 1;
+  text-align: center;
+  box-shadow: 0 7px 18px rgba(255, 216, 111, 0.35);
+  transform: translateX(-50%);
+  animation: guided-badge-bounce 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.topic-button.is-missing-prerequisite,
+.topic-button.is-practice-required.is-missing-prerequisite {
+  animation: missing-prerequisite-shake 5.2s ease-in-out;
+}
+
+.game-lock-overlay.is-unlocking {
+  animation-duration: 5.2s;
+}
+
+.game-lock-overlay.is-unlocking::after {
+  animation-duration: 5.2s;
+}
+
+.practice-status.is-unlocked {
+  animation-duration: 5.2s;
+}
+
+.topic-button.is-dashboard-unlocking,
+.asteroid-group .topic-asteroid.is-asteroid-unlocking,
+.asteroid-group.is-unlocking,
+.asteroid-group .topic-asteroid.is-asteroid-unlocking::before,
+.topic-button .dashboard-unlock-overlay.is-opening {
+  animation-duration: 5.2s;
+}
+
+.asteroid-fuel-system.is-refueling .asteroid-fuel-cylinder,
+.asteroid-fuel-system.is-refueling .asteroid-fuel-hose::after {
+  animation-duration: 4s;
+}
+
+.asteroid-column-gate.is-celebrating {
+  animation-duration: 5.2s;
+}
+
+@keyframes topic-arrive {
+  from { opacity: 0.35; transform: translateX(14px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes topic-completion-depart {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to { opacity: 0; transform: translateX(-18px) scale(0.98); }
+}
+
+@keyframes topic-completion-arrive {
+  from { opacity: 0; transform: translateX(18px) scale(0.98); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes guided-card-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 226, 111, 0.16), 0 0 17px rgba(255, 216, 111, 0.2); }
+  50% { box-shadow: 0 0 0 7px rgba(255, 226, 111, 0.26), 0 0 34px rgba(255, 216, 111, 0.45); }
+}
+
+@keyframes guided-badge-bounce {
+  0%, 100% { transform: translate(-50%, 0) scale(1); }
+  50% { transform: translate(-50%, -5px) scale(1.04); }
+}
+
+@keyframes guided-next-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 226, 111, 0.12), 0 0 12px rgba(255, 216, 111, 0.24); filter: brightness(1); }
+  50% { box-shadow: 0 0 0 7px rgba(255, 226, 111, 0.24), 0 0 28px rgba(255, 216, 111, 0.42); filter: brightness(1.12); }
+}
+
+@keyframes parent-locking {
+  0%, 100% { filter: saturate(0.48) brightness(0.72); }
+  16%, 42%, 68% { filter: saturate(0.8) brightness(1.05); }
+  28%, 54%, 80% { filter: saturate(0.48) brightness(0.72); }
+}
+
+@keyframes missing-prerequisite-shake {
+  0%, 100% { transform: translateX(0); }
+  12%, 48%, 84% { transform: translateX(-4px); }
+  30%, 66% { transform: translateX(4px); }
+}
+
+@media (max-width: 650px) {
+  .topbar .parent-settings-trigger {
+    min-height: 36px;
+    max-width: 70px;
+    padding: 4px 6px;
+    font-size: 10px;
+    white-space: normal;
+  }
+
+  .column-selector {
+    min-height: 62px;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 7px;
+    padding: 5px 8px;
+    border-radius: 16px;
+  }
+
+  .column-selector-step {
+    width: 42px;
+    height: 42px;
+  }
+
+  .dashboard-columns {
+    width: 100%;
+  }
+
+  .parent-settings-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .parent-settings-card {
+    gap: 8px;
+    padding: 24px 18px;
+    border-radius: 20px;
+  }
+}
+
 @media (display-mode: standalone), (display-mode: fullscreen) {
   .app-shell {
     padding-top: max(16px, env(safe-area-inset-top));
@@ -3230,6 +3815,11 @@ p {
 :fullscreen .app-shell {
   padding-top: max(16px, env(safe-area-inset-top));
   padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+body.is-asteroid-fullscreen .app-shell,
+:fullscreen body.is-asteroid-fullscreen .app-shell {
+  padding: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3724,29 +4314,6 @@ p {
   font-size: clamp(19px, 3.5vw, 26px);
   font-weight: 900;
   text-align: center;
-}
-
-.alphabet-word-clue {
-  display: flex;
-  min-width: clamp(160px, 36vw, 230px);
-  min-height: clamp(142px, 25vh, 194px);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 14px 26px;
-  border: 1px solid rgba(139, 215, 255, 0.34);
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 50% 20%, rgba(128, 211, 255, 0.22), transparent 58%),
-    linear-gradient(145deg, #223b59, #17243b);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 25px rgba(0, 0, 0, 0.22);
-}
-
-.alphabet-word-icon {
-  font-size: clamp(60px, 14vw, 94px);
-  line-height: 1.1;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.28));
 }
 
 .alphabet-game-audio {
@@ -4676,6 +5243,7 @@ body::before {
   box-shadow: inset 0 3px 8px rgba(255, 255, 255, 0.24), 0 0 14px rgba(89, 255, 180, 0.45);
   transform: scaleY(0);
   transform-origin: bottom;
+  will-change: transform;
 }
 
 .asteroid-fuel-percent {
@@ -4717,11 +5285,11 @@ body::before {
 }
 
 .asteroid-fuel-system.is-refueling .asteroid-fuel-cylinder {
-  animation: asteroid-fuel-lift 4.2s ease-in-out both;
+  animation: asteroid-fuel-lift 4s ease-in-out both;
 }
 
 .asteroid-fuel-system.is-refueling .asteroid-fuel-hose::after {
-  animation: asteroid-fuel-flow 4.2s ease-in-out both;
+  animation: asteroid-fuel-flow 4s ease-in-out both;
 }
 
 .asteroid-fuel-system.is-refueling .asteroid-fuel-fill {
@@ -4844,6 +5412,10 @@ body::before {
 }
 
 @media (max-width: 650px) {
+  .parent-settings-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .asteroid-launch-row {
     grid-template-columns: 66px 22px minmax(0, 1fr);
   }
@@ -4883,7 +5455,9 @@ body::before {
   .asteroid-fuel-system.is-refueling .asteroid-fuel-cylinder,
   .asteroid-fuel-system.is-refueling .asteroid-fuel-hose::after,
   .letter-blaster-target.is-exploding,
-  .letter-blaster-fragment {
+  .letter-blaster-fragment,
+  body.is-topic-completion-sequence .topic-column.is-topic-departing,
+  body.is-topic-completion-sequence .topic-column.is-topic-arriving {
     animation-duration: 1ms !important;
   }
 }
@@ -4982,4 +5556,33 @@ body::before {
     padding: 3px 4px;
     font-size: 9px;
   }
+}
+
+html body .game-lock-overlay.is-unlocking,
+html body .game-lock-overlay.is-unlocking::after,
+html body .game-lock-overlay.is-unlocking .lock-padlock,
+html body .practice-status.is-unlocked,
+html body .topic-button.is-dashboard-unlocking,
+html body .asteroid-group.is-unlocking,
+html body .asteroid-group .topic-asteroid.is-asteroid-unlocking,
+html body .asteroid-group .topic-asteroid.is-asteroid-unlocking::before,
+html body .topic-button .dashboard-unlock-overlay.is-opening,
+html body .word-card.is-guided-step,
+html body .topic-column .topic-button.is-practice-required,
+html body .topic-button.is-missing-prerequisite,
+html body .topic-button.is-practice-required.is-missing-prerequisite,
+html body .asteroid-fuel-system.is-refueling .asteroid-fuel-cylinder,
+html body .asteroid-fuel-system.is-refueling .asteroid-fuel-hose::after,
+html body .asteroid-column-gate.is-celebrating {
+  animation-duration: 2.2s !important;
+}
+
+html body .asteroid-fuel-system.is-refueling .asteroid-fuel-cylinder,
+html body .asteroid-fuel-system.is-refueling .asteroid-fuel-hose::after {
+  animation-duration: 4s !important;
+}
+
+.topic-button.is-missing-prerequisite,
+.topic-button.is-practice-required.is-missing-prerequisite {
+  animation: missing-prerequisite-shake 5.2s ease-in-out;
 }

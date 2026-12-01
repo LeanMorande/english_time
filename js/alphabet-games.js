@@ -10,8 +10,6 @@
   const title = document.getElementById("alphabet-game-title");
   const progress = document.getElementById("alphabet-game-progress");
   const prompt = document.getElementById("alphabet-game-prompt");
-  const wordClue = document.getElementById("alphabet-word-clue");
-  const wordIcon = document.getElementById("alphabet-word-icon");
   const audioButton = document.getElementById("alphabet-game-audio");
   const choices = document.getElementById("alphabet-game-choices");
   const session = window.EnglishTimeRewards.createGameSession();
@@ -228,12 +226,9 @@
       current: index + 1,
       total: rounds.length
     });
-    wordClue.hidden = true;
     audioButton.setAttribute("aria-label", isLetterBlaster
       ? translate("Listen to letter {letter} again", { letter: round.answer.texto }, ["letter"])
       : translate("Listen to the letter again"));
-    wordIcon.textContent = "";
-    wordClue.removeAttribute("aria-label");
 
     choices.replaceChildren();
     choices.classList.toggle("letter-blaster-targets", isLetterBlaster);

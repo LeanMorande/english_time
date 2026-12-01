@@ -1,9 +1,44 @@
 // Interfaz y navegación de English Time.
 (() => {
   const languageStorageKey = "english-time-language-v1";
+  const asteroidFuelRefillDurationMs = 4000;
+  const topicCompletionPhaseDurationMs = 4000;
   const portuguese = Object.freeze({
     "Música": "Música",
     "Idioma": "Idioma",
+    "Papá / Mamá": "Papá / Mamã",
+    "{title}. Disabled by Papá / Mamá": "{title}. Desativado por Papá / Mamã",
+    "Disabled by Papá / Mamá": "Desativado por Papá / Mamã",
+    "Family controls": "Controlos para a família",
+    "Controles para la familia": "Controlos para a família",
+    "Choose which topics and exercises are available. At least one must stay enabled.": "Escolhe os temas e exercícios disponíveis. Mantém pelo menos um ativo.",
+    "Elige qué temas y ejercicios estarán disponibles. Deja al menos uno activo.": "Escolhe os temas e exercícios disponíveis. Mantém pelo menos um ativo.",
+    "Elige los temas de estudio que estarán disponibles. Cada tema incluye automáticamente sus dos juegos asociados.": "Escolhe os temas de estudo que estarão disponíveis. Cada tema inclui automaticamente os seus dois jogos associados.",
+    "¿Cuántos temas quieres que practique antes de llegar al juego de Asteroids / nave?": "Quantos temas queres que pratique antes de chegar ao jogo Asteroids / nave?",
+    "Temas requeridos": "Temas necessários",
+    "Activar tema": "Ativar tema",
+    "Mantén al menos un tema activo.": "Mantém pelo menos um tema ativo.",
+    "Elige como máximo {count} temas para este ajuste.": "Escolhe no máximo {count} temas para este ajuste.",
+    "Save settings": "Guardar ajustes",
+    "Guardar ajustes": "Guardar ajustes",
+    "Settings saved.": "Ajustes guardados.",
+    "Ajustes guardados.": "Ajustes guardados.",
+    "Keep at least one enabled topic.": "Mantém pelo menos um tema ativo.",
+    "Mantén al menos un tema activo.": "Mantém pelo menos um tema ativo.",
+    "Settings could not be saved. Try again.": "Não foi possível guardar os ajustes. Tenta novamente.",
+    "No se pudieron guardar los ajustes. Inténtalo otra vez.": "Não foi possível guardar os ajustes. Tenta novamente.",
+    "Enable column": "Ativar coluna",
+    "Activar columna": "Ativar coluna",
+    "Enable topic": "Ativar tema",
+    "Enable exercise": "Ativar exercício",
+    "Previous topic": "Tema anterior",
+    "Next topic": "Tema seguinte",
+    "Choose a topic": "Escolhe um tema",
+    "Topic {current} of {total}": "Tema {current} de {total}",
+    "Guided step {current} of {total}: tap the highlighted card.": "Passo {current} de {total}: toca no cartão destacado.",
+    "Complete the highlighted card before moving on.": "Completa o cartão destacado antes de continuares.",
+    "Guided practice complete. Choose another topic.": "Prática guiada concluída. Escolhe outro tema.",
+    "No se pudo guardar el tema seleccionado.": "Não foi possível guardar o tema selecionado.",
     "Cambiar a español": "Mudar para espanhol",
     "Mudar para português": "Mudar para português",
     "LET'S LEARN TOGETHER": "VAMOS APRENDER JUNTOS",
@@ -45,12 +80,26 @@
     "minutos para diversión libre": "minutos de diversão livre",
     "CHOOSE YOUR MODE": "ESCOLHE O TEU MODO",
     "How would you like to play?": "Como gostarias de jogar?",
+    "Fácil": "Fácil",
     "Normal": "Normal",
+    "Difícil": "Difícil",
     "Play in order": "Jogar por ordem",
-    "🔀 Random": "🔀 Aleatório",
-    "Shuffled order · double reward": "Ordem aleatória · recompensa a dobrar",
-    "🔥 Hard": "🔥 Difícil",
-    "No hint first · listen to your choice": "Sem pista inicial · ouve a tua escolha",
+    "En orden · con pistas": "Por ordem · com pistas",
+    "Orden variado · recompensa doble": "Ordem variada · recompensa dupla",
+    "Sin pista inicial · escucha con atención": "Sem pista inicial · ouve com atenção",
+    "Escucha y repite; luego toca Siguiente.": "Ouve e repete; depois toca em Seguinte.",
+    "TOCA AQUÍ": "TOCA AQUI",
+    "Guía sencilla para padres": "Guia simples para pais",
+    "Guía sencilla para acompañar a tu hijo": "Guia simples para acompanhar o teu filho",
+    "Práctica guiada": "Prática guiada",
+    "Toca la tarjeta amarilla, escucha la palabra en inglés, repítela despacio y pulsa Siguiente.": "Toca no cartão amarelo, ouve a palavra em inglês, repete-a devagar e carrega em Seguinte.",
+    "Juegos de días y meses": "Jogos dos dias e dos meses",
+    "Escucha antes de elegir o arrastrar. Repite la palabra con tu hijo y pídele que diga si es día de escuela, fin de semana o estación.": "Ouve antes de escolher ou arrastar. Repete a palavra com o teu filho e pede-lhe que explique se é dia de escola, fim de semana ou estação.",
+    "Saludos, letras y juegos de detective": "Saudações, letras e jogos de detective",
+    "Miren juntos la pista, escucha el inglés y pide la respuesta en voz alta. Fácil da pistas, Normal cambia el orden y Difícil oculta la pista.": "Observem a pista juntos, ouçam o inglês e peça a resposta em voz alta. Fácil dá pistas, Normal varia a ordem e Difícil esconde a pista.",
+    "Usa el joystick para girar y avanzar o retroceder. El botón rojo dispara. También funcionan las flechas y WASD; S o Flecha abajo retrocede.": "Usa o joystick para girar e avançar ou recuar. O botão vermelho dispara. As setas e WASD também funcionam; S ou Seta para baixo faz a nave recuar.",
+    "Minutos ganados": "Minutos ganhos",
+    "Acuerden en familia 5–10 minutos, úsenlos como cierre motivador o recompensa pactada y repasen brevemente 2–3 palabras o sonidos antes de terminar.": "Acordem em família 5–10 minutos, usem-nos como encerramento motivador ou recompensa combinada e revejam rapidamente 2–3 palavras ou sons antes de terminar.",
     "Numbers hidden in the reference": "Números ocultos na referência",
     "RETO DE VUELO": "DESAFIO DE VOO",
     "⏱️ Usar 1 minuto": "⏱️ Usar 1 minuto",
@@ -120,6 +169,10 @@
     "No tienes minutos disponibles para canjear.": "Não tens minutos disponíveis para trocar.",
     "No se pudo descontar el minuto. Inténtalo otra vez.": "Não foi possível descontar o minuto. Tenta novamente.",
     "Canjeaste 1 minuto por 60 segundos de vuelo.": "Trocaste 1 minuto por 60 segundos de voo.",
+    "¡Tema completado! +{minutes} min. Cargando combustible para Asteroids…": "Tema concluído! +{minutes} min. A carregar combustível para o Asteroids…",
+    "Ahora continúa con {topic}.": "Agora continua com {topic}.",
+    "No hay retos disponibles para los temas activados. Continúas sin potenciador.": "Não há desafios disponíveis para os temas ativados. Continuas sem potenciador.",
+    "No se pudo iniciar el reto de {topic}. Continúas sin potenciador.": "Não foi possível iniciar o desafio de {topic}. Continuas sem potenciador.",
     "Language changed, but couldn't save the preference.": "O idioma mudou, mas não foi possível guardar a preferência.",
     "No se pudo guardar el desbloqueo de {title}.": "Não foi possível guardar o desbloqueio de {title}.",
     "No se pudo guardar el bloqueo de práctica para {title}.": "Não foi possível guardar o bloqueio de prática para {title}.",
@@ -129,11 +182,15 @@
     "⬅ Practice": "⬅ Praticar",
     "No se pudo reproducir el aviso de bloqueo.": "Não foi possível reproduzir o aviso de bloqueio.",
     "El combustible se está recargando. Asteroids estará listo en unos segundos.": "O combustível está a ser recarregado. O Asteroids ficará pronto dentro de alguns segundos.",
-    "Configura minijuegos de al menos dos columnas en Admin para desbloquear Asteroids.": "Configura minijogos em pelo menos duas colunas no Admin para desbloquear o Asteroids.",
-    "Desbloquea Asteroids completando dos columnas ({completed}/2).": "Desbloqueia o Asteroids ao concluir duas colunas ({completed}/2).",
+    "Activa al menos {total} temas en Controles para la familia.": "Ativa pelo menos {total} temas nos Controlos para a família.",
+    "Desbloquea Asteroids completando {total} temas ({completed}/{total}).": "Desbloqueia o Asteroids ao concluir {total} temas ({completed}/{total}).",
     "Asteroids no está disponible. Comprueba que js/asteroid-game.js esté cargado.": "O Asteroids não está disponível. Confirma se js/asteroid-game.js foi carregado.",
     "No se pudo iniciar Asteroids: {error}": "Não foi possível iniciar o Asteroids: {error}",
+    "JOYSTICK · WASD / FLECHAS · S o Flecha abajo retrocede": "JOYSTICK · WASD / SETAS · S ou Seta para baixo recua",
+    "GIRA · AVANZA / ATRÁS": "GIRA · AVANÇA / RECUA",
     "Jugar en modo normal": "Jogar no modo normal",
+    "Minijuego aleatorio": "Minijogo aleatório",
+    "Gánalo para sumar 60 segundos de vuelo": "Vence-o para somar 60 segundos de voo",
     "No hay minijuegos disponibles ahora.": "Não há minijogos disponíveis neste momento.",
     "¡Reto superado! {game} completado.": "Desafio concluído! {game} está concluído.",
     "Fin del vuelo": "Fim do voo",
@@ -194,7 +251,8 @@
     "letter {letter}": "letra {letter}",
     "The audio for {letter} is unavailable. Add its recording in Admin, then try again.": "O áudio da letra {letter} não está disponível. Adiciona a gravação no Admin e tenta novamente.",
     "Asteroids · Gran Juego. El combustible se está recargando.": "Asteroids · Gran Juego. O combustível está a ser recarregado.",
-    "Asteroids · Gran Juego. Completa dos columnas para desbloquear.": "Asteroids · Gran Juego. Conclui duas colunas para desbloquear.",
+    "Asteroids · Gran Juego. Completa 1 tema para desbloquear.": "Asteroids · Gran Juego. Conclui 1 tema para desbloquear.",
+    "Asteroids · Gran Juego. Completa {total} temas para desbloquear.": "Asteroids · Gran Juego. Conclui {total} temas para desbloquear.",
     "▶ JUGAR": "▶ JOGAR",
     "ASTEROIDES": "ASTEROIDES",
     "ENGLISH TIME! · MISIÓN ESPACIAL": "ENGLISH TIME! · MISSÃO ESPACIAL",
@@ -282,6 +340,8 @@
   };
 
   const homePage = document.getElementById("home-page");
+  const intro = homePage.querySelector(".intro");
+  const introHero = document.getElementById("intro-hero");
   const sectionPage = document.getElementById("section-page");
   const practiceStatus = document.getElementById("practice-status");
   const homePracticeStatus = document.getElementById("practice-required-status");
@@ -306,6 +366,17 @@
   const dashboardMusicIcon = document.getElementById("dashboard-music-icon");
   const dashboardMusicStatus = document.getElementById("dashboard-music-status");
   const languageSelector = document.getElementById("language-selector");
+  const parentSettingsTrigger = document.getElementById("parent-settings-trigger");
+  const parentSettingsOverlay = document.getElementById("parent-settings-overlay");
+  const parentSettingsForm = document.getElementById("parent-settings-form");
+  const parentSettingsOptions = document.getElementById("parent-settings-options");
+  const parentSettingsRequiredCount = document.getElementById("parent-settings-required-count");
+  const parentSettingsStatus = document.getElementById("parent-settings-status");
+  const previousTopicButton = document.getElementById("previous-topic");
+  const nextTopicButton = document.getElementById("next-topic");
+  const selectedTopicTitle = document.getElementById("selected-topic-title");
+  const selectedTopicPosition = document.getElementById("selected-topic-position");
+  const topicColumns = [...document.querySelectorAll(".topic-column[data-topic-column]")];
   const asteroidChallengeOverlay = document.getElementById("asteroid-challenge-overlay");
   const asteroidChallengeTitle = document.getElementById("asteroid-challenge-title");
   const asteroidChallengeMessage = document.getElementById("asteroid-challenge-message");
@@ -353,6 +424,7 @@
   const wordPosition = document.getElementById("word-position");
   const previousButton = document.getElementById("previous-word");
   const nextButton = document.getElementById("next-word");
+  const detailGuidedHint = document.getElementById("detail-guided-hint");
   const seasons = {
     winter: { en: "Winter", es: "Invierno", icon: "❄" },
     spring: { en: "Spring", es: "Primavera", icon: "✿" },
@@ -380,6 +452,7 @@
       title: "Backpack or Ball",
       practiceSection: "days",
       practiceTitle: "Days of the week",
+      challengeMode: "random",
       page: backpackGamePage,
       game: window.BackpackBallGame,
       button: document.getElementById("backpack-game-button"),
@@ -390,6 +463,7 @@
       title: "The Clock Scanner",
       practiceSection: "greetings",
       practiceTitle: "Greetings",
+      challengeMode: "hard",
       page: clockScannerPage,
       game: window.ClockScannerGame,
       button: document.getElementById("clock-scanner-button"),
@@ -400,6 +474,7 @@
       title: "The Seasons Elevator",
       practiceSection: "months",
       practiceTitle: "Months",
+      challengeMode: "random",
       page: seasonsElevatorPage,
       game: window.SeasonsElevatorGame,
       button: document.getElementById("seasons-elevator-button"),
@@ -410,6 +485,7 @@
       title: "Sound Match",
       practiceSection: "greetings",
       practiceTitle: "Greetings",
+      challengeMode: "random",
       page: detectivePage,
       game: window.MissingDataGame,
       button: document.getElementById("sound-match-button"),
@@ -421,6 +497,7 @@
       title: "Day Detective",
       practiceSection: "days",
       practiceTitle: "Days of the week",
+      challengeMode: "hard",
       page: detectivePage,
       game: window.MissingDataGame,
       button: document.getElementById("days-detective-button"),
@@ -432,6 +509,7 @@
       title: "Month Detective",
       practiceSection: "months",
       practiceTitle: "Months",
+      challengeMode: "hard",
       page: detectivePage,
       game: window.MissingDataGame,
       button: document.getElementById("months-detective-button"),
@@ -443,6 +521,7 @@
       title: "Listen & Find",
       practiceSection: "alphabet",
       practiceTitle: "Alphabet",
+      challengeMode: "random",
       page: alphabetGamePage,
       game: window.AlphabetGames,
       button: document.getElementById("alphabet-listen-button"),
@@ -454,6 +533,7 @@
       title: "Letter Blaster",
       practiceSection: "alphabet",
       practiceTitle: "Alphabet",
+      challengeMode: "random",
       page: alphabetGamePage,
       game: window.AlphabetGames,
       button: document.getElementById("alphabet-letter-blaster-button"),
@@ -468,6 +548,219 @@
 
   function sectionDisplayTitle(section) {
     return translate(sectionTitles[section]);
+  }
+
+  function getEnabledTopicSections(settings = window.EnglishTimeRewards.readParentSettings()) {
+    return settings.enabledSections.filter((section) => (
+      topicColumns.some((column) => column.dataset.topicColumn === section)
+        && settings.enabledActivities.some((activity) => (
+          activity === `practice:${section}`
+            || gameChains.some((chain) => chain[0].practiceSection === section
+              && chain.some((game) => game.id === activity))
+        ))
+    ));
+  }
+
+  function updateTopicSelection(animate = false) {
+    const enabledSections = getEnabledTopicSections();
+    if (!enabledSections.length) {
+      return;
+    }
+    if (!enabledSections.includes(selectedTopic)) {
+      selectedTopic = enabledSections[0];
+    }
+    const activeIndex = enabledSections.indexOf(selectedTopic);
+    selectedTopicTitle.textContent = sectionDisplayTitle(selectedTopic);
+    setLocalizedText(selectedTopicPosition, "Topic {current} of {total}", {
+      current: activeIndex + 1,
+      total: enabledSections.length
+    });
+    previousTopicButton.disabled = enabledSections.length < 2;
+    nextTopicButton.disabled = enabledSections.length < 2;
+    topicColumns.forEach((column) => {
+      const active = column.dataset.topicColumn === selectedTopic;
+      column.hidden = !active;
+      column.classList.toggle("is-active-column", active);
+      if (animate && active) {
+        column.classList.remove("is-topic-arriving");
+        void column.offsetWidth;
+        column.classList.add("is-topic-arriving");
+        column.addEventListener("animationend", (event) => {
+          if (event.target === column && event.animationName === "topic-arrive") {
+            column.classList.remove("is-topic-arriving");
+          }
+        }, { once: true });
+      }
+    });
+    updatePracticeConnections();
+  }
+
+  function saveSelectedTopic(section) {
+    try {
+      window.localStorage.setItem("english-time-selected-topic-v1", section);
+    } catch (error) {
+      console.error("No se pudo guardar el tema seleccionado.", error);
+      setLocalizedText(homePracticeStatus, "No se pudo guardar el tema seleccionado.");
+      homePracticeStatus.hidden = false;
+    }
+  }
+
+  function selectTopic(section, { animate = false, focus = false } = {}) {
+    const enabledSections = getEnabledTopicSections();
+    if (!enabledSections.includes(section)) {
+      return false;
+    }
+    selectedTopic = section;
+    saveSelectedTopic(section);
+    updateTopicSelection(animate);
+    if (focus) {
+      const practiceButton = document.querySelector(`.topic-button[data-section="${selectedTopic}"]`);
+      if (practiceButton && !practiceButton.disabled) {
+        practiceButton.focus();
+      }
+    }
+    return true;
+  }
+
+  function moveSelectedTopic(direction) {
+    cancelTopicCompletionSequence();
+    const enabledSections = getEnabledTopicSections();
+    if (enabledSections.length < 2) {
+      return;
+    }
+    const currentIndex = enabledSections.indexOf(selectedTopic);
+    const nextIndex = (currentIndex + direction + enabledSections.length) % enabledSections.length;
+    selectTopic(enabledSections[nextIndex], { animate: true, focus: true });
+  }
+
+  function updateParentAccess() {
+    const settings = window.EnglishTimeRewards.readParentSettings();
+    topicColumns.forEach((column) => {
+      const section = column.dataset.topicColumn;
+      column.hidden = section !== selectedTopic || !settings.enabledSections.includes(section);
+      column.querySelectorAll("[data-parent-activity]").forEach((button) => {
+        const enabled = settings.enabledSections.includes(section)
+          && settings.enabledActivities.includes(button.dataset.parentActivity);
+        const wasEnabled = !button.disabled;
+        button.disabled = !enabled;
+        button.classList.toggle("is-parent-disabled", !enabled);
+        if (!enabled) {
+          button.setAttribute("aria-label", translate("{title}. Disabled by Papá / Mamá", {
+            title: button.querySelector(".topic-label").textContent
+          }));
+          if (wasEnabled) {
+            button.classList.remove("is-parent-locking");
+            void button.offsetWidth;
+            button.classList.add("is-parent-locking");
+            button.addEventListener("animationend", (event) => {
+              if (event.target === button && event.animationName === "parent-locking") {
+                button.classList.remove("is-parent-locking");
+              }
+            }, { once: true });
+          }
+        } else {
+          button.removeAttribute("aria-label");
+        }
+      });
+    });
+    updateTopicSelection();
+    updatePracticeConnections();
+  }
+
+  function renderParentSettingsOptions() {
+    const settings = window.EnglishTimeRewards.readParentSettings();
+    parentSettingsOptions.replaceChildren();
+    topicColumns.forEach((column) => {
+      const section = column.dataset.topicColumn;
+      const fieldset = document.createElement("fieldset");
+      fieldset.className = "parent-settings-section";
+      const legend = document.createElement("legend");
+      legend.textContent = sectionDisplayTitle(section);
+      fieldset.append(legend);
+
+      const sectionLabel = document.createElement("label");
+      sectionLabel.className = "parent-settings-choice parent-settings-column-choice";
+      const sectionCheckbox = document.createElement("input");
+      sectionCheckbox.type = "checkbox";
+      sectionCheckbox.name = "enabledSections";
+      sectionCheckbox.value = section;
+      sectionCheckbox.checked = settings.enabledSections.includes(section);
+      const sectionText = document.createElement("span");
+      sectionText.textContent = translate("Activar tema");
+      sectionLabel.append(sectionCheckbox, sectionText);
+      fieldset.append(sectionLabel);
+      sectionCheckbox.addEventListener("change", () => {
+        syncParentRequiredCountOptions();
+      });
+      parentSettingsOptions.append(fieldset);
+    });
+    syncParentRequiredCountOptions(settings.requiredTopicCount);
+  }
+
+  function syncParentRequiredCountOptions(preferredCount) {
+    const enabledCount = [...parentSettingsForm.querySelectorAll('input[name="enabledSections"]:checked')].length;
+    [...parentSettingsRequiredCount.options].forEach((option) => {
+      option.disabled = Number(option.value) > enabledCount;
+    });
+    if (!enabledCount) {
+      parentSettingsRequiredCount.disabled = true;
+      return;
+    }
+    parentSettingsRequiredCount.disabled = false;
+    const currentCount = Number(preferredCount || parentSettingsRequiredCount.value);
+    parentSettingsRequiredCount.value = String(Math.max(1, Math.min(enabledCount, currentCount || 1)));
+  }
+
+  function openParentSettings() {
+    cancelTopicCompletionSequence();
+    parentSettingsReturnFocus = document.activeElement;
+    parentSettingsStatus.textContent = "";
+    renderParentSettingsOptions();
+    parentSettingsOverlay.hidden = false;
+    const firstOption = parentSettingsOptions.querySelector("input:not(:disabled)");
+    if (firstOption) {
+      firstOption.focus();
+    } else {
+      document.getElementById("close-parent-settings").focus();
+    }
+  }
+
+  function closeParentSettings() {
+    parentSettingsOverlay.hidden = true;
+    if (parentSettingsReturnFocus && document.contains(parentSettingsReturnFocus)) {
+      parentSettingsReturnFocus.focus();
+    }
+  }
+
+  function saveParentSettings(event) {
+    event.preventDefault();
+    const enabledSections = [...parentSettingsForm.querySelectorAll('input[name="enabledSections"]:checked')]
+      .map((checkbox) => checkbox.value);
+    if (!enabledSections.length) {
+      setLocalizedText(parentSettingsStatus, "Mantén al menos un tema activo.");
+      return;
+    }
+    const requiredTopicCount = Math.max(
+      1,
+      Math.min(4, Number(parentSettingsRequiredCount.value) || 1)
+    );
+    if (requiredTopicCount > enabledSections.length) {
+      setLocalizedText(parentSettingsStatus, "Elige como máximo {count} temas para este ajuste.", {
+        count: enabledSections.length
+      });
+      return;
+    }
+    if (!window.EnglishTimeRewards.saveParentSettings({
+      enabledSections,
+      requiredTopicCount,
+      enabledActivities: []
+    })) {
+      setLocalizedText(parentSettingsStatus, "No se pudieron guardar los ajustes. Inténtalo otra vez.");
+      return;
+    }
+    closeParentSettings();
+    setLocalizedText(homePracticeStatus, "Ajustes guardados.");
+    homePracticeStatus.hidden = false;
   }
 
   const gameChains = [
@@ -495,6 +788,10 @@
   let currentSection = "";
   let currentItems = [];
   let currentIndex = 0;
+  let guidedPracticeIndex = 0;
+  let guidedPracticeActive = false;
+  let parentSettingsReturnFocus = null;
+  let selectedTopic = "";
   let practiceAudioReady = false;
   let activeAudio = null;
   let playbackId = 0;
@@ -509,12 +806,14 @@
   let pendingDashboardUnlockSound = false;
   let pendingAsteroidUnlockCelebration = false;
   let hasAsteroidFuelBaseline = false;
-  let asteroidFuelRequestedColumns = 0;
-  let asteroidFuelDisplayedColumns = 0;
+  let asteroidFuelRequestedTopics = 0;
+  let asteroidFuelDisplayedTopics = 0;
   let asteroidFuelAnimationFrame = 0;
   let asteroidFuelAnimationId = 0;
   let asteroidFuelAnimationRunning = false;
-  let asteroidFuelAnimationTargetColumns = 0;
+  let asteroidFuelAnimationTargetTopics = 0;
+  let introCollapseTimer = 0;
+  let introAutoCollapsed = false;
   let dashboardMusicAudio = null;
   let dashboardMusicPath = "";
   let dashboardMusicMuted = false;
@@ -526,6 +825,11 @@
   let screenWakeLockRequestPending = false;
   let screenWakeLockRequestId = 0;
   let asteroidCelebrationId = 0;
+  let dashboardUnlockSoundSuspended = false;
+  let topicCompletionSequenceActive = false;
+  let topicCompletionSequenceId = 0;
+  let topicCompletionSequenceAnimationFrame = 0;
+  const topicCompletionSequenceTimers = new Set();
   const pendingUnlockedGameButtons = new Set();
   const asteroidFuelQueue = [];
 
@@ -533,6 +837,21 @@
     element.dataset.i18n = text;
     element.dataset.i18nVariables = JSON.stringify(variables);
     element.textContent = translate(text, variables);
+  }
+
+  function collapseDashboardIntro() {
+    if (homePage.hidden || !intro || introAutoCollapsed) {
+      return;
+    }
+    introAutoCollapsed = true;
+    intro.classList.add("is-collapsed");
+  }
+
+  function scheduleDashboardIntroCollapse() {
+    if (introCollapseTimer) {
+      window.clearTimeout(introCollapseTimer);
+    }
+    introCollapseTimer = window.setTimeout(collapseDashboardIntro, 2800);
   }
 
   function updateStaticTranslations() {
@@ -566,9 +885,15 @@
     updateStaticTranslations();
     updateDashboardMusicControl();
     updateGameProgression();
+    updateParentAccess();
+    updateTopicSelection();
     updateInstallButton();
     updateMinutesCounter();
-    setAsteroidFuelLevel(asteroidFuelDisplayedColumns * 50);
+    const asteroidRequirement = window.EnglishTimeRewards.readParentSettings().requiredTopicCount;
+    setAsteroidFuelLevel(asteroidFuelDisplayedTopics * 100 / asteroidRequirement);
+    if (!parentSettingsOverlay.hidden) {
+      renderParentSettingsOptions();
+    }
     if (!preferenceSaved) {
       setLocalizedText(homePracticeStatus, "Language changed, but couldn't save the preference.");
       homePracticeStatus.hidden = false;
@@ -583,6 +908,7 @@
     const available = Boolean(dashboardMusicAudio);
     dashboardMusicToggle.hidden = homePage.hidden;
     languageSelector.hidden = homePage.hidden;
+    parentSettingsTrigger.hidden = homePage.hidden;
     dashboardMusicToggle.disabled = !available;
     dashboardMusicToggle.classList.toggle("is-muted", dashboardMusicMuted || !available);
     dashboardMusicToggle.setAttribute("aria-pressed", String(available && !dashboardMusicMuted));
@@ -700,6 +1026,29 @@
     }
   }
 
+  function fadeInDashboardMusic(durationMs) {
+    const audio = dashboardMusicAudio;
+    if (!audio || !isDashboardMusicArea() || dashboardMusicMuted) {
+      return;
+    }
+    cancelDashboardMusicFade();
+    audio.volume = 0;
+    startDashboardMusic();
+    const startedAt = Date.now();
+    dashboardMusicFadeTimer = window.setInterval(() => {
+      if (audio !== dashboardMusicAudio || dashboardMusicMuted || !isDashboardMusicArea()) {
+        cancelDashboardMusicFade();
+        return;
+      }
+      const progress = Math.min((Date.now() - startedAt) / durationMs, 1);
+      audio.volume = 0.7 * progress;
+      if (progress === 1) {
+        window.clearInterval(dashboardMusicFadeTimer);
+        dashboardMusicFadeTimer = 0;
+      }
+    }, 40);
+  }
+
   function syncDashboardMusic(restart = false) {
     const settings = window.EnglishTimeRewards.readSettings();
     const path = settings.feedbackAudios["dashboard-music"] || "";
@@ -727,7 +1076,9 @@
     }
 
     updateDashboardMusicControl();
-    if (!isDashboardMusicArea() || dashboardMusicMuted || !dashboardMusicAudio) {
+    if (topicCompletionSequenceActive) {
+      pauseDashboardMusic();
+    } else if (!isDashboardMusicArea() || dashboardMusicMuted || !dashboardMusicAudio) {
       if (!dashboardMusicMuted && dashboardMusicAudio && dashboardMusicFadeTimer) {
         return;
       }
@@ -1250,7 +1601,44 @@
     }
   }
 
+  function enterAsteroidCleanView() {
+    document.body.classList.add("is-asteroid-fullscreen");
+    if (!document.fullscreenElement
+      && document.documentElement.requestFullscreen
+      && document.fullscreenEnabled !== false) {
+      const fullscreenRequest = document.documentElement.requestFullscreen();
+      if (fullscreenRequest && typeof fullscreenRequest.catch === "function") {
+        fullscreenRequest.catch((error) => {
+          console.warn("No se pudo activar la vista completa de Asteroids.", error);
+        });
+      }
+    }
+  }
+
+  function leaveAsteroidCleanView() {
+    document.body.classList.remove("is-asteroid-fullscreen");
+    if (document.fullscreenElement
+      && document.exitFullscreen
+      && typeof document.exitFullscreen === "function") {
+      const exitRequest = document.exitFullscreen();
+      if (exitRequest && typeof exitRequest.catch === "function") {
+        exitRequest.catch((error) => {
+          console.warn("No se pudo salir de la vista completa de Asteroids.", error);
+        });
+      }
+    }
+  }
+
   function openSection(section) {
+    cancelTopicCompletionSequence();
+    leaveAsteroidCleanView();
+    if (!window.EnglishTimeRewards.isParentSectionEnabled(section)
+      || !window.EnglishTimeRewards.isParentActivityEnabled(`practice:${section}`)) {
+      notifyBlocked([document.querySelector(`.topic-button[data-section="${section}"]`)]);
+      setLocalizedText(homePracticeStatus, "Mantén al menos un tema activo.");
+      homePracticeStatus.hidden = false;
+      return;
+    }
     stopPlayback();
     window.BackpackBallGame.stop();
     window.ClockScannerGame.stop();
@@ -1261,13 +1649,18 @@
     mistakesCounter.hidden = true;
     practiceAudioReady = false;
     currentSection = section;
+    selectedTopic = section;
+    guidedPracticeIndex = 0;
+    guidedPracticeActive = true;
     currentItems = WORDS[section];
     sectionTitle.textContent = sectionDisplayTitle(section);
     updatePracticeStatus(section);
     renderSectionGuide(section);
     renderWords(section);
+    updateGuidedPractice();
     pauseAsteroidFuelAnimation();
     homePage.hidden = true;
+    parentSettingsTrigger.hidden = true;
     backpackGamePage.hidden = true;
     clockScannerPage.hidden = true;
     seasonsElevatorPage.hidden = true;
@@ -1276,10 +1669,26 @@
     sectionPage.hidden = false;
     syncDashboardMusic();
     backButton.hidden = false;
+    backButton.disabled = false;
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(() => {
+        const firstCard = wordList.querySelector(`.word-card[data-index="${guidedPracticeIndex}"]`);
+        if (firstCard) {
+          firstCard.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+          firstCard.focus({ preventScroll: true });
+        }
+      });
+    }
     backButton.focus();
   }
 
-  function openHome() {
+  function openHome(options = {}) {
+    const preserveTopicCompletionSequence = options
+      && options.preserveTopicCompletionSequence === true;
+    if (!preserveTopicCompletionSequence) {
+      cancelTopicCompletionSequence();
+    }
+    leaveAsteroidCleanView();
     if (asteroidGameApi && (activeAsteroidChallenge || !asteroidGamePage.hidden)) {
       activeAsteroidChallenge = null;
       asteroidChallengeOverlay.hidden = true;
@@ -1307,13 +1716,54 @@
     asteroidChallengeOverlay.hidden = true;
     asteroidResult.hidden = true;
     homePage.hidden = false;
+    scheduleDashboardIntroCollapse();
     backButton.hidden = true;
+    backButton.disabled = false;
     currentSection = "";
     currentItems = [];
+    guidedPracticeActive = false;
     sectionGuide.replaceChildren();
     updateGameProgression();
-    syncDashboardMusic(true);
-    document.querySelector(".topic-button").focus();
+    if (topicCompletionSequenceActive && preserveTopicCompletionSequence) {
+      pauseDashboardMusic();
+    } else {
+      syncDashboardMusic(true);
+    }
+    const activePracticeButton = document.querySelector(`.topic-button[data-section="${selectedTopic}"]`);
+    (activePracticeButton && !activePracticeButton.disabled
+      ? activePracticeButton
+      : parentSettingsTrigger).focus();
+  }
+
+  function updateGuidedPractice() {
+    if (!guidedPracticeActive || !currentItems.length) {
+      return;
+    }
+    wordList.querySelectorAll(".word-card").forEach((card, index) => {
+      const isGuidedStep = index === guidedPracticeIndex;
+      card.classList.toggle("is-guided-step", isGuidedStep);
+      const existingBadge = card.querySelector(".guided-card-badge");
+      if (existingBadge) {
+        existingBadge.remove();
+      }
+      if (isGuidedStep) {
+        const badge = document.createElement("span");
+        badge.className = "guided-card-badge";
+        badge.setAttribute("aria-hidden", "true");
+        badge.textContent = translate("TOCA AQUÍ");
+        card.append(badge);
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(() => {
+            card.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+          });
+        }
+      }
+    });
+    setLocalizedText(practiceStatus, "Guided step {current} of {total}: tap the highlighted card.", {
+      current: guidedPracticeIndex + 1,
+      total: currentItems.length
+    });
+    practiceStatus.hidden = false;
   }
 
   function updatePracticeStatus(section, completed = false) {
@@ -1385,6 +1835,14 @@
   }
 
   function requestGame(game) {
+    cancelTopicCompletionSequence();
+    if (!window.EnglishTimeRewards.isParentActivityEnabled(game.id)
+      || !window.EnglishTimeRewards.isParentSectionEnabled(game.practiceSection)) {
+      notifyBlocked([game.button]);
+      setLocalizedText(homePracticeStatus, "Mantén al menos un tema activo.");
+      homePracticeStatus.hidden = false;
+      return;
+    }
     if (!isGameAvailable(game)) {
       const chain = gameChains.find((items) => items.includes(game));
       const firstIncomplete = chain && chain.find((item) => !isGameCompleted(item));
@@ -1427,11 +1885,11 @@
 
   function showGameMode(game) {
     setLocalizedText(gameModeTitle, "{title}: choose your mode", { title: game.title });
-    const detectiveModes = [games.daysDetective.id, games.monthsDetective.id];
-    hardGameModeButton.hidden = game.id !== games.clock.id && !detectiveModes.includes(game.id);
-    hardGameModeButton.querySelector("span").textContent = detectiveModes.includes(game.id)
+    const hideReferenceNumbers = game.id === games.daysDetective.id || game.id === games.monthsDetective.id;
+    hardGameModeButton.hidden = game.challengeMode !== "hard";
+    hardGameModeButton.querySelector("span").textContent = hideReferenceNumbers
       ? translate("Numbers hidden in the reference")
-      : translate("No hint first · listen to your choice");
+      : translate("Sin pista inicial · escucha con atención");
     gameModeOverlay.hidden = false;
     normalGameModeButton.focus();
   }
@@ -1496,7 +1954,7 @@
     overlay.classList.add("is-unlocking");
     const removeOverlay = () => overlay.remove();
     overlay.addEventListener("animationend", removeOverlay, { once: true });
-    window.setTimeout(removeOverlay, 600);
+    window.setTimeout(removeOverlay, 5400);
   }
 
   function isGameCompleted(game) {
@@ -1504,6 +1962,10 @@
   }
 
   function isGameAvailable(game) {
+    if (!window.EnglishTimeRewards.isParentActivityEnabled(game.id)
+      || !window.EnglishTimeRewards.isParentSectionEnabled(game.practiceSection)) {
+      return false;
+    }
     if (isGameCompleted(game)) {
       return true;
     }
@@ -1561,6 +2023,8 @@
 
       chain.forEach((game) => {
         const completed = isGameCompleted(game);
+        const parentEnabled = rewards.isParentSectionEnabled(game.practiceSection)
+          && rewards.isParentActivityEnabled(game.id);
         const locked = !completed && !isGameAvailable(game);
         const wasLocked = game.button.classList.contains("is-game-locked");
         game.button.classList.toggle("is-game-completed", completed);
@@ -1579,14 +2043,18 @@
         } else if (locked) {
           game.button.setAttribute(
             "aria-label",
-            translate("{title}. {status}", {
-              title: gameDisplayTitle(game),
-              status: rewards.hasGamePracticeRequirement(game.id)
-                ? translate("Complete Practice: {practiceTitle} to unlock.", {
-                  practiceTitle: translate(game.practiceTitle)
-                })
-                : translate("Complete the previous game to unlock.")
-            })
+            parentEnabled
+              ? translate("{title}. {status}", {
+                title: gameDisplayTitle(game),
+                status: rewards.hasGamePracticeRequirement(game.id)
+                  ? translate("Complete Practice: {practiceTitle} to unlock.", {
+                    practiceTitle: translate(game.practiceTitle)
+                  })
+                  : translate("Complete the previous game to unlock.")
+              })
+              : translate("{title}. Disabled by Papá / Mamá", {
+                title: gameDisplayTitle(game)
+              })
           );
           const cue = game.button.querySelector(".game-state-cue");
           if (cue) {
@@ -1595,7 +2063,11 @@
           setButtonCue(
             game.button,
             "is-game-locked",
-            rewards.hasGamePracticeRequirement(game.id) ? translate("Falta práctica") : translate("Falta el anterior")
+            !parentEnabled
+              ? translate("Disabled by Papá / Mamá")
+              : rewards.hasGamePracticeRequirement(game.id)
+                ? translate("Falta práctica")
+                : translate("Falta el anterior")
           );
           setGameLockOverlay(game.button);
         } else {
@@ -1660,6 +2132,9 @@
       }
       const sourceBounds = source.getBoundingClientRect();
       const targetBounds = target.getBoundingClientRect();
+      if (!sourceBounds.width || !sourceBounds.height || !targetBounds.width || !targetBounds.height) {
+        return;
+      }
       const startX = sourceBounds.left + sourceBounds.width / 2 - menuBounds.left;
       const startY = sourceBounds.bottom - menuBounds.top;
       const endX = targetBounds.left + targetBounds.width / 2 - menuBounds.left;
@@ -1673,7 +2148,7 @@
       path.setAttribute("marker-end", `url(#practice-arrow-${section})`);
       practiceLinks.append(path);
     };
-    gameChains.forEach((chain) => {
+    gameChains.filter((chain) => chain[0].practiceSection === selectedTopic).forEach((chain) => {
       const practiceButton = document.querySelector(`.topic-button[data-section="${chain[0].practiceSection}"]`);
       drawLink(
         practiceButton,
@@ -1687,26 +2162,28 @@
     });
   }
 
-  function getAsteroidColumnProgress() {
-    const requiredGames = new Set(window.EnglishTimeRewards.readSettings().asteroid.requiredGames);
-    const columnStates = gameChains.map((chain) => {
-      const games = chain.filter((game) => requiredGames.has(game.id));
-      const completedCount = games.filter(isGameCompleted).length;
-      return {
-        section: chain[0].practiceSection,
-        games,
-        completedCount,
-        configured: games.length > 0,
-        completed: games.length > 0 && completedCount === games.length
-      };
-    });
+  function getAsteroidTopicProgress() {
+    const parentSettings = window.EnglishTimeRewards.readParentSettings();
+    const enabledTopics = topicColumns
+      .filter((column) => parentSettings.enabledSections.includes(column.dataset.topicColumn))
+      .map((column) => {
+        const section = column.dataset.topicColumn;
+        const chain = gameChains.find((items) => items[0].practiceSection === section) || [];
+        return {
+          section,
+          title: sectionDisplayTitle(section),
+          games: chain,
+          completed: chain.length > 0 && chain.every(isGameCompleted)
+        };
+      });
+    const completedTopics = enabledTopics.filter((topic) => topic.completed);
+    const incompleteTopics = enabledTopics.filter((topic) => !topic.completed);
     return {
-      completedColumns: columnStates.filter((column) => column.completed).length,
-      configuredColumnCount: columnStates.filter((column) => column.configured).length,
-      columns: columnStates,
-      incompleteColumns: columnStates
-        .filter((column) => column.configured && !column.completed)
-        .map((column) => column.games)
+      completedTopics,
+      configuredTopicCount: topicColumns.length,
+      enabledTopicCount: enabledTopics.length,
+      enabledTopics,
+      incompleteTopics
     };
   }
 
@@ -1728,56 +2205,189 @@
     }
     asteroidFuelAnimationFrame = 0;
     asteroidFuelAnimationRunning = false;
-    asteroidFuelQueue.unshift(asteroidFuelAnimationTargetColumns);
-    asteroidFuelAnimationTargetColumns = 0;
+    asteroidFuelQueue.unshift(asteroidFuelAnimationTargetTopics);
+    asteroidFuelAnimationTargetTopics = 0;
     asteroidFuelSystem.classList.remove("is-refueling");
-    setAsteroidFuelLevel(asteroidFuelDisplayedColumns * 50);
+    asteroidFuelTank.setAttribute("aria-busy", "false");
+    const requiredTopics = window.EnglishTimeRewards.readParentSettings().requiredTopicCount;
+    setAsteroidFuelLevel(asteroidFuelDisplayedTopics * 100 / requiredTopics);
   }
 
-  function queueAsteroidFuelRefill(completedColumns) {
-    const targetColumns = Math.min(completedColumns, 2);
+  function clearTopicCompletionTransitionClasses() {
+    document.body.classList.remove("is-topic-completion-sequence");
+    topicColumns.forEach((column) => {
+      column.classList.remove("is-topic-departing", "is-topic-arriving");
+    });
+  }
+
+  function scheduleTopicCompletionStep(callback, delay, sequenceId) {
+    const timerId = window.setTimeout(() => {
+      topicCompletionSequenceTimers.delete(timerId);
+      if (!topicCompletionSequenceActive || sequenceId !== topicCompletionSequenceId) {
+        return;
+      }
+      callback();
+    }, delay);
+    topicCompletionSequenceTimers.add(timerId);
+    return timerId;
+  }
+
+  function cancelTopicCompletionSequence() {
+    if (!topicCompletionSequenceActive) {
+      return;
+    }
+    topicCompletionSequenceActive = false;
+    topicCompletionSequenceId += 1;
+    topicCompletionSequenceTimers.forEach((timerId) => window.clearTimeout(timerId));
+    topicCompletionSequenceTimers.clear();
+    if (topicCompletionSequenceAnimationFrame) {
+      window.cancelAnimationFrame(topicCompletionSequenceAnimationFrame);
+      topicCompletionSequenceAnimationFrame = 0;
+    }
+    pauseAsteroidFuelAnimation();
+    asteroidFuelQueue.length = 0;
+    asteroidFuelDisplayedTopics = asteroidFuelRequestedTopics;
+    const requiredTopics = window.EnglishTimeRewards.readParentSettings().requiredTopicCount;
+    setAsteroidFuelLevel(asteroidFuelDisplayedTopics * 100 / requiredTopics);
+    cancelDashboardMusicFade();
+    window.EnglishTimeRewards.stopFeedback();
+    homePracticeStatus.hidden = true;
+    pendingDashboardUnlockSound = false;
+    dashboardUnlockSoundSuspended = false;
+    clearTopicCompletionTransitionClasses();
+    syncDashboardMusic();
+  }
+
+  function finishTopicCompletionSequence(sequenceId) {
+    if (!topicCompletionSequenceActive || sequenceId !== topicCompletionSequenceId) {
+      return;
+    }
+    topicCompletionSequenceActive = false;
+    topicCompletionSequenceId += 1;
+    if (topicCompletionSequenceAnimationFrame) {
+      window.cancelAnimationFrame(topicCompletionSequenceAnimationFrame);
+      topicCompletionSequenceAnimationFrame = 0;
+    }
+    clearTopicCompletionTransitionClasses();
+    cancelDashboardMusicFade();
+    dashboardUnlockSoundSuspended = true;
+    updateGameProgression();
+    dashboardUnlockSoundSuspended = false;
+    pendingDashboardUnlockSound = false;
+    syncDashboardMusic();
+  }
+
+  function startTopicCompletionSequence(minutes) {
+    if (topicCompletionSequenceActive) {
+      cancelTopicCompletionSequence();
+    }
+    const sequenceId = topicCompletionSequenceId + 1;
+    topicCompletionSequenceId = sequenceId;
+    topicCompletionSequenceActive = true;
+    document.body.classList.add("is-topic-completion-sequence");
+    pauseDashboardMusic();
+    openHome({ preserveTopicCompletionSequence: true });
+    setLocalizedText(
+      homePracticeStatus,
+      "¡Tema completado! +{minutes} min. Cargando combustible para Asteroids…",
+      { minutes }
+    );
+    homePracticeStatus.hidden = false;
+    topicCompletionSequenceAnimationFrame = window.requestAnimationFrame(() => {
+      topicCompletionSequenceAnimationFrame = 0;
+      if (!topicCompletionSequenceActive || sequenceId !== topicCompletionSequenceId) {
+        return;
+      }
+      asteroidFuelSystem.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+        inline: "nearest"
+      });
+      asteroidFuelTank.focus({ preventScroll: true });
+    });
+
+    scheduleTopicCompletionStep(() => {
+      window.EnglishTimeRewards.stopFeedback();
+      animateNextAsteroidFuelRefill({
+        guideAfterRefill: false,
+        continueQueue: false
+      });
+      scheduleTopicCompletionStep(() => {
+        window.EnglishTimeRewards.stopFeedback();
+        fadeInDashboardMusic(topicCompletionPhaseDurationMs);
+        scheduleTopicCompletionStep(() => {
+          const guided = guideToNextPendingAsteroidTopic(topicCompletionPhaseDurationMs);
+          if (!guided) {
+            setLocalizedText(homePracticeStatus, "Asteroids estará listo en unos segundos.");
+            homePracticeStatus.hidden = false;
+            asteroidGroup.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+              inline: "nearest"
+            });
+          }
+          scheduleTopicCompletionStep(
+            () => finishTopicCompletionSequence(sequenceId),
+            topicCompletionPhaseDurationMs,
+            sequenceId
+          );
+        }, topicCompletionPhaseDurationMs, sequenceId);
+      }, topicCompletionPhaseDurationMs, sequenceId);
+    }, topicCompletionPhaseDurationMs, sequenceId);
+  }
+
+  function queueAsteroidFuelRefill(completedTopics, requiredTopics) {
+    const targetTopics = Math.min(completedTopics, requiredTopics);
     if (!hasAsteroidFuelBaseline) {
       hasAsteroidFuelBaseline = true;
-      asteroidFuelRequestedColumns = targetColumns;
-      asteroidFuelDisplayedColumns = targetColumns;
-      setAsteroidFuelLevel(targetColumns * 50);
+      asteroidFuelRequestedTopics = targetTopics;
+      asteroidFuelDisplayedTopics = targetTopics;
+      setAsteroidFuelLevel(targetTopics * 100 / requiredTopics);
       return;
     }
 
-    if (targetColumns < asteroidFuelRequestedColumns) {
+    if (targetTopics < asteroidFuelRequestedTopics) {
       asteroidFuelAnimationId += 1;
       if (asteroidFuelAnimationFrame) {
         window.cancelAnimationFrame(asteroidFuelAnimationFrame);
       }
       asteroidFuelAnimationFrame = 0;
       asteroidFuelAnimationRunning = false;
-      asteroidFuelAnimationTargetColumns = 0;
+      asteroidFuelAnimationTargetTopics = 0;
       asteroidFuelQueue.length = 0;
-      asteroidFuelRequestedColumns = targetColumns;
-      asteroidFuelDisplayedColumns = targetColumns;
+      asteroidFuelRequestedTopics = targetTopics;
+      asteroidFuelDisplayedTopics = targetTopics;
       asteroidFuelSystem.classList.remove("is-refueling");
-      setAsteroidFuelLevel(targetColumns * 50);
+      asteroidFuelTank.setAttribute("aria-busy", "false");
+      setAsteroidFuelLevel(targetTopics * 100 / requiredTopics);
       return;
     }
 
-    for (let nextColumn = asteroidFuelRequestedColumns + 1; nextColumn <= targetColumns; nextColumn += 1) {
-      asteroidFuelQueue.push(nextColumn);
+    for (let nextTopic = asteroidFuelRequestedTopics + 1; nextTopic <= targetTopics; nextTopic += 1) {
+      asteroidFuelQueue.push(nextTopic);
     }
-    asteroidFuelRequestedColumns = targetColumns;
+    asteroidFuelRequestedTopics = targetTopics;
   }
 
-  function animateNextAsteroidFuelRefill() {
-    if (homePage.hidden || asteroidFuelAnimationRunning || !asteroidFuelQueue.length) {
+  function animateNextAsteroidFuelRefill(options = {}) {
+    const guideAfterRefill = options.guideAfterRefill !== false;
+    const continueQueue = options.continueQueue !== false;
+    if (homePage.hidden
+      || asteroidFuelAnimationRunning
+      || !asteroidFuelQueue.length
+      || (topicCompletionSequenceActive && guideAfterRefill)) {
       return;
     }
 
-    const nextColumn = asteroidFuelQueue.shift();
-    const startLevel = asteroidFuelDisplayedColumns * 50;
-    const targetLevel = nextColumn * 50;
+    const nextTopic = asteroidFuelQueue.shift();
+    const requiredTopics = window.EnglishTimeRewards.readParentSettings().requiredTopicCount;
+    const startLevel = asteroidFuelDisplayedTopics * 100 / requiredTopics;
+    const targetLevel = nextTopic * 100 / requiredTopics;
     const animationId = ++asteroidFuelAnimationId;
     const startedAt = window.performance.now();
     asteroidFuelAnimationRunning = true;
-    asteroidFuelAnimationTargetColumns = nextColumn;
+    asteroidFuelAnimationTargetTopics = nextTopic;
+    asteroidFuelTank.setAttribute("aria-busy", "true");
     asteroidFuelSystem.classList.remove("is-refueling");
     void asteroidFuelSystem.offsetWidth;
     asteroidFuelSystem.classList.add("is-refueling");
@@ -1786,7 +2396,7 @@
       if (animationId !== asteroidFuelAnimationId) {
         return;
       }
-      const progress = Math.min((timestamp - startedAt) / 4200, 1);
+      const progress = Math.min((timestamp - startedAt) / asteroidFuelRefillDurationMs, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       setAsteroidFuelLevel(startLevel + (targetLevel - startLevel) * eased);
       if (progress < 1) {
@@ -1795,13 +2405,17 @@
       }
 
       asteroidFuelAnimationFrame = 0;
-      asteroidFuelDisplayedColumns = nextColumn;
+      asteroidFuelDisplayedTopics = nextTopic;
       asteroidFuelAnimationRunning = false;
-      asteroidFuelAnimationTargetColumns = 0;
+      asteroidFuelAnimationTargetTopics = 0;
       asteroidFuelSystem.classList.remove("is-refueling");
+      asteroidFuelTank.setAttribute("aria-busy", "false");
       setAsteroidFuelLevel(targetLevel);
-      if (asteroidFuelQueue.length) {
-        animateNextAsteroidFuelRefill();
+      if (guideAfterRefill) {
+        guideToNextPendingAsteroidTopic();
+      }
+      if (continueQueue && asteroidFuelQueue.length) {
+        animateNextAsteroidFuelRefill(options);
       } else {
         updateGameProgression();
       }
@@ -1809,17 +2423,75 @@
     asteroidFuelAnimationFrame = window.requestAnimationFrame(animate);
   }
 
+  function guideToNextPendingAsteroidTopic(transitionDurationMs = 0) {
+    const progress = getAsteroidTopicProgress();
+    const requiredTopics = window.EnglishTimeRewards.readParentSettings().requiredTopicCount;
+    if (progress.completedTopics.length >= requiredTopics) {
+      return false;
+    }
+    const enabledTopics = progress.enabledTopics;
+    const currentIndex = enabledTopics.findIndex((topic) => topic.section === selectedTopic);
+    for (let offset = 1; offset <= enabledTopics.length; offset += 1) {
+      const topic = enabledTopics[(currentIndex + offset + enabledTopics.length) % enabledTopics.length];
+      if (!topic || topic.completed) {
+        continue;
+      }
+      const moveToTopic = () => {
+        if (!selectTopic(topic.section, { animate: true })) {
+          return;
+        }
+        const column = topicColumns.find((item) => item.dataset.topicColumn === topic.section);
+        if (column) {
+          column.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+        }
+        const firstIncompleteGame = topic.games.find((game) => !isGameCompleted(game));
+        const focusTarget = firstIncompleteGame
+          && !window.EnglishTimeRewards.hasGamePracticeRequirement(firstIncompleteGame.id)
+          ? firstIncompleteGame.button
+          : document.querySelector(`.topic-button[data-section="${topic.section}"]`);
+        if (focusTarget && !focusTarget.disabled) {
+          focusTarget.focus({ preventScroll: true });
+        }
+        setLocalizedText(homePracticeStatus, "Ahora continúa con {topic}.", { topic: topic.title });
+        homePracticeStatus.hidden = false;
+      };
+      if (transitionDurationMs > 0 && topicCompletionSequenceActive) {
+        const currentColumn = topicColumns.find((item) => (
+          item.dataset.topicColumn === selectedTopic
+        ));
+        if (currentColumn) {
+          currentColumn.classList.add("is-topic-departing");
+          scheduleTopicCompletionStep(
+            moveToTopic,
+            transitionDurationMs / 2,
+            topicCompletionSequenceId
+          );
+        } else {
+          moveToTopic();
+        }
+      } else {
+        moveToTopic();
+      }
+      return true;
+    }
+    return false;
+  }
+
   function updateAsteroidAccess() {
     const asteroidSettings = window.EnglishTimeRewards.readSettings().asteroid;
-    const progress = getAsteroidColumnProgress();
+    const progress = getAsteroidTopicProgress();
+    const requiredTopics = window.EnglishTimeRewards.readParentSettings().requiredTopicCount;
     const wasLocked = asteroidGameButton.classList.contains("is-game-locked");
-    queueAsteroidFuelRefill(progress.completedColumns);
+    queueAsteroidFuelRefill(progress.completedTopics.length, requiredTopics);
     const fuelUnlockPending = !asteroidSettings.allowDirectAccess
-      && progress.completedColumns >= 2
-      && (asteroidFuelDisplayedColumns < 2 || asteroidFuelAnimationRunning || asteroidFuelQueue.length > 0);
+      && progress.completedTopics.length >= requiredTopics
+      && (asteroidFuelDisplayedTopics < requiredTopics
+        || asteroidFuelAnimationRunning
+        || asteroidFuelQueue.length > 0
+        || topicCompletionSequenceActive);
     const unlocked = asteroidSettings.allowDirectAccess
-      || (progress.completedColumns >= 2 && !fuelUnlockPending);
-    asteroidGroup.classList.toggle("has-completed-column", progress.completedColumns > 0);
+      || (progress.completedTopics.length >= requiredTopics && !fuelUnlockPending);
+    asteroidGroup.classList.toggle("has-completed-column", progress.completedTopics.length > 0);
     asteroidGroup.classList.toggle("is-asteroid-unlocked", unlocked);
     asteroidGameButton.classList.toggle("is-game-locked", !unlocked);
     asteroidGameButton.classList.toggle("is-game-unlocked", unlocked);
@@ -1838,7 +2510,9 @@
         "aria-label",
         fuelUnlockPending
           ? translate("Asteroids · Gran Juego. El combustible se está recargando.")
-          : translate("Asteroids · Gran Juego. Completa dos columnas para desbloquear.")
+          : requiredTopics === 1
+            ? translate("Asteroids · Gran Juego. Completa 1 tema para desbloquear.")
+            : translate("Asteroids · Gran Juego. Completa {total} temas para desbloquear.", { total: requiredTopics })
       );
       setGameLockOverlay(asteroidGameButton);
     }
@@ -1846,7 +2520,7 @@
   }
 
   function showDashboardUnlockCelebration() {
-    if (homePage.hidden) {
+    if (homePage.hidden || topicCompletionSequenceActive) {
       return;
     }
 
@@ -1860,7 +2534,9 @@
       pendingAsteroidUnlockCelebration = false;
       buttonsToUnlock.push(asteroidGameButton);
     }
-    const playUnlockSound = pendingDashboardUnlockSound && buttonsToUnlock.length > 0;
+    const playUnlockSound = !dashboardUnlockSoundSuspended
+      && pendingDashboardUnlockSound
+      && buttonsToUnlock.length > 0;
     if (!buttonsToUnlock.length && !playUnlockSound) {
       return;
     }
@@ -1916,40 +2592,41 @@
             asteroidGroup.classList.remove("is-unlocking");
           }
         });
-      }, asteroidJustUnlocked ? 3200 : 2400);
+      }, 5200);
     });
   }
 
   function startAsteroidGame() {
+    cancelTopicCompletionSequence();
     const asteroidSettings = window.EnglishTimeRewards.readSettings().asteroid;
-    const progress = getAsteroidColumnProgress();
+    const progress = getAsteroidTopicProgress();
+    const requiredTopics = window.EnglishTimeRewards.readParentSettings().requiredTopicCount;
     const fuelUnlockPending = !asteroidSettings.allowDirectAccess
-      && progress.completedColumns >= 2
-      && (asteroidFuelDisplayedColumns < 2 || asteroidFuelAnimationRunning || asteroidFuelQueue.length > 0);
+      && progress.completedTopics.length >= requiredTopics
+      && (asteroidFuelDisplayedTopics < requiredTopics || asteroidFuelAnimationRunning || asteroidFuelQueue.length > 0);
     if (fuelUnlockPending) {
       notifyBlocked([asteroidFuelSystem]);
       setLocalizedText(homePracticeStatus, "El combustible se está recargando. Asteroids estará listo en unos segundos.");
       homePracticeStatus.hidden = false;
       return;
     }
-    if (progress.completedColumns < 2 && !asteroidSettings.allowDirectAccess) {
-      const missingGames = progress.incompleteColumns.flatMap((column) => (
-        column.filter((game) => !isGameCompleted(game))
-      ));
+    if (progress.completedTopics.length < requiredTopics && !asteroidSettings.allowDirectAccess) {
+      const missingTopics = progress.incompleteTopics;
       const missingSteps = [asteroidFuelSystem];
-      missingGames.forEach((game) => {
-        if (window.EnglishTimeRewards.hasGamePracticeRequirement(game.id)) {
-          missingSteps.push(document.querySelector(`.topic-button[data-section="${game.practiceSection}"]`));
-        }
-        missingSteps.push(game.button);
+      missingTopics.forEach((topic) => {
+        missingSteps.push(document.querySelector(`.topic-button[data-section="${topic.section}"]`));
+        topic.games.forEach((game) => missingSteps.push(game.button));
       });
       notifyBlocked(missingSteps);
       setLocalizedText(
         homePracticeStatus,
-        progress.configuredColumnCount < 2
-          ? "Configura minijuegos de al menos dos columnas en Admin para desbloquear Asteroids."
-          : "Desbloquea Asteroids completando dos columnas ({completed}/2).",
-        { completed: Math.min(progress.completedColumns, 2) }
+        progress.enabledTopicCount < requiredTopics
+          ? "Activa al menos {total} temas en Controles para la familia."
+          : "Desbloquea Asteroids completando {total} temas ({completed}/{total}).",
+        {
+          completed: Math.min(progress.completedTopics.length, requiredTopics),
+          total: requiredTopics
+        }
       );
       homePracticeStatus.hidden = false;
       return;
@@ -1957,6 +2634,7 @@
 
     pauseAsteroidFuelAnimation();
     homePage.hidden = true;
+    parentSettingsTrigger.hidden = true;
     fadeOutDashboardMusic();
     sectionPage.hidden = true;
     backpackGamePage.hidden = true;
@@ -1965,10 +2643,12 @@
     detectivePage.hidden = true;
     alphabetGamePage.hidden = true;
     asteroidGamePage.hidden = false;
+    enterAsteroidCleanView();
     asteroidResult.hidden = true;
     backButton.hidden = false;
     if (!asteroidGameApi) {
       if (!window.AsteroidGame || typeof window.AsteroidGame.init !== "function") {
+        leaveAsteroidCleanView();
         asteroidGamePage.hidden = true;
         homePage.hidden = false;
         backButton.hidden = true;
@@ -2014,24 +2694,24 @@
             thrust: translate("TURBO"),
             fire: translate("FUEGO"),
             menuHelp: [
-              translate("JOYSTICK · WASD / FLECHAS"),
+              translate("JOYSTICK · WASD / FLECHAS · S o Flecha abajo retrocede"),
               translate("ESPACIO DISPARA · RECOGE CÁPSULAS"),
               translate("SOBREVIVE HASTA QUE EL TIEMPO ACABE")
             ],
             combo: translate("COMBO"),
             cooling: translate("ENFRIANDO"),
             heat: translate("CALOR"),
-            turnThrust: translate("GIRA · AVANZA"),
+            turnThrust: translate("GIRA · AVANZA / ATRÁS"),
             boostDouble: translate("DISPARO DOBLE"),
             boostShield: translate("ESCUDO"),
             boostLaser: translate("LÁSER VELOZ")
           },
-          keepAspect: true,
-          aspectRatio: 9 / 16
+          keepAspect: false
         });
         asteroidGameApi = window.AsteroidGame.api;
       } catch (error) {
         console.error("No se pudo iniciar Asteroids.", error);
+        leaveAsteroidCleanView();
         asteroidGamePage.hidden = true;
         homePage.hidden = false;
         backButton.hidden = true;
@@ -2054,20 +2734,62 @@
       api.gameOver();
       return;
     }
+    if (kind === "boost") {
+      startAsteroidBoostChallenge(api, boostType);
+      return;
+    }
     activeAsteroidChallenge = { kind, api, boostType };
     asteroidChallengeTitle.textContent = translate(challenge.title);
     asteroidChallengeMessage.textContent = translate(challenge.message);
     asteroidChallengeOptions.replaceChildren();
-    asteroidRequiredGames.filter(isGameAvailable).forEach((game) => {
+    const challengeGames = kind === "time"
+      ? [getAsteroidChallengeSelection()].filter(Boolean)
+      : asteroidRequiredGames.filter(isGameAvailable).map((game) => ({ game }));
+    challengeGames.forEach((selection) => {
+      const game = selection.game;
       const button = document.createElement("button");
       button.className = "game-mode-button asteroid-challenge-game";
       button.type = "button";
       const title = document.createElement("strong");
-      title.textContent = gameDisplayTitle(game);
+      title.textContent = kind === "time"
+        ? `🎲 ${translate("Minijuego aleatorio")}`
+        : gameDisplayTitle(game);
       const detail = document.createElement("span");
-      detail.textContent = translate("Jugar en modo normal");
+      detail.textContent = translate(kind === "time"
+        ? "Gánalo para sumar 60 segundos de vuelo"
+        : "Jugar en modo normal");
       button.append(title, detail);
-      button.addEventListener("click", () => startGame(game, "normal"));
+      button.addEventListener("click", () => {
+        if (!activeAsteroidChallenge || activeAsteroidChallenge.kind !== kind) {
+          return;
+        }
+        if (kind !== "time") {
+          startGame(game, "normal");
+          return;
+        }
+        const mode = game.challengeMode === "hard" ? "hard" : "random";
+        activeAsteroidChallenge = {
+          ...activeAsteroidChallenge,
+          gameId: game.id,
+          mode
+        };
+        try {
+          startGame(game, mode);
+        } catch (error) {
+          console.error("No se pudo iniciar el reto de tiempo de Asteroids.", error);
+          window.BackpackBallGame.stop();
+          window.ClockScannerGame.stop();
+          window.SeasonsElevatorGame.stop();
+          window.MissingDataGame.stop();
+          window.AlphabetGames.stop();
+          activeAsteroidChallenge = null;
+          new Set(Object.values(games).map((item) => item.page)).forEach((page) => {
+            page.hidden = true;
+          });
+          asteroidGamePage.hidden = false;
+          api.gameOver();
+        }
+      });
       asteroidChallengeOptions.append(button);
     });
     if (!asteroidChallengeOptions.childElementCount) {
@@ -2090,6 +2812,74 @@
           ? asteroidSpendMinuteButton
           : document.getElementById("asteroid-end-run"));
       fallbackButton.focus();
+    }
+  }
+
+  function getAsteroidChallengeSelection() {
+    const settings = window.EnglishTimeRewards;
+    const playableTopics = getEnabledTopicSections()
+      .map((section) => ({
+        section,
+        games: asteroidRequiredGames.filter((game) => (
+          game.practiceSection === section
+          && settings.isParentSectionEnabled(section)
+          && settings.isParentActivityEnabled(game.id)
+          && game.game
+          && typeof game.game.start === "function"
+        ))
+      }))
+      .filter((topic) => topic.games.length > 0);
+    if (!playableTopics.length) {
+      return null;
+    }
+    const topic = settings.shuffle(playableTopics)[0];
+    return {
+      topic: topic.section,
+      game: settings.shuffle(topic.games)[0]
+    };
+  }
+
+  function startAsteroidBoostChallenge(api, boostType) {
+    const selection = getAsteroidChallengeSelection();
+    if (!selection) {
+      asteroidChallengeOverlay.hidden = true;
+      api.denyBoost();
+      setLocalizedText(
+        asteroidGameStatus,
+        "No hay retos disponibles para los temas activados. Continúas sin potenciador."
+      );
+      asteroidGameStatus.hidden = false;
+      window.requestAnimationFrame(() => asteroidGameContainer.focus({ preventScroll: true }));
+      return;
+    }
+    activeAsteroidChallenge = {
+      kind: "boost",
+      api,
+      boostType,
+      gameId: selection.game.id,
+      mode: selection.game.challengeMode === "hard" ? "hard" : "random"
+    };
+    asteroidChallengeOverlay.hidden = true;
+    try {
+      startGame(selection.game, activeAsteroidChallenge.mode);
+    } catch (error) {
+      console.error("No se pudo iniciar el reto de Asteroids.", error);
+      window.BackpackBallGame.stop();
+      window.ClockScannerGame.stop();
+      window.SeasonsElevatorGame.stop();
+      window.MissingDataGame.stop();
+      window.AlphabetGames.stop();
+      activeAsteroidChallenge = null;
+      new Set(Object.values(games).map((game) => game.page)).forEach((page) => { page.hidden = true; });
+      asteroidGamePage.hidden = false;
+      api.denyBoost();
+      setLocalizedText(
+        asteroidGameStatus,
+        "No se pudo iniciar el reto de {topic}. Continúas sin potenciador.",
+        { topic: sectionDisplayTitle(selection.topic) }
+      );
+      asteroidGameStatus.hidden = false;
+      window.requestAnimationFrame(() => asteroidGameContainer.focus({ preventScroll: true }));
     }
   }
 
@@ -2121,6 +2911,9 @@
     } else {
       challenge.api.gameOver();
     }
+    window.requestAnimationFrame(() => {
+      asteroidGameContainer.focus({ preventScroll: true });
+    });
     return true;
   }
 
@@ -2136,6 +2929,7 @@
   }
 
   function startGame(game, mode) {
+    cancelTopicCompletionSequence();
     gameModeOverlay.hidden = true;
     asteroidChallengeOverlay.hidden = true;
     pendingGame = null;
@@ -2150,6 +2944,7 @@
     sectionPage.hidden = true;
     pauseAsteroidFuelAnimation();
     homePage.hidden = true;
+    parentSettingsTrigger.hidden = true;
     fadeOutDashboardMusic();
     const gamePages = new Set(Object.values(games).map((item) => item.page));
     gamePages.forEach((page) => { page.hidden = true; });
@@ -2188,6 +2983,16 @@
   }
 
   function openDetail(index, focusTarget) {
+    if (guidedPracticeActive && index !== guidedPracticeIndex) {
+      const nextCard = wordList.querySelector(`.word-card[data-index="${guidedPracticeIndex}"]`);
+      notifyBlocked([nextCard]);
+      setLocalizedText(practiceStatus, "Complete the highlighted card before moving on.");
+      practiceStatus.hidden = false;
+      if (nextCard) {
+        nextCard.focus();
+      }
+      return;
+    }
     currentIndex = index;
     practiceAudioReady = false;
     returnFocus = focusTarget || document.activeElement;
@@ -2200,7 +3005,9 @@
 
   function updateDetail() {
     const item = currentItems[currentIndex];
-    detailWord.textContent = item.texto;
+    const isAlphabetLetter = Boolean(item.example);
+    detailWord.hidden = isAlphabetLetter;
+    detailWord.textContent = isAlphabetLetter ? "" : item.texto;
     detailTranslation.textContent = item.example
       ? translate("{letter} is for {example}", { letter: item.texto, example: item.example }, ["letter", "example"])
       : currentLanguage === "pt" ? (item.pt || item.es) : item.es;
@@ -2218,6 +3025,14 @@
   function updatePracticeNavigation() {
     previousButton.disabled = !practiceAudioReady || currentIndex === 0;
     nextButton.disabled = !practiceAudioReady || currentItems.length === 0;
+    const showGuidedNext = guidedPracticeActive && practiceAudioReady;
+    nextButton.classList.toggle("is-guided-next", showGuidedNext);
+    if (showGuidedNext && detailGuidedHint) {
+      setLocalizedText(detailGuidedHint, "Escucha y repite; luego toca Siguiente.");
+      detailGuidedHint.hidden = false;
+    } else if (detailGuidedHint) {
+      detailGuidedHint.hidden = true;
+    }
   }
 
   function updateContext(item) {
@@ -2291,17 +3106,29 @@
     if (!practiceAudioReady) {
       return;
     }
+    if (guidedPracticeActive && direction > 0 && currentIndex !== guidedPracticeIndex) {
+      notifyBlocked([wordList.querySelector(`.word-card[data-index="${guidedPracticeIndex}"]`)]);
+      return;
+    }
     const nextIndex = currentIndex + direction;
     if (nextIndex < 0) {
       return;
     }
     if (nextIndex >= currentItems.length) {
+      guidedPracticeActive = false;
+      backButton.disabled = false;
       closeDetail(false);
       openHome();
+      setLocalizedText(homePracticeStatus, "Guided practice complete. Choose another topic.");
+      homePracticeStatus.hidden = false;
       return;
     }
     practiceAudioReady = false;
     currentIndex = nextIndex;
+    if (guidedPracticeActive) {
+      guidedPracticeIndex = nextIndex;
+      updateGuidedPractice();
+    }
     updateDetail();
     playPracticeItem(currentItems[currentIndex]);
   }
@@ -2309,6 +3136,10 @@
   function closeDetail(resumeDashboardMusic = true) {
     stopPlayback();
     practiceAudioReady = false;
+    nextButton.classList.remove("is-guided-next");
+    if (detailGuidedHint) {
+      detailGuidedHint.hidden = true;
+    }
     detailOverlay.hidden = true;
     if (resumeDashboardMusic) {
       syncDashboardMusic();
@@ -2323,9 +3154,45 @@
     stopPlayback();
     mistakesCounter.hidden = true;
     const game = outcome.gameId ? gamesById[outcome.gameId] : null;
+    let topicCompleted = false;
     if (outcome.won && game) {
-      window.EnglishTimeRewards.markGameCompleted(game.id);
+      const completedChain = gameChains.find((chain) => chain.includes(game));
+      const topicWillComplete = Boolean(
+        !isGameCompleted(game)
+        && completedChain
+        && completedChain.every((item) => item === game || isGameCompleted(item))
+      );
+      const sequenceMusic = dashboardMusicAudio && !dashboardMusicMuted;
+      const sequenceStarted = Boolean(
+        topicWillComplete
+        && !activeAsteroidChallenge
+        && sequenceMusic
+      );
+      if (sequenceStarted) {
+        startTopicCompletionSequence(outcome.minutes);
+      }
+      const newlyCompleted = window.EnglishTimeRewards.markGameCompleted(game.id);
       updateGameProgression();
+      if (newlyCompleted && !activeAsteroidChallenge) {
+        topicCompleted = Boolean(completedChain && completedChain.every(isGameCompleted));
+        if (topicCompleted && !sequenceStarted) {
+          openHome();
+          setLocalizedText(
+            homePracticeStatus,
+            "¡Tema completado! +{minutes} min. Cargando combustible para Asteroids…",
+            { minutes: outcome.minutes }
+          );
+          homePracticeStatus.hidden = false;
+          window.requestAnimationFrame(() => {
+            asteroidFuelSystem.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+              inline: "nearest"
+            });
+            asteroidFuelTank.focus({ preventScroll: true });
+          });
+        }
+      }
     }
 
     if (activeAsteroidChallenge) {
@@ -2334,6 +3201,10 @@
         updateGameProgression();
       }
       finishAsteroidChallenge(outcome.won, outcome);
+      return;
+    }
+
+    if (topicCompleted) {
       return;
     }
 
@@ -2457,6 +3328,7 @@
   }
 
   function showInstallGuide() {
+    cancelTopicCompletionSequence();
     const helpText = isInstalled()
       ? "Ya puedes salir del navegador. Se recomienda abrir English Time desde el acceso directo creado en la pantalla de inicio."
       : "En Netlify, abre el menú del navegador y elige «Añadir a pantalla de inicio» o «Instalar aplicación».";
@@ -2508,6 +3380,7 @@
   }
 
   function openMinutes() {
+    cancelTopicCompletionSequence();
     minutesReturnFocus = document.activeElement;
     const availableMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
     minutesBalance.textContent = `${availableMinutes} min`;
@@ -2584,7 +3457,12 @@
   window.addEventListener("english-time:game-progress-changed", updateGameProgression);
   window.addEventListener("english-time:settings-changed", updateMinutesCounter);
   window.addEventListener("english-time:settings-changed", updateGameProgression);
+  window.addEventListener("english-time:settings-changed", updateParentAccess);
   window.addEventListener("english-time:settings-changed", () => syncDashboardMusic());
+  window.addEventListener("english-time:parent-settings-changed", () => {
+    updateParentAccess();
+    updateGameProgression();
+  });
   window.addEventListener("english-time:storage-error", (event) => {
     const error = event.detail && event.detail.error;
     setLocalizedText(homePracticeStatus, "No se pudo guardar el progreso: {error}.", {
@@ -2594,10 +3472,16 @@
   });
   window.addEventListener("storage", updateMinutesCounter);
   window.addEventListener("storage", updateGameProgression);
+  window.addEventListener("storage", updateParentAccess);
   window.addEventListener("storage", () => syncDashboardMusic());
   languageSelector.querySelectorAll("[data-language]").forEach((button) => {
     button.addEventListener("click", () => setInterfaceLanguage(button.dataset.language));
   });
+  parentSettingsTrigger.addEventListener("click", openParentSettings);
+  document.getElementById("close-parent-settings").addEventListener("click", closeParentSettings);
+  parentSettingsForm.addEventListener("submit", saveParentSettings);
+  previousTopicButton.addEventListener("click", () => moveSelectedTopic(-1));
+  nextTopicButton.addEventListener("click", () => moveSelectedTopic(1));
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
@@ -2606,11 +3490,20 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       requestScreenWakeLock();
+      syncDashboardMusic();
     } else {
+      cancelTopicCompletionSequence();
+      window.EnglishTimeRewards.stopFeedback();
+      pauseDashboardMusic();
       releaseScreenWakeLock();
     }
   });
-  window.addEventListener("pagehide", releaseScreenWakeLock);
+  window.addEventListener("pagehide", () => {
+    cancelTopicCompletionSequence();
+    window.EnglishTimeRewards.stopFeedback();
+    pauseDashboardMusic();
+    releaseScreenWakeLock();
+  });
   window.addEventListener("pageshow", requestScreenWakeLock);
   window.addEventListener("appinstalled", () => {
     deferredInstallPrompt = null;
@@ -2664,6 +3557,7 @@
     activeAsteroidChallenge = null;
     asteroidChallengeOverlay.hidden = true;
     challenge.api.addTime(60);
+    window.requestAnimationFrame(() => asteroidGameContainer.focus({ preventScroll: true }));
     setLocalizedText(asteroidGameStatus, "Canjeaste 1 minuto por 60 segundos de vuelo.");
     asteroidGameStatus.hidden = false;
   });
@@ -2673,6 +3567,7 @@
       activeAsteroidChallenge = null;
       asteroidChallengeOverlay.hidden = true;
       challenge.api.denyBoost();
+      window.requestAnimationFrame(() => asteroidGameContainer.focus({ preventScroll: true }));
     }
   });
   document.getElementById("asteroid-end-run").addEventListener("click", () => {
@@ -2688,6 +3583,7 @@
     asteroidChallengeOverlay.hidden = true;
     if (challenge.kind === "boost") {
       challenge.api.denyBoost();
+      window.requestAnimationFrame(() => asteroidGameContainer.focus({ preventScroll: true }));
     } else {
       openHome();
     }
@@ -2730,6 +3626,7 @@
       && !event.ctrlKey
       && !event.metaKey
       && !isTextEntry
+      && parentSettingsOverlay.hidden
       && !homePage.hidden) {
       event.preventDefault();
       window.location.href = "admin.html";
@@ -2744,6 +3641,10 @@
       closeGameOutcome();
       return;
     }
+    if (!parentSettingsOverlay.hidden && event.key === "Escape") {
+      closeParentSettings();
+      return;
+    }
     if (!minutesOverlay.hidden && event.key === "Escape") {
       closeMinutes();
       return;
@@ -2751,6 +3652,25 @@
     if (!installOverlay.hidden && event.key === "Escape") {
       closeInstallGuide();
       return;
+    }
+    if (!asteroidChallengeOverlay.hidden) {
+      if (event.key === "Escape") {
+        document.getElementById("asteroid-challenge-close").click();
+        return;
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        const controls = [...asteroidChallengeOverlay.querySelectorAll("button:not([hidden]):not(:disabled)")];
+        if (controls.length) {
+          const currentIndex = controls.indexOf(document.activeElement);
+          const direction = event.key === "ArrowRight" ? 1 : -1;
+          const nextIndex = currentIndex < 0
+            ? (direction > 0 ? 0 : controls.length - 1)
+            : (currentIndex + direction + controls.length) % controls.length;
+          controls[nextIndex].focus();
+          event.preventDefault();
+        }
+        return;
+      }
     }
     if (detailOverlay.hidden) {
       return;
@@ -2764,12 +3684,21 @@
     }
   });
 
+  try {
+    const storedTopic = window.localStorage.getItem("english-time-selected-topic-v1");
+    selectedTopic = Object.prototype.hasOwnProperty.call(sectionTitles, storedTopic) ? storedTopic : "greetings";
+  } catch (error) {
+    selectedTopic = "greetings";
+    console.error("No se pudo leer el tema seleccionado.", error);
+  }
   updateStaticTranslations();
   updateMinutesCounter();
   updateInstallButton();
+  updateParentAccess();
   updateGameProgression();
   syncDashboardMusic();
   requestScreenWakeLock();
+  scheduleDashboardIntroCollapse();
   window.EnglishTimeApp = Object.freeze({
     playWord,
     playLetter,

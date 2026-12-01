@@ -1,10 +1,21 @@
 // Ajustes compartidos de feedback y recompensas para la app y el administrador.
 (() => {
   const storageKey = "english-time-rewards-v1";
+  const parentSettingsStorageKey = "english-time-parent-settings-v1";
   const practiceStorageKey = "english-time-practice-v1";
   const practiceBackupStorageKey = `${practiceStorageKey}-session`;
   const gameMinutesMigrationVersion = 6;
   const practiceSections = ["greetings", "days", "months", "alphabet"];
+  const gamePracticeSections = Object.freeze({
+    "greetings-mini-games": "greetings",
+    "escanner-del-reloj": "greetings",
+    "mochila-o-pelota": "days",
+    "weekdays-detective": "days",
+    "ascensor-de-las-estaciones": "months",
+    "months-detective": "months",
+    "alphabet-listen-and-find": "alphabet",
+    "alphabet-letter-blaster": "alphabet"
+  });
   const legacyGameIdAliases = Object.freeze({
     "alphabet-letter-sequence": "alphabet-letter-blaster",
     "alphabet-initial-sound-pop": "alphabet-letter-blaster"
@@ -36,7 +47,13 @@
       gameMinutes: {},
       availableMinutes: 0,
       feedbackAudios: { unlock: null, "dashboard-music": null },
-      asteroid: { audioMap: {}, requiredGames: defaultAsteroidGames.slice(), allowDirectAccess: false }
+      asteroid: {
+        audioMap: {},
+        requiredGames: defaultAsteroidGames.slice(),
+        unlockRequiredTopics: 2,
+        unlockRequiredExercises: 2,
+        allowDirectAccess: false
+      }
     };
   }
 
@@ -96,8 +113,112 @@
         typeof gameId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId)
       )).map(canonicalGameId))];
     }
+    const configuredTopics = asteroid.unlockRequiredTopics === undefined
+      ? asteroid.unlockRequiredExercises
+      : asteroid.unlockRequiredTopics;
+    settings.asteroid.unlockRequiredTopics = Math.max(
+      1,
+      Math.min(4, nonNegativeInteger(configuredTopics, 2))
+    );
+    settings.asteroid.unlockRequiredExercises = settings.asteroid.unlockRequiredTopics;
     settings.asteroid.allowDirectAccess = asteroid.allowDirectAccess === true;
     return settings;
+  }
+
+  function defaultParentSettings() {
+    return {
+      enabledSections: practiceSections.slice(),
+      enabledActivities: [
+        ...practiceSections.map((section) => `practice:${section}`),
+        ...defaultAsteroidGames
+      ],
+      requiredTopicCount: 2
+    };
+  }
+
+  function normalizeParentSettings(source) {
+    const defaults = defaultParentSettings();
+    const settings = source && typeof source === "object" ? source : {};
+    let enabledSections;
+    if (Array.isArray(settings.enabledSections)) {
+      enabledSections = [...new Set(settings.enabledSections.filter((section) => practiceSections.includes(section)))];
+    } else if (Array.isArray(settings.enabledActivities)) {
+      enabledSections = [...new Set(settings.enabledActivities
+        .map((activity) => activity === "greetings-mini-games"
+          ? "greetings"
+          : gamePracticeSections[activity] || (activity.startsWith("practice:")
+            ? activity.slice("practice:".length)
+            : null))
+        .filter((section) => practiceSections.includes(section)))];
+    } else {
+      enabledSections = defaults.enabledSections.slice();
+    }
+    const enabledActivities = [];
+    enabledSections.forEach((section) => {
+      enabledActivities.push(`practice:${section}`);
+      Object.entries(gamePracticeSections).forEach(([gameId, gameSection]) => {
+        if (gameSection === section) {
+          enabledActivities.push(gameId);
+        }
+      });
+    });
+    const configuredCount = nonNegativeInteger(settings.requiredTopicCount, 2);
+    const requiredTopicCount = enabledSections.length
+      ? Math.max(1, Math.min(4, configuredCount, enabledSections.length))
+      : 0;
+    return {
+      enabledSections,
+      enabledActivities,
+      requiredTopicCount
+    };
+  }
+
+  function isParentSettingsPlayable(settings) {
+    return settings.enabledSections.length > 0
+      && settings.enabledActivities.length > 0
+      && settings.requiredTopicCount >= 1
+      && settings.requiredTopicCount <= settings.enabledSections.length;
+  }
+
+  function readParentSettings() {
+    try {
+      const stored = window.localStorage.getItem(parentSettingsStorageKey);
+      if (!stored) {
+        return defaultParentSettings();
+      }
+      const settings = normalizeParentSettings(JSON.parse(stored));
+      if (!isParentSettingsPlayable(settings)) {
+        reportStorageError(new Error("Los ajustes guardados deben mantener al menos un tema activo."), "validar los ajustes de Papá / Mamá");
+        return defaultParentSettings();
+      }
+      return settings;
+    } catch (error) {
+      reportStorageError(error, "leer los ajustes de Papá / Mamá");
+      return defaultParentSettings();
+    }
+  }
+
+  function saveParentSettings(settings) {
+    const normalized = normalizeParentSettings(settings);
+    if (!isParentSettingsPlayable(normalized)) {
+      return false;
+    }
+    try {
+      window.localStorage.setItem(parentSettingsStorageKey, JSON.stringify(normalized));
+      window.dispatchEvent(new CustomEvent("english-time:parent-settings-changed"));
+      return true;
+    } catch (error) {
+      reportStorageError(error, "guardar los ajustes de Papá / Mamá");
+      return false;
+    }
+  }
+
+  function isParentSectionEnabled(section) {
+    return readParentSettings().enabledSections.includes(section);
+  }
+
+  function isParentActivityEnabled(activity) {
+    return readParentSettings().enabledActivities.includes(activity);
   }
 
   function reportStorageError(error, operation) {
@@ -568,7 +689,7 @@
   function award(gameId, onRestart, mode = "normal") {
     const settings = readSettings();
     const baseMinutes = nonNegativeInteger(settings.gameMinutes[gameId], settings.defaultMinutes);
-    const selectedMode = mode === "random" ? "random" : "normal";
+    const selectedMode = ["random", "hard"].includes(mode) ? mode : "normal";
     const minutes = baseMinutes * (selectedMode === "random" ? 2 : 1);
     settings.availableMinutes += minutes;
     saveSettings(settings);
@@ -613,6 +734,10 @@
   window.EnglishTimeRewards = Object.freeze({
     feedbackIds: Object.freeze(feedbackIds.slice()),
     readSettings,
+    readParentSettings,
+    saveParentSettings,
+    isParentSectionEnabled,
+    isParentActivityEnabled,
     saveSettings,
     saveConfiguration,
     shuffle,
@@ -628,6 +753,7 @@
     isGameCompleted,
     markGameCompleted,
     resetGameProgress,
+    stopFeedback,
     playFeedback,
     playBlockedFeedback,
     recordAnswer,

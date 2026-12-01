@@ -63,6 +63,8 @@ window.EnglishTimeRewardConfig = {
       "alphabet-listen-and-find",
       "alphabet-letter-blaster"
     ],
+    "unlockRequiredTopics": 2,
+    "unlockRequiredExercises": 2,
     "allowDirectAccess": false
   }
 };

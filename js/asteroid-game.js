@@ -1010,7 +1010,7 @@
     this.stars = [];
     this.uiButtons = {};
     this.input = { turn: 0, thrust: 0, fire: false };
-    this.keys = { left: false, right: false, forward: false, fire: false };
+    this.keys = { left: false, right: false, forward: false, backward: false, fire: false };
     this._pointerMap = new Map();
     this.joystickInput = { x: 0, y: 0 };
     this._listeners = [];
@@ -1119,12 +1119,7 @@
 
   AsteroidGameEngine.prototype.resume = function () {
     if (!this.ready) return;
-    if (this.state === 'paused' || this.state === 'challenge') {
-      this._clearPending();
-      this.pausedByHost = false;
-      this._setState('playing');
-      this._emit('onResume', this.getSnapshot());
-    }
+    this._resumeFromChallenge();
   };
 
   AsteroidGameEngine.prototype.addLife = function (count) {
@@ -1133,11 +1128,9 @@
     this.lives += n;
     var p = this.pendingChallenge;
     if (p && p.kind === 'life') {
-      this._clearPending();
       this.respawnTimer = 0.9;
       this.ship.dead = true;
-      this.pausedByHost = false;
-      this._setState('playing');
+      this._resumeFromChallenge('life');
     }
     this._floater(this.w / 2, this.h * 0.3, '+1 VIDA', '#8ef5c8');
     this.audio.play('powerup');
@@ -1152,9 +1145,7 @@
     if (this.timeLeft <= 0) this.timeLeft = 30;
     var p = this.pendingChallenge;
     if (p && p.kind === 'time') {
-      this._clearPending();
-      this.pausedByHost = false;
-      this._setState('playing');
+      this._resumeFromChallenge('time');
     }
     this._floater(this.w / 2, this.h * 0.3, '+' + Math.round(s) + 's', '#ffe066');
     this.audio.play('powerup');
@@ -1177,20 +1168,16 @@
     }
     var p = this.pendingChallenge;
     if (p && p.kind === 'boost') {
-      this._clearPending();
-      this.pausedByHost = false;
-      this._setState('playing');
+      this._resumeFromChallenge('boost');
+    } else if (this.state === 'challenge') {
+      this._resumeFromChallenge('boost');
     }
     this._emit('onBoostActivated', { type: key, duration: this.config.boostDuration });
   };
 
   AsteroidGameEngine.prototype.denyBoost = function () {
     if (!this.ready) return;
-    if (this.pendingChallenge && this.pendingChallenge.kind === 'boost') {
-      this._clearPending();
-      this.pausedByHost = false;
-      this._setState('playing');
-    }
+    this._resumeFromChallenge('boost');
   };
 
   AsteroidGameEngine.prototype.gameOver = function () {
@@ -1378,12 +1365,25 @@
   AsteroidGameEngine.prototype._onKeyDown = function (e) {
     var k = e.key;
     if (!k) return;
+    if (this.state !== 'playing') {
+      var stateUsed = true;
+      if (k === 'Enter' && (this.state === 'menu' || this.state === 'gameover')) {
+        this.start();
+      } else if ((k === 'p' || k === 'P' || k === 'Escape') && this.state === 'paused') {
+        this.resume();
+      } else {
+        stateUsed = false;
+      }
+      if (stateUsed && e.preventDefault) e.preventDefault();
+      this._unlockAudio();
+      return;
+    }
     var used = true;
     switch (k) {
       case 'ArrowLeft': case 'a': case 'A': this.keys.left = true; break;
       case 'ArrowRight': case 'd': case 'D': this.keys.right = true; break;
       case 'ArrowUp': case 'w': case 'W': this.keys.forward = true; break;
-      case 'ArrowDown': case 's': case 'S': break;
+      case 'ArrowDown': case 's': case 'S': this.keys.backward = true; break;
       case ' ': case 'Spacebar': this.keys.fire = true; break;
       case 'p': case 'P': case 'Escape':
         if (this.state === 'playing') this.pause(); else if (this.state === 'paused') this.resume();
@@ -1403,7 +1403,7 @@
       case 'ArrowLeft': case 'a': case 'A': this.keys.left = false; break;
       case 'ArrowRight': case 'd': case 'D': this.keys.right = false; break;
       case 'ArrowUp': case 'w': case 'W': this.keys.forward = false; break;
-      case 'ArrowDown': case 's': case 'S': break;
+      case 'ArrowDown': case 's': case 'S': this.keys.backward = false; break;
       case ' ': case 'Spacebar': this.keys.fire = false; break;
       default: break;
     }
@@ -1434,12 +1434,12 @@
 
   AsteroidGameEngine.prototype._syncInput = function () {
     this.input.turn = clamp((this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0) + this.joystickInput.x, -1, 1);
-    this.input.thrust = clamp((this.keys.forward ? 1 : 0) + Math.max(0, this.joystickInput.y), 0, 1);
+    this.input.thrust = clamp((this.keys.forward ? 1 : 0) - (this.keys.backward ? 1 : 0) + this.joystickInput.y, -1, 1);
     this.input.fire = this.keys.fire || Array.from(this._pointerMap.values()).includes('fire');
   };
 
   AsteroidGameEngine.prototype._clearInput = function () {
-    this.keys.left = this.keys.right = this.keys.forward = this.keys.fire = false;
+    this.keys.left = this.keys.right = this.keys.forward = this.keys.backward = this.keys.fire = false;
     this.input.turn = this.input.thrust = this.input.fire = false;
     this.joystickInput.x = this.joystickInput.y = 0;
     this._pointerMap.clear();
@@ -1831,6 +1831,24 @@
     if (this._challengeTimer) { clearTimeout(this._challengeTimer); this._challengeTimer = null; }
   };
 
+  AsteroidGameEngine.prototype._resumeFromChallenge = function (kind) {
+    if (!this.ready) return false;
+    var pending = this.pendingChallenge;
+    if (kind) {
+      if (pending && pending.kind !== kind) return false;
+      if (!pending && this.state !== 'challenge') return false;
+    } else if (this.state !== 'paused' && this.state !== 'challenge') {
+      return false;
+    }
+    this._clearPending();
+    this._clearInput();
+    this.pausedByHost = false;
+    this._lastTs = 0;
+    this._setState('playing');
+    this._emit('onResume', this.getSnapshot());
+    return true;
+  };
+
   AsteroidGameEngine.prototype._triggerChallenge = function (kind, data) {
     if (this.pendingChallenge) return;
     this.pendingChallenge = { kind: kind, data: data || null, at: this.time };
@@ -1961,7 +1979,7 @@
       s.update(dt, this.input, this);
       if (s.thrusting) {
         this.audio.startLoop('thrust');
-        var back = s.angle + Math.PI;
+        var back = s.angle + (this.input.thrust >= 0 ? Math.PI : 0);
         var bx = s.x + Math.cos(back) * s.r * 0.85;
         var by = s.y + Math.sin(back) * s.r * 0.85;
         this.particles.trail(
@@ -2464,6 +2482,19 @@
     ctx.beginPath();
     ctx.arc(this.joystickInput.x * joy.r * 0.62, -this.joystickInput.y * joy.r * 0.62, joy.r * 0.4, 0, TAU);
     ctx.fillStyle = joystickActive ? '#7fd8ff' : 'rgba(190,225,255,0.65)';
+    ctx.fill();
+    ctx.fillStyle = 'rgba(200,235,255,0.62)';
+    ctx.beginPath();
+    ctx.moveTo(0, -joy.r * 0.82);
+    ctx.lineTo(-joy.r * 0.18, -joy.r * 0.58);
+    ctx.lineTo(joy.r * 0.18, -joy.r * 0.58);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, joy.r * 0.82);
+    ctx.lineTo(-joy.r * 0.18, joy.r * 0.58);
+    ctx.lineTo(joy.r * 0.18, joy.r * 0.58);
+    ctx.closePath();
     ctx.fill();
     ctx.restore();
 
