@@ -70,3 +70,143 @@ const WORDS = {
     { id: "letter-z", texto: "Z", example: "Zebra", exampleIcon: "🦓" }
   ]
 };
+
+/*
+ * Contrato interno para temas y minijuegos:
+ * - Cada tema se registra una sola vez aquí con su práctica y sus dos juegos.
+ * - Los módulos de juego exponen start(mode, variant) y stop(); los resultados
+ *   se publican con EnglishTimeRewards.award u offerRetry.
+ * - La puntuación, el audio, los errores y los minutos se gestionan mediante
+ *   EnglishTimeRewards; no se duplica esa lógica en cada juego.
+ * - Título, estímulos y respuestas permanecen en inglés. Las ayudas de interfaz
+ *   pasan por EnglishTimeApp.translate y se redactan en ES/PT.
+ * - Para añadir Numbers u otro tema: registrar WORDS, tema y juegos aquí; luego
+ *   conectar una columna y un módulo existentes con el mismo ciclo y helpers.
+ */
+const englishTimeTopics = [
+  {
+    id: "greetings",
+    title: "Greetings",
+    adminResourceLabel: "Greetings",
+    gameIds: ["greetings-mini-games", "escanner-del-reloj"]
+  },
+  {
+    id: "days",
+    title: "Days of the week",
+    adminResourceLabel: "Days of the week",
+    gameIds: ["mochila-o-pelota", "weekdays-detective"]
+  },
+  {
+    id: "months",
+    title: "Months",
+    adminResourceLabel: "Months",
+    gameIds: ["ascensor-de-las-estaciones", "months-detective"]
+  },
+  {
+    id: "alphabet",
+    title: "Alphabet",
+    gameIds: ["alphabet-listen-and-find", "alphabet-letter-blaster"]
+  }
+];
+
+const englishTimeGames = [
+  {
+    id: "greetings-mini-games",
+    title: "Sound Match",
+    practiceSection: "greetings",
+    challengeMode: "random",
+    variant: "sound",
+    guide: {
+      icons: ["🔊", "→", "💬"],
+      help: "Escucha. Elige el saludo."
+    }
+  },
+  {
+    id: "escanner-del-reloj",
+    title: "The Clock Scanner",
+    practiceSection: "greetings",
+    challengeMode: "hard",
+    guide: {
+      icons: ["🕒", "→", "👋"],
+      help: "Mira. Elige el saludo."
+    }
+  },
+  {
+    id: "mochila-o-pelota",
+    title: "Backpack or Ball",
+    practiceSection: "days",
+    challengeMode: "random",
+    guide: {
+      icons: ["🔊", "→", "🎒", "⚽"],
+      help: "School: con clase. Weekend: sábado y domingo."
+    }
+  },
+  {
+    id: "weekdays-detective",
+    title: "Day Detective",
+    practiceSection: "days",
+    challengeMode: "hard",
+    variant: "days",
+    guide: {
+      icons: ["🔊", "→", "1 2 3"],
+      help: "Oye el día. Toca su número."
+    }
+  },
+  {
+    id: "ascensor-de-las-estaciones",
+    title: "The Seasons Elevator",
+    practiceSection: "months",
+    challengeMode: "random",
+    guide: {
+      icons: ["📅", "→", "❄️ 🌸 ☀️ 🍂"],
+      help: "Oye el mes. Elige la estación."
+    }
+  },
+  {
+    id: "months-detective",
+    title: "Month Detective",
+    practiceSection: "months",
+    challengeMode: "hard",
+    variant: "months",
+    guide: {
+      icons: ["🔊", "→", "1 2 3"],
+      help: "Oye el mes. Toca su número."
+    }
+  },
+  {
+    id: "alphabet-listen-and-find",
+    title: "Listen & Find",
+    practiceSection: "alphabet",
+    challengeMode: "random",
+    variant: "listen",
+    guide: {
+      icons: ["🔊", "→", "ABC"],
+      help: "Oye. Toca la letra."
+    }
+  },
+  {
+    id: "alphabet-letter-blaster",
+    title: "Letter Blaster",
+    practiceSection: "alphabet",
+    challengeMode: "random",
+    variant: "letter-blaster",
+    guide: {
+      icons: ["🔊", "→", "💥"],
+      help: "Oye. Dispara a la letra."
+    }
+  }
+];
+
+window.EnglishTimeGameCatalog = Object.freeze({
+  topics: Object.freeze(englishTimeTopics.map((topic) => Object.freeze({
+    ...topic,
+    gameIds: Object.freeze(topic.gameIds.slice())
+  }))),
+  games: Object.freeze(englishTimeGames.map((game) => Object.freeze({
+    ...game,
+    guide: Object.freeze({
+      ...game.guide,
+      icons: Object.freeze(game.guide.icons.slice())
+    })
+  })))
+});

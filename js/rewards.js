@@ -5,17 +5,11 @@
   const practiceStorageKey = "english-time-practice-v1";
   const practiceBackupStorageKey = `${practiceStorageKey}-session`;
   const gameMinutesMigrationVersion = 6;
-  const practiceSections = ["greetings", "days", "months", "alphabet"];
-  const gamePracticeSections = Object.freeze({
-    "greetings-mini-games": "greetings",
-    "escanner-del-reloj": "greetings",
-    "mochila-o-pelota": "days",
-    "weekdays-detective": "days",
-    "ascensor-de-las-estaciones": "months",
-    "months-detective": "months",
-    "alphabet-listen-and-find": "alphabet",
-    "alphabet-letter-blaster": "alphabet"
-  });
+  const gameCatalog = window.EnglishTimeGameCatalog;
+  const practiceSections = gameCatalog.topics.map((topic) => topic.id);
+  const gamePracticeSections = Object.freeze(Object.fromEntries(
+    gameCatalog.games.map((game) => [game.id, game.practiceSection])
+  ));
   const legacyGameIdAliases = Object.freeze({
     "alphabet-letter-sequence": "alphabet-letter-blaster",
     "alphabet-initial-sound-pop": "alphabet-letter-blaster"
@@ -24,16 +18,7 @@
     "laser", "explosion", "thrust", "powerup", "gameOver",
     ...Array.from({ length: 26 }, (_, index) => `letter${String.fromCharCode(65 + index)}`)
   ];
-  const defaultAsteroidGames = [
-    "greetings-mini-games",
-    "escanner-del-reloj",
-    "mochila-o-pelota",
-    "weekdays-detective",
-    "ascensor-de-las-estaciones",
-    "months-detective",
-    "alphabet-listen-and-find",
-    "alphabet-letter-blaster"
-  ];
+  const defaultAsteroidGames = gameCatalog.games.map((game) => game.id);
   const feedbackIds = ["correct", "incorrect", "win", "fail", "unlock", "dashboard-music"];
   const audioExtensions = ["webm", "ogg", "mp3", "m4a", "mp4", "wav", "aac"];
   let activeFeedback = null;
@@ -118,7 +103,7 @@
       : asteroid.unlockRequiredTopics;
     settings.asteroid.unlockRequiredTopics = Math.max(
       1,
-      Math.min(4, nonNegativeInteger(configuredTopics, 2))
+      Math.min(practiceSections.length, nonNegativeInteger(configuredTopics, 2))
     );
     settings.asteroid.unlockRequiredExercises = settings.asteroid.unlockRequiredTopics;
     settings.asteroid.allowDirectAccess = asteroid.allowDirectAccess === true;
@@ -164,7 +149,7 @@
     });
     const configuredCount = nonNegativeInteger(settings.requiredTopicCount, 2);
     const requiredTopicCount = enabledSections.length
-      ? Math.max(1, Math.min(4, configuredCount, enabledSections.length))
+      ? Math.max(1, Math.min(practiceSections.length, configuredCount, enabledSections.length))
       : 0;
     return {
       enabledSections,

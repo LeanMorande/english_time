@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1.1.0">
+  <link rel="stylesheet" href="css/style.css?v=1.2.0">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -50,7 +50,7 @@
           <strong id="mistakes-counter-value">2 errores restantes</strong>
         </div>
         <button class="minutes-counter" id="minutes-counter" type="button" aria-haspopup="dialog" aria-controls="minutes-overlay">
-          <span aria-hidden="true">⏱️</span>
+          <span class="minutes-logo" aria-hidden="true">⏱️</span>
           <strong id="minutes-counter-value">0 min</strong>
         </button>
         <button class="parent-settings-trigger" id="parent-settings-trigger" type="button" aria-haspopup="dialog" aria-controls="parent-settings-overlay" data-i18n="Papá / Mamá">Papá / Mamá</button>
@@ -190,7 +190,7 @@
       <div class="section-heading">
         <p class="eyebrow" data-i18n="DRAG AND CLASSIFY">DRAG AND CLASSIFY</p>
         <h1 id="backpack-game-title" data-i18n="Backpack or Ball">Backpack or Ball</h1>
-        <p class="backpack-game-instructions" data-i18n="Sort each day into 🎒 school day or ⚽ weekend. Listen before choosing.">Sort each day into 🎒 school day or ⚽ weekend. Listen before choosing.</p>
+        <p class="backpack-game-instructions" data-i18n="Escucha el día. Elige School o Weekend.">Escucha el día. Elige School o Weekend.</p>
         <p class="backpack-game-progress" id="backpack-game-progress" aria-live="polite"></p>
       </div>
       <div class="backpack-day-order" id="backpack-day-order" role="list" aria-label="Days in order" data-i18n-aria-label="Days in order"></div>
@@ -202,10 +202,12 @@
         </button>
         <div class="backpack-drop-zones" aria-label="Sort the day" data-i18n-aria-label="Sort the day">
           <button class="backpack-drop-zone backpack-school-zone" type="button" data-category="school">
-            <strong>🎒 school day</strong>
+            <strong>🎒 School</strong>
+            <small data-i18n="Lunes a viernes">Lunes a viernes</small>
           </button>
           <button class="backpack-drop-zone backpack-weekend-zone" type="button" data-category="weekend">
-            <strong>⚽ weekend</strong>
+            <strong>⚽ Weekend</strong>
+            <small data-i18n="Sábado y domingo">Sábado y domingo</small>
           </button>
         </div>
       </div>
@@ -343,12 +345,14 @@
     <section class="game-mode-overlay" id="game-mode-overlay" role="dialog" aria-modal="true" aria-labelledby="game-mode-title" hidden>
       <div class="game-mode-card">
         <button class="result-close" id="close-game-mode" type="button" aria-label="Close" data-i18n-aria-label="Close">×</button>
-        <p class="eyebrow" data-i18n="CHOOSE YOUR MODE">CHOOSE YOUR MODE</p>
-        <h2 id="game-mode-title" data-i18n="How would you like to play?">How would you like to play?</h2>
+        <p class="eyebrow" data-i18n="ELIGE TU MODO">ELIGE TU MODO</p>
+        <h2 id="game-mode-title"></h2>
+        <div class="game-mode-guide" id="game-mode-guide" hidden></div>
         <button class="game-mode-button" id="normal-game-mode" type="button">
           <strong data-i18n="Fácil">Fácil</strong><span data-i18n="En orden · con pistas">En orden · con pistas</span>
         </button>
         <button class="game-mode-button random-game-mode" id="random-game-mode" type="button">
+          <span class="mode-reward-float" aria-hidden="true"><span class="minutes-logo">⏱️</span><strong>+</strong></span>
           <strong data-i18n="Normal">Normal</strong><span data-i18n="Orden variado · recompensa doble">Orden variado · recompensa doble</span>
         </button>
         <button class="game-mode-button hard-game-mode" id="hard-game-mode" type="button" hidden>
@@ -365,7 +369,13 @@
         <p class="asteroid-challenge-message" id="asteroid-challenge-message"></p>
         <div class="asteroid-challenge-options" id="asteroid-challenge-options"></div>
         <button class="game-mode-button asteroid-spend-minute" id="asteroid-spend-minute" type="button" hidden>
-          <strong data-i18n="⏱️ Usar 1 minuto">⏱️ Usar 1 minuto</strong><span data-i18n="Canjear 1 minuto por 60 segundos de vuelo">Canjear 1 minuto por 60 segundos de vuelo</span>
+          <span class="asteroid-minute-price" aria-hidden="true">
+            <span class="minutes-logo">⏱️</span><strong class="asteroid-minute-cost">−5</strong>
+          </span>
+          <span class="asteroid-minute-copy">
+            <strong id="asteroid-spend-reward">+1 min</strong>
+            <small id="asteroid-spend-action" data-i18n="Continuar">Continuar</small>
+          </span>
         </button>
         <button class="game-mode-button asteroid-skip-boost" id="asteroid-skip-boost" type="button" hidden>
           <strong data-i18n="Continuar sin potenciador">Continuar sin potenciador</strong><span data-i18n="Omitir este reto opcional">Omitir este reto opcional</span>
@@ -394,11 +404,19 @@
         <h2 id="minutes-title" data-i18n="Minutos ganados para diversión libre">Minutos ganados para diversión libre</h2>
         <p class="minutes-balance" id="minutes-balance">0 min</p>
         <p class="minutes-help" id="minutes-help" data-i18n="Ask Mom or Dad to confirm your minutes.">Ask Mom or Dad to confirm your minutes.</p>
+        <div class="minutes-redemption-animation" id="minutes-redemption-animation" hidden>
+          <span class="minutes-redemption-flight" aria-hidden="true">
+            <span class="minutes-logo">⏱️</span>
+            <strong id="minutes-redemption-cost">−0</strong>
+          </span>
+          <span aria-hidden="true">→</span>
+          <strong id="minutes-redemption-remaining">0 min</strong>
+        </div>
         <button class="parent-redeem-trigger" id="parent-redeem-trigger" type="button" hidden data-i18n="si eres papa o mama click aqui">si eres papa o mama click aqui</button>
         <form class="redeem-form" id="redeem-form" hidden>
-          <label for="parent-confirmation" data-i18n="Type “si” and press Enter with a parent.">Type “si” and press Enter with a parent.</label>
+          <label for="parent-confirmation" data-i18n="Escribe “sí” con papá o mamá para descontar todo el saldo.">Escribe “sí” con papá o mamá para descontar todo el saldo.</label>
           <input id="parent-confirmation" name="confirmation" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="repeat-button" id="redeem-minutes" type="submit" data-i18n="Confirm with Mom or Dad">Confirm with Mom or Dad</button>
+          <button class="repeat-button" id="redeem-minutes" type="submit" data-i18n="Confirmar canje">Confirmar canje</button>
         </form>
         <p class="minutes-status" id="minutes-status" role="status" aria-live="polite"></p>
       </div>
@@ -426,12 +444,7 @@
         <fieldset class="parent-settings-count">
           <legend data-i18n="¿Cuántos temas quieres que practique antes de llegar al juego de Asteroids / nave?">¿Cuántos temas quieres que practique antes de llegar al juego de Asteroids / nave?</legend>
           <label for="parent-settings-required-count" data-i18n="Temas requeridos">Temas requeridos</label>
-          <select id="parent-settings-required-count" name="requiredTopicCount">
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-          </select>
+          <select id="parent-settings-required-count" name="requiredTopicCount"></select>
         </fieldset>
         <p class="parent-settings-status" id="parent-settings-status" role="status" aria-live="polite"></p>
         <button class="repeat-button" id="save-parent-settings" type="submit" data-i18n="Guardar ajustes">Guardar ajustes</button>
@@ -448,6 +461,6 @@
   <script src="js/missing-data.js"></script>
   <script src="js/alphabet-games.js"></script>
   <script src="js/asteroid-game.js?v=1.1.0"></script>
-  <script src="js/app.js?v=1.1.0"></script>
+  <script src="js/app.js?v=1.2.0"></script>
 </body>
 </html>

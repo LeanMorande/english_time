@@ -1,10 +1,9 @@
 // Herramienta temporal para grabar audio y guardar los recursos de cada palabra.
 (() => {
-  const categories = [
-    { key: "greetings", label: "Greetings" },
-    { key: "days", label: "Days of the week" },
-    { key: "months", label: "Months" }
-  ];
+  const gameCatalog = window.EnglishTimeGameCatalog;
+  const categories = gameCatalog.topics
+    .filter((topic) => topic.adminResourceLabel)
+    .map((topic) => ({ key: topic.id, label: topic.adminResourceLabel }));
   const items = categories.flatMap((category) =>
     WORDS[category.key].map((item) => ({ ...item, category: category.label }))
   );
@@ -62,16 +61,11 @@
     const letter = String.fromCharCode(65 + index);
     return { id: `letter${letter}`, label: `Letter ${letter}`, icon: letter };
   });
-  const asteroidGameDefinitions = [
-    { id: "greetings-mini-games", label: "Sound Match", column: "greetings" },
-    { id: "escanner-del-reloj", label: "The Clock Scanner", column: "greetings" },
-    { id: "mochila-o-pelota", label: "Backpack or Ball", column: "days" },
-    { id: "weekdays-detective", label: "Day Detective", column: "days" },
-    { id: "ascensor-de-las-estaciones", label: "The Seasons Elevator", column: "months" },
-    { id: "months-detective", label: "Month Detective", column: "months" },
-    { id: "alphabet-listen-and-find", label: "Alphabet Listen & Find", column: "alphabet" },
-    { id: "alphabet-letter-blaster", label: "Letter Blaster", column: "alphabet" }
-  ];
+  const asteroidGameDefinitions = gameCatalog.games.map((game) => ({
+    id: game.id,
+    label: game.title,
+    column: game.practiceSection
+  }));
 
   let currentIndex = 0;
   let projectDirectory = null;
@@ -1452,6 +1446,8 @@
     const error = event.detail && event.detail.error;
     showMessage(`No se pudo acceder a los ajustes persistentes: ${error ? error.message : "error de almacenamiento"}`, true);
   });
+  document.getElementById("word-resource-count").textContent =
+    `${items.length} palabras · imagen y pronunciación`;
   initializeFeedback();
   renderRewardSettings();
   renderAsteroidSettings();

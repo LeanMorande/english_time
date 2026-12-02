@@ -38,7 +38,7 @@
       <details class="admin-panel">
         <summary class="admin-panel-summary">
           <span>🗂️ Recursos de palabras</span>
-          <span class="panel-hint">30 palabras · imagen y pronunciación</span>
+          <span class="panel-hint" id="word-resource-count">30 palabras · imagen y pronunciación</span>
         </summary>
         <div class="admin-panel-content">
           <section class="editor-card" aria-live="polite">
@@ -173,7 +173,7 @@
       <details class="admin-panel">
         <summary class="admin-panel-summary">
           <span>🎵 Música de fondo del dashboard</span>
-          <span class="panel-hint">Bucle · 70% de volumen</span>
+          <span class="panel-hint">Bucle · 40% de volumen</span>
         </summary>
         <div class="admin-panel-content">
           <p class="panel-description">Elige un audio, pruébalo y guárdalo. La música se pausa al entrar a un juego y puedes silenciarla desde el dashboard.</p>
@@ -240,6 +240,44 @@
           </section>
           <p class="field-status" id="asteroid-settings-status" role="status" aria-live="polite"></p>
           <button class="save-button reward-save" id="save-asteroid-settings" type="button">Guardar ajustes de Asteroids</button>
+        </div>
+      </details>
+
+      <details class="admin-panel architecture-notes-panel">
+        <summary class="admin-panel-summary">
+          <span>🧭 Notas de Arquitectura / Mejoras de Prompts &amp; Escalabilidad</span>
+          <span class="panel-hint">Reglas para ampliar sin duplicar</span>
+        </summary>
+        <div class="admin-panel-content architecture-notes">
+          <section class="architecture-note">
+            <h3>1. Una fuente única</h3>
+            <p>Registra cada tema, práctica y par de juegos en <code>EnglishTimeGameCatalog</code> dentro de <code>js/data.js</code>. Admin, controles familiares, progreso y Asteroids consumen ese catálogo.</p>
+          </section>
+          <section class="architecture-note">
+            <h3>2. Contrato de juego</h3>
+            <ul>
+              <li><code>start(mode, variant)</code> prepara rondas; <code>stop()</code> limpia audio, timers y estado.</li>
+              <li>Usa <code>createGameSession</code>, <code>playWord/playLetter</code>, <code>showAnswerFeedback</code> y <code>award/offerRetry</code>.</li>
+              <li>El modo Normal puede mezclar el orden y premiar doble; los resultados publican siempre el mismo evento.</li>
+            </ul>
+          </section>
+          <section class="architecture-note">
+            <h3>3. English dentro, ES/PT fuera</h3>
+            <p>Mantén título, estímulos, audio y respuestas del juego en inglés. Localiza solo ayudas breves y textos de padres con <code>EnglishTimeApp.translate</code>. Añade guía visual, no párrafos largos.</p>
+          </section>
+          <section class="architecture-note">
+            <h3>4. Checklist para Numbers u otro tema</h3>
+            <ol>
+              <li>Añadir datos con <code>id</code>, <code>texto</code>, <code>es</code>, <code>pt</code>, audio e imagen.</li>
+              <li>Registrar tema, dos juegos y una guía corta en el catálogo.</li>
+              <li>Reutilizar selector de dificultad, sesión, feedback, recompensas, bloqueo y controles familiares.</li>
+              <li>Validar tablet vertical, escritorio, teclado, idiomas y ausencia de audio.</li>
+            </ol>
+          </section>
+          <section class="architecture-note">
+            <h3>5. Prompt de ampliación recomendado</h3>
+            <p>“Antes de editar, encuentra el catálogo, los helpers compartidos y los patrones de un juego equivalente. Reutilízalos; no reescribas Asteroids ni crees archivos/rutas nuevas. Conserva inglés en estímulos, ES/PT en ayudas, prueba los casos fallidos y enumera los archivos cambiados.”</p>
+          </section>
         </div>
       </details>
 

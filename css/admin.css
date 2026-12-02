@@ -915,3 +915,57 @@
     display: none;
   }
 }
+
+.architecture-notes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.architecture-note {
+  padding: 13px;
+  border: 1px solid rgba(114, 240, 194, 0.16);
+  border-radius: 14px;
+  background: rgba(114, 240, 194, 0.045);
+}
+
+.architecture-note:last-child {
+  grid-column: 1 / -1;
+}
+
+.architecture-note h3 {
+  margin: 0 0 7px;
+  color: #c4ffe8;
+  font-size: 14px;
+}
+
+.architecture-note p,
+.architecture-note li {
+  color: #d1d8e6;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.architecture-note p {
+  margin: 0;
+}
+
+.architecture-note ul,
+.architecture-note ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.architecture-note code {
+  color: #ffe294;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+  .architecture-notes {
+    grid-template-columns: 1fr;
+  }
+
+  .architecture-note:last-child {
+    grid-column: auto;
+  }
+}

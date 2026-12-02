@@ -152,6 +152,7 @@
     clue.setAttribute("aria-label", clueLabel);
     prompt.textContent = translate(round.prompt);
     options.replaceChildren();
+    options.dataset.variant = variantId;
     options.classList.toggle("is-number-grid", isAudioClue);
     audioButton.hidden = !round.audioClue && variantId !== "days";
     audioButton.disabled = !round.audioClue;
