@@ -756,6 +756,66 @@
   gap: 12px;
 }
 
+.category-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.category-navigation select {
+  min-width: 180px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid rgba(114, 240, 194, 0.22);
+  border-radius: 10px;
+  background: #101520;
+  color: var(--text);
+  font: inherit;
+}
+
+.item-jump {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.item-jump input {
+  width: 86px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 145, 189, 0.28);
+  border-radius: 10px;
+  background: #101520;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+}
+
+.item-jump .secondary-button {
+  min-height: 38px;
+  padding: 7px 12px;
+}
+
+.save-navigation {
+  display: flex;
+  justify-content: center;
+  margin-top: -2px;
+}
+
+.save-navigation .save-button {
+  min-width: 210px;
+  margin-top: 0;
+}
+
 .format-note {
   margin: -5px 0 0;
   color: #778198;

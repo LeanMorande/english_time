@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#090b14">
   <title>Administrar recursos - English Time</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="css/admin.css?v=1.3.0">
 </head>
 <body class="admin-page">
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -38,7 +38,7 @@
       <details class="admin-panel">
         <summary class="admin-panel-summary">
           <span>🗂️ Recursos de palabras</span>
-          <span class="panel-hint" id="word-resource-count">30 palabras · imagen y pronunciación</span>
+          <span class="panel-hint" id="word-resource-count">109 números disponibles · serie y pronunciación</span>
         </summary>
         <div class="admin-panel-content">
           <section class="editor-card" aria-live="polite">
@@ -89,11 +89,23 @@
             </div>
           </section>
 
+          <div class="category-navigation">
+            <label for="category-jump">Tema de grabación</label>
+            <select id="category-jump"></select>
+          </div>
           <nav class="item-navigation" aria-label="Navegar por las palabras">
             <button class="secondary-button" id="previous-item" type="button">← Anterior</button>
             <button class="secondary-button" id="next-item" type="button">Siguiente →</button>
           </nav>
-          <p class="format-note">La grabación WebM recorta silencios y aplica limpieza y nivelación moderadas; pruébala antes de guardarla. Las imágenes se convierten a PNG (los GIF quedan como imagen fija).</p>
+          <div class="item-jump" id="number-jump-controls" hidden>
+            <label for="number-jump-input">Ir al número</label>
+            <input id="number-jump-input" type="number" min="1" max="1000" step="1" inputmode="numeric" value="1">
+            <button class="secondary-button" id="number-jump-button" type="button">Ir</button>
+          </div>
+          <div class="save-navigation">
+            <button class="save-button" id="save-audio-next" type="button" disabled>Guardar y siguiente</button>
+          </div>
+          <p class="format-note">La serie incluye los números 1–100 y los slots 200, 300, 400, 500, 600, 700, 800, 900 y 1000. Cada compuesto usa su archivo directo si existe o encadena sus partes; pruébalo antes de guardarlo. La grabación conserva ~120 ms antes y ~160 ms después de la voz detectada y aplica fundidos de 12/16 ms.</p>
         </div>
       </details>
 
@@ -251,7 +263,7 @@
         <div class="admin-panel-content architecture-notes">
           <section class="architecture-note">
             <h3>1. Una fuente única</h3>
-            <p>Registra cada tema, práctica y par de juegos en <code>EnglishTimeGameCatalog</code> dentro de <code>js/data.js</code>. Admin, controles familiares, progreso y Asteroids consumen ese catálogo. Los estímulos usan objetos con <code>id</code>, <code>texto</code>, <code>es</code>, <code>pt</code>, imagen y audio; no dupliques esas tablas en otro módulo.</p>
+            <p>Registra cada tema y su práctica en <code>EnglishTimeGameCatalog</code> dentro de <code>js/data.js</code>, y agrega juegos asociados solo cuando existan. Admin, controles familiares, progreso y Asteroids consumen ese catálogo. Los estímulos usan objetos con <code>id</code>, <code>texto</code>, <code>es</code>, <code>pt</code>, imagen y audio; no dupliques esas tablas en otro módulo.</p>
           </section>
           <section class="architecture-note">
             <h3>2. Contrato de datos y eventos</h3>
@@ -269,7 +281,7 @@
           <section class="architecture-note">
             <h3>4. Conectar el selector spin y el contador de temas</h3>
             <ul>
-              <li>Añade el tema a <code>EnglishTimeGameCatalog.topics</code> y registra sus dos juegos en <code>gameIds</code>; agrega una columna existente en <code>index.html</code> con <code>data-topic-column</code> y datos <code>data-parent-activity</code>.</li>
+              <li>Añade el tema a <code>EnglishTimeGameCatalog.topics</code> y registra sus <code>gameIds</code> solo si ya existen juegos asociados; agrega una columna existente en <code>index.html</code> con <code>data-topic-column</code> y datos <code>data-parent-activity</code>.</li>
               <li>El selector, el contador <code>Topic n of total</code>, los temas habilitados y el requerido de Asteroids leen ese catálogo compartido. No crees otro contador ni dupliques el filtro familiar.</li>
               <li><code>normalizeParentSettings</code> deriva actividades desde <code>practiceSection/gameIds</code>; al guardar, el contador máximo se calcula sobre los temas activos. Los módulos conservan <code>start/stop</code> y los mismos helpers.</li>
             </ul>
@@ -348,9 +360,9 @@
     </section>
   </main>
 
-  <script src="js/data.js"></script>
+  <script src="js/data.js?v=1.3.0"></script>
   <script src="js/rewards-config.js"></script>
-  <script src="js/rewards.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="js/rewards.js?v=1.3.0"></script>
+  <script src="js/admin.js?v=1.3.0"></script>
 </body>
 </html>

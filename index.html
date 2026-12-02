@@ -8,11 +8,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="English Time">
   <title>English Time</title>
+  <link rel="canonical" href="https://englishtimeapp.pages.dev/">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1.2.0">
+  <link rel="stylesheet" href="css/style.css?v=1.3.1">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -24,7 +25,6 @@
       <div class="topbar-left-controls">
         <button class="dashboard-music-toggle" id="dashboard-music-toggle" type="button" aria-label="Silenciar música de fondo" aria-pressed="true">
           <span class="dashboard-music-icon" id="dashboard-music-icon" aria-hidden="true">♫</span>
-          <span data-i18n="Música">Música</span>
         </button>
         <div class="language-selector" id="language-selector" role="group" aria-label="Idioma" data-i18n-aria-label="Idioma">
           <button class="language-button" type="button" data-language="es" aria-label="Cambiar a español" data-i18n-aria-label="Cambiar a español" aria-pressed="true">
@@ -70,89 +70,95 @@
         <div class="column-selector" id="column-selector" role="group" aria-label="Choose a topic" data-i18n-aria-label="Choose a topic">
           <button class="column-selector-step" id="previous-topic" type="button" aria-label="Previous topic" data-i18n-aria-label="Previous topic">‹</button>
           <div class="column-selector-copy" aria-live="polite">
-            <span class="column-selector-caption" data-i18n="Choose a topic">Choose a topic</span>
             <strong id="selected-topic-title">Greetings</strong>
-            <span class="column-selector-position" id="selected-topic-position"></span>
           </div>
           <button class="column-selector-step" id="next-topic" type="button" aria-label="Next topic" data-i18n-aria-label="Next topic">›</button>
         </div>
       </div>
       <nav class="topic-menu" aria-label="Learning topics" data-i18n-aria-label="Learning topics">
         <div class="topic-columns dashboard-columns">
-          <section class="topic-group topic-column topic-column-greetings" data-topic-column="greetings" aria-labelledby="greetings-column-title">
-            <h2 class="topic-group-title" id="greetings-column-title"><span aria-hidden="true">💬</span> <span data-i18n="Greetings">Greetings</span></h2>
+          <section class="topic-group topic-column topic-column-greetings" data-topic-column="greetings" aria-label="Greetings" data-i18n-aria-label="Greetings">
             <div class="topic-group-cards">
               <button class="topic-button topic-practice-button topic-greetings" type="button" data-section="greetings" data-parent-activity="practice:greetings">
                 <span class="topic-emoji" aria-hidden="true">👋</span>
-                <span class="topic-label" data-i18n="Practice greetings">Practice greetings</span>
-                <span class="practice-column-note" aria-hidden="true" data-i18n="No cuenta para la columna">No cuenta para la columna</span>
+                <span class="topic-label" data-i18n="Práctica">Práctica</span>
               </button>
               <button class="topic-button topic-greetings" id="sound-match-button" type="button" data-parent-activity="greetings-mini-games">
                 <span class="topic-emoji" aria-hidden="true">🔊</span>
-                <span class="topic-label" data-i18n="Sound Match">Sound Match</span>
+                <span class="topic-label" data-i18n="Greetings Minijuego 1">Greetings Minijuego 1</span>
               </button>
               <button class="topic-button topic-greetings" id="clock-scanner-button" type="button" data-parent-activity="escanner-del-reloj">
                 <span class="topic-emoji" aria-hidden="true">🌇</span>
-                <span class="topic-label" data-i18n="The Clock Scanner">The Clock Scanner</span>
+                <span class="topic-label" data-i18n="Greetings Minijuego 2">Greetings Minijuego 2</span>
               </button>
             </div>
           </section>
-          <section class="topic-group topic-column topic-column-days" data-topic-column="days" aria-labelledby="days-column-title">
-            <h2 class="topic-group-title" id="days-column-title"><span aria-hidden="true">📅</span> <span data-i18n="Days">Days</span></h2>
+          <section class="topic-group topic-column topic-column-days" data-topic-column="days" aria-label="Days" data-i18n-aria-label="Days">
             <div class="topic-group-cards">
               <button class="topic-button topic-practice-button topic-days" type="button" data-section="days" data-parent-activity="practice:days">
                 <span class="topic-emoji" aria-hidden="true">🗓️</span>
-                <span class="topic-label" data-i18n="Practice days">Practice days</span>
-                <span class="practice-column-note" aria-hidden="true" data-i18n="No cuenta para la columna">No cuenta para la columna</span>
+                <span class="topic-label" data-i18n="Práctica">Práctica</span>
               </button>
               <button class="topic-button topic-days" id="backpack-game-button" type="button" data-parent-activity="mochila-o-pelota">
                 <span class="topic-emoji" aria-hidden="true">🎒</span>
-                <span class="topic-label" data-i18n="Backpack or Ball">Backpack or Ball</span>
+                <span class="topic-label" data-i18n="Days Minijuego 1">Days Minijuego 1</span>
               </button>
               <button class="topic-button topic-days" id="days-detective-button" type="button" data-parent-activity="weekdays-detective">
                 <span class="topic-emoji" aria-hidden="true">🔎</span>
-                <span class="topic-label" data-i18n="Day Detective">Day Detective</span>
+                <span class="topic-label" data-i18n="Days Minijuego 2">Days Minijuego 2</span>
               </button>
             </div>
           </section>
-          <section class="topic-group topic-column topic-column-months" data-topic-column="months" aria-labelledby="months-column-title">
-            <h2 class="topic-group-title" id="months-column-title"><span aria-hidden="true">🗓️</span> <span data-i18n="Months">Months</span></h2>
+          <section class="topic-group topic-column topic-column-months" data-topic-column="months" aria-label="Months" data-i18n-aria-label="Months">
             <div class="topic-group-cards">
               <button class="topic-button topic-practice-button topic-months" type="button" data-section="months" data-parent-activity="practice:months">
                 <span class="topic-emoji" aria-hidden="true">📆</span>
-                <span class="topic-label" data-i18n="Practice months">Practice months</span>
-                <span class="practice-column-note" aria-hidden="true" data-i18n="No cuenta para la columna">No cuenta para la columna</span>
+                <span class="topic-label" data-i18n="Práctica">Práctica</span>
               </button>
               <button class="topic-button topic-months" id="seasons-elevator-button" type="button" data-parent-activity="ascensor-de-las-estaciones">
                 <span class="topic-emoji" aria-hidden="true">🍂</span>
-                <span class="topic-label" data-i18n="The Seasons Elevator">The Seasons Elevator</span>
+                <span class="topic-label" data-i18n="Months Minijuego 1">Months Minijuego 1</span>
               </button>
               <button class="topic-button topic-months" id="months-detective-button" type="button" data-parent-activity="months-detective">
                 <span class="topic-emoji" aria-hidden="true">🕵️</span>
-                <span class="topic-label" data-i18n="Month Detective">Month Detective</span>
+                <span class="topic-label" data-i18n="Months Minijuego 2">Months Minijuego 2</span>
               </button>
             </div>
           </section>
-          <section class="topic-group topic-column topic-column-alphabet" data-topic-column="alphabet" aria-labelledby="alphabet-column-title">
-            <h2 class="topic-group-title" id="alphabet-column-title"><span aria-hidden="true">🔤</span> <span data-i18n="Alphabet">Alphabet</span></h2>
+          <section class="topic-group topic-column topic-column-alphabet" data-topic-column="alphabet" aria-label="Alphabet" data-i18n-aria-label="Alphabet">
             <div class="topic-group-cards">
               <button class="topic-button topic-practice-button topic-alphabet" type="button" data-section="alphabet" data-parent-activity="practice:alphabet">
                 <span class="topic-emoji" aria-hidden="true">🔡</span>
-                <span class="topic-label" data-i18n="Explore A–Z">Explore A–Z</span>
-                <span class="practice-column-note" aria-hidden="true" data-i18n="No cuenta para la columna">No cuenta para la columna</span>
+                <span class="topic-label" data-i18n="Práctica">Práctica</span>
               </button>
               <button class="topic-button topic-alphabet" id="alphabet-listen-button" type="button" data-parent-activity="alphabet-listen-and-find">
                 <span class="topic-emoji" aria-hidden="true">👂</span>
-                <span class="topic-label" data-i18n="Listen &amp; Find">Listen &amp; Find</span>
+                <span class="topic-label" data-i18n="Alphabet Minijuego 1">Alphabet Minijuego 1</span>
               </button>
               <button class="topic-button topic-alphabet" id="alphabet-letter-blaster-button" type="button" data-parent-activity="alphabet-letter-blaster">
                 <span class="topic-emoji" aria-hidden="true">💥</span>
-                <span class="topic-label" data-i18n="Letter Blaster">Letter Blaster</span>
+                <span class="topic-label" data-i18n="Alphabet Minijuego 2">Alphabet Minijuego 2</span>
+              </button>
+            </div>
+          </section>
+          <section class="topic-group topic-column topic-column-numbers" data-topic-column="numbers" aria-label="Numbers" data-i18n-aria-label="Numbers">
+            <div class="topic-group-cards">
+              <button class="topic-button topic-practice-button topic-numbers" type="button" data-section="numbers" data-parent-activity="practice:numbers">
+                <span class="topic-emoji" aria-hidden="true">1️⃣</span>
+                <span class="topic-label" data-i18n="Práctica">Práctica</span>
+              </button>
+              <button class="topic-button topic-numbers" id="numbers-place-button" type="button" data-parent-activity="numbers-place-the-number">
+                <span class="topic-emoji" aria-hidden="true">🔊</span>
+                <span class="topic-label" data-i18n="Numbers Minijuego 1">Numbers Minijuego 1</span>
+              </button>
+              <button class="topic-button topic-numbers" id="numbers-match-button" type="button" data-parent-activity="numbers-match">
+                <span class="topic-emoji" aria-hidden="true">🧩</span>
+                <span class="topic-label" data-i18n="Numbers Minijuego 2">Numbers Minijuego 2</span>
               </button>
             </div>
           </section>
         </div>
-        <section class="topic-group asteroid-group" aria-label="Asteroids · Gran Juego" data-i18n-aria-label="Asteroids · Gran Juego">
+        <section class="topic-group asteroid-group" aria-label="Asteroids" data-i18n-aria-label="Asteroids">
           <div class="asteroid-launch-row">
             <div class="asteroid-fuel-system" id="asteroid-fuel-system">
               <span class="asteroid-fuel-caption" data-i18n="FUEL">FUEL</span>
@@ -164,7 +170,7 @@
             <span class="asteroid-fuel-hose" aria-hidden="true"></span>
             <button class="topic-button topic-asteroid" id="asteroid-game-button" type="button">
               <span class="topic-emoji" aria-hidden="true">☄️</span>
-              <span class="topic-label" id="asteroid-game-button-label" data-i18n="Asteroids · Gran Juego">Asteroids · Gran Juego</span>
+              <span class="topic-label" id="asteroid-game-button-label" data-i18n="Asteroids">Asteroids</span>
             </button>
           </div>
         </section>
@@ -172,8 +178,6 @@
       </nav>
       <p class="dashboard-music-status" id="dashboard-music-status" role="status" aria-live="polite" hidden></p>
       <p class="practice-required-status" id="practice-required-status" role="status" aria-live="polite" hidden></p>
-      <p class="home-tip" data-i18n="Tap any card to hear the word">Tap any card to hear the word</p>
-      <p class="home-motivation" data-i18n="Completa las misiones y gana minutos libres de diversión.">Completa las misiones y gana minutos libres de diversión.</p>
     </section>
 
     <section class="page section-page" id="section-page" hidden aria-live="polite">
@@ -189,7 +193,7 @@
     <section class="page backpack-game-page" id="backpack-game-page" hidden aria-labelledby="backpack-game-title">
       <div class="section-heading">
         <p class="eyebrow" data-i18n="DRAG AND CLASSIFY">DRAG AND CLASSIFY</p>
-        <h1 id="backpack-game-title" data-i18n="Backpack or Ball">Backpack or Ball</h1>
+        <h1 id="backpack-game-title" data-i18n="Days Minijuego 1">Days Minijuego 1</h1>
         <p class="backpack-game-instructions" data-i18n="Escucha el día. Elige School o Weekend.">Escucha el día. Elige School o Weekend.</p>
         <p class="backpack-game-progress" id="backpack-game-progress" aria-live="polite"></p>
       </div>
@@ -203,11 +207,11 @@
         <div class="backpack-drop-zones" aria-label="Sort the day" data-i18n-aria-label="Sort the day">
           <button class="backpack-drop-zone backpack-school-zone" type="button" data-category="school">
             <strong>🎒 School</strong>
-            <small data-i18n="Lunes a viernes">Lunes a viernes</small>
+            <small data-i18n="día de escuela">día de escuela</small>
           </button>
           <button class="backpack-drop-zone backpack-weekend-zone" type="button" data-category="weekend">
             <strong>⚽ Weekend</strong>
-            <small data-i18n="Sábado y domingo">Sábado y domingo</small>
+            <small data-i18n="Fin de semana">Fin de semana</small>
           </button>
         </div>
       </div>
@@ -216,7 +220,7 @@
     <section class="page clock-scanner-page" id="clock-scanner-page" hidden aria-labelledby="clock-scanner-title">
       <div class="section-heading">
         <p class="eyebrow" data-i18n="LISTEN AND CHOOSE">LISTEN AND CHOOSE</p>
-        <h1 id="clock-scanner-title" data-i18n="The Clock Scanner">The Clock Scanner</h1>
+        <h1 id="clock-scanner-title" data-i18n="Greetings Minijuego 2">Greetings Minijuego 2</h1>
         <p class="clock-scanner-instructions" data-i18n="Look at the time and see if someone is arriving or leaving. Choose the right greeting.">Look at the time and see if someone is arriving or leaving. Choose the right greeting.</p>
         <p class="clock-scanner-progress" id="clock-scanner-progress" aria-live="polite"></p>
       </div>
@@ -244,7 +248,7 @@
     <section class="page seasons-elevator-page" id="seasons-elevator-page" hidden aria-labelledby="seasons-elevator-title">
       <div class="section-heading">
         <p class="eyebrow" data-i18n="DRAG AND SORT">DRAG AND SORT</p>
-        <h1 id="seasons-elevator-title" data-i18n="The Seasons Elevator">The Seasons Elevator</h1>
+        <h1 id="seasons-elevator-title" data-i18n="Months Minijuego 1">Months Minijuego 1</h1>
         <p class="seasons-elevator-instructions" data-i18n="Tap 📅 to listen, then send each month to its season.">Tap 📅 to listen, then send each month to its season.</p>
         <p class="seasons-elevator-progress" id="seasons-elevator-progress" aria-live="polite"></p>
       </div>
@@ -291,7 +295,7 @@
     <section class="page alphabet-game-page" id="alphabet-game-page" hidden aria-labelledby="alphabet-game-title">
       <div class="section-heading">
         <p class="eyebrow" data-i18n="ALPHABET CHALLENGE">ALPHABET CHALLENGE</p>
-        <h1 id="alphabet-game-title" tabindex="-1" data-i18n="Listen &amp; Find">Listen &amp; Find</h1>
+        <h1 id="alphabet-game-title" tabindex="-1" data-i18n="Alphabet Minijuego 1">Alphabet Minijuego 1</h1>
         <p class="alphabet-game-progress" id="alphabet-game-progress" aria-live="polite"></p>
       </div>
       <div class="alphabet-game-board">
@@ -327,6 +331,38 @@
           <span class="word-position" id="word-position"></span>
           <button class="nav-word-button" id="next-word" type="button"><span data-i18n="Next">Next</span> <span aria-hidden="true">→</span></button>
         </div>
+        <div class="number-keypad" id="number-keypad" hidden>
+          <div class="number-keypad-main">
+            <p class="number-keypad-title" data-i18n="Marcador numérico">Marcador numérico</p>
+            <div class="number-keypad-display" id="number-keypad-display" aria-live="polite">—</div>
+            <div class="number-keypad-grid" id="number-keypad-grid" aria-label="Number digits" data-i18n-aria-label="Number digits">
+              <button type="button" data-number-digit="1">1</button>
+              <button type="button" data-number-digit="2">2</button>
+              <button type="button" data-number-digit="3">3</button>
+              <button type="button" data-number-digit="4">4</button>
+              <button type="button" data-number-digit="5">5</button>
+              <button type="button" data-number-digit="6">6</button>
+              <button type="button" data-number-digit="7">7</button>
+              <button type="button" data-number-digit="8">8</button>
+              <button type="button" data-number-digit="9">9</button>
+              <button type="button" data-number-digit="0" class="number-keypad-zero">0</button>
+            </div>
+            <div class="number-keypad-actions">
+              <button class="number-keypad-delete" id="number-keypad-delete" type="button" hidden>
+                <span aria-hidden="true">⌫</span>
+                <span data-i18n="Delete">Delete</span>
+              </button>
+              <button class="number-keypad-listen" id="number-keypad-listen" type="button" hidden>
+                <span aria-hidden="true">🔊</span>
+                <span data-i18n="Listen">Listen</span>
+              </button>
+            </div>
+          </div>
+          <aside class="number-keypad-history" aria-label="Recent numbers" data-i18n-aria-label="Recent numbers">
+            <p class="number-keypad-history-title" data-i18n="Recent numbers">Recent numbers</p>
+            <div class="number-keypad-history-list" id="number-keypad-history-list" aria-live="polite"></div>
+          </aside>
+        </div>
       </div>
     </section>
 
@@ -348,15 +384,24 @@
         <p class="eyebrow" data-i18n="ELIGE TU MODO">ELIGE TU MODO</p>
         <h2 id="game-mode-title"></h2>
         <div class="game-mode-guide" id="game-mode-guide" hidden></div>
-        <button class="game-mode-button" id="normal-game-mode" type="button">
-          <strong data-i18n="Fácil">Fácil</strong><span data-i18n="En orden · con pistas">En orden · con pistas</span>
+        <p class="number-level-redirect-status" id="number-level-redirect-status" role="status" aria-live="polite" hidden></p>
+        <button class="game-mode-button easy-game-mode" id="normal-game-mode" type="button">
+          <span class="mode-reward-float" id="easy-mode-reward">
+            <span class="minutes-logo" aria-hidden="true">⏱️</span><strong id="easy-mode-reward-value">+3 min</strong>
+          </span>
+          <strong data-i18n="Fácil">Fácil</strong><span id="easy-mode-detail" data-i18n="Con pistas">Con pistas</span>
         </button>
         <button class="game-mode-button random-game-mode" id="random-game-mode" type="button">
-          <span class="mode-reward-float" aria-hidden="true"><span class="minutes-logo">⏱️</span><strong>+</strong></span>
-          <strong data-i18n="Normal">Normal</strong><span data-i18n="Orden variado · recompensa doble">Orden variado · recompensa doble</span>
+          <span class="mode-reward-float" id="normal-mode-reward">
+            <span class="minutes-logo" aria-hidden="true">⏱️</span><strong id="normal-mode-reward-value">+6 min</strong>
+          </span>
+          <strong data-i18n="Normal">Normal</strong><span id="normal-mode-detail" data-i18n="Orden variado">Orden variado</span>
         </button>
         <button class="game-mode-button hard-game-mode" id="hard-game-mode" type="button" hidden>
-          <strong data-i18n="Difícil">Difícil</strong><span data-i18n="Sin pista inicial · escucha con atención">Sin pista inicial · escucha con atención</span>
+          <span class="mode-reward-float" id="hard-mode-reward">
+            <span class="minutes-logo" aria-hidden="true">⏱️</span><strong id="hard-mode-reward-value">+9 min</strong>
+          </span>
+          <strong data-i18n="Difícil">Difícil</strong><span id="hard-mode-detail" data-i18n="Sin pista">Sin pista</span>
         </button>
       </div>
     </section>
@@ -370,10 +415,11 @@
         <div class="asteroid-challenge-options" id="asteroid-challenge-options"></div>
         <button class="game-mode-button asteroid-spend-minute" id="asteroid-spend-minute" type="button" hidden>
           <span class="asteroid-minute-price" aria-hidden="true">
-            <span class="minutes-logo">⏱️</span><strong class="asteroid-minute-cost">−5</strong>
+            <span class="minutes-logo">⏱️</span><strong class="asteroid-minute-cost">−5 min</strong>
           </span>
           <span class="asteroid-minute-copy">
-            <strong id="asteroid-spend-reward">+1 min</strong>
+            <strong><span class="asteroid-ship-icon" aria-hidden="true">🚀</span><span id="asteroid-spend-reward">+1 min</span></strong>
+            <small class="asteroid-spend-stock" id="asteroid-spend-stock" data-i18n="Stock actual: 0 min">Stock actual: 0 min</small>
             <small id="asteroid-spend-action" data-i18n="Continuar">Continuar</small>
           </span>
         </button>
@@ -439,7 +485,7 @@
         <button class="result-close" id="close-parent-settings" type="button" aria-label="Cerrar" data-i18n-aria-label="Cerrar">×</button>
         <p class="eyebrow" data-i18n="Controles para la familia">Controles para la familia</p>
         <h2 id="parent-settings-title" data-i18n="Papá / Mamá">Papá / Mamá</h2>
-        <p class="parent-settings-help" data-i18n="Elige los temas de estudio que estarán disponibles. Cada tema incluye automáticamente sus dos juegos asociados.">Elige los temas de estudio que estarán disponibles. Cada tema incluye automáticamente sus dos juegos asociados.</p>
+        <p class="parent-settings-help" data-i18n="Elige los temas de estudio que estarán disponibles. Numbers comienza con 1–20, continúa con decenas y centenas y termina con combinaciones.">Elige los temas de estudio que estarán disponibles. Numbers comienza con 1–20, continúa con decenas y centenas y termina con combinaciones.</p>
         <div class="parent-settings-options" id="parent-settings-options"></div>
         <fieldset class="parent-settings-count">
           <legend data-i18n="¿Cuántos temas quieres que practique antes de llegar al juego de Asteroids / nave?">¿Cuántos temas quieres que practique antes de llegar al juego de Asteroids / nave?</legend>
@@ -452,15 +498,15 @@
     </section>
   </main>
 
-  <script src="js/data.js"></script>
-  <script src="js/rewards-config.js"></script>
-  <script src="js/rewards.js"></script>
-  <script src="js/backpack-ball.js"></script>
-  <script src="js/clock-scanner.js"></script>
-  <script src="js/seasons-elevator.js"></script>
-  <script src="js/missing-data.js"></script>
-  <script src="js/alphabet-games.js"></script>
+  <script src="js/data.js?v=1.3.1"></script>
+  <script src="js/rewards-config.js?v=1.3.1"></script>
+  <script src="js/rewards.js?v=1.3.1"></script>
+  <script src="js/backpack-ball.js?v=1.3.1"></script>
+  <script src="js/clock-scanner.js?v=1.3.1"></script>
+  <script src="js/seasons-elevator.js?v=1.3.1"></script>
+  <script src="js/missing-data.js?v=1.3.1"></script>
+  <script src="js/alphabet-games.js?v=1.3.1"></script>
   <script src="js/asteroid-game.js?v=1.1.0"></script>
-  <script src="js/app.js?v=1.2.0"></script>
+  <script src="js/app.js?v=1.3.1"></script>
 </body>
 </html>

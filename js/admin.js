@@ -1,5 +1,9 @@
 // Herramienta temporal para grabar audio y guardar los recursos de cada palabra.
 (() => {
+  const audioVoiceMarginBeforeMs = 120;
+  const audioVoiceMarginAfterMs = 160;
+  const audioFadeInMs = 12;
+  const audioFadeOutMs = 16;
   const gameCatalog = window.EnglishTimeGameCatalog;
   const categories = gameCatalog.topics
     .filter((topic) => topic.adminResourceLabel)
@@ -40,6 +44,11 @@
   };
   const saveImageButton = document.getElementById("save-image");
   const saveAudioButton = document.getElementById("save-audio");
+  const saveAudioNextButton = document.getElementById("save-audio-next");
+  const numberJumpControls = document.getElementById("number-jump-controls");
+  const numberJumpInput = document.getElementById("number-jump-input");
+  const numberJumpButton = document.getElementById("number-jump-button");
+  const categoryJump = document.getElementById("category-jump");
   const feedbackItems = [...document.querySelectorAll(".feedback-item")];
   const gameRewardsList = document.getElementById("game-rewards-list");
   const defaultRewardMinutes = document.getElementById("default-reward-minutes");
@@ -244,22 +253,56 @@
 
   function normalizeBuffer(buffer) {
     let peak = 0;
+    let sumSquares = 0;
+    let sampleCount = 0;
     for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
       const samples = buffer.getChannelData(channel);
       for (let index = 0; index < samples.length; index += 1) {
-        peak = Math.max(peak, Math.abs(samples[index]));
+        const amplitude = Math.abs(samples[index]);
+        peak = Math.max(peak, amplitude);
+        sumSquares += samples[index] * samples[index];
+        sampleCount += 1;
       }
     }
     if (peak === 0) {
       return;
     }
 
-    const targetPeak = Math.pow(10, -1 / 20);
-    const gain = Math.min(targetPeak / peak, 4);
+    const rms = sampleCount ? Math.sqrt(sumSquares / sampleCount) : 0;
+    const targetRms = Math.pow(10, -18 / 20);
+    const targetPeak = Math.pow(10, -3 / 20);
+    const rmsGain = rms > 0 ? targetRms / rms : 1;
+    const gain = Math.min(rmsGain, targetPeak / peak, 4);
     for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
       const samples = buffer.getChannelData(channel);
       for (let index = 0; index < samples.length; index += 1) {
         samples[index] = Math.max(-1, Math.min(1, samples[index] * gain));
+      }
+    }
+  }
+
+  function applyMicroFades(buffer) {
+    const fadeInFrames = Math.min(
+      buffer.length,
+      Math.max(1, Math.floor(buffer.sampleRate * audioFadeInMs / 1000))
+    );
+    const fadeOutFrames = Math.min(
+      buffer.length,
+      Math.max(1, Math.floor(buffer.sampleRate * audioFadeOutMs / 1000))
+    );
+    for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+      const samples = buffer.getChannelData(channel);
+      for (let index = 0; index < buffer.length; index += 1) {
+        let gain = 1;
+        if (index < fadeInFrames) {
+          gain = fadeInFrames === 1 ? 1 : index / (fadeInFrames - 1);
+        }
+        const fromEnd = buffer.length - 1 - index;
+        if (fromEnd < fadeOutFrames) {
+          const outGain = fadeOutFrames === 1 ? 1 : fromEnd / (fadeOutFrames - 1);
+          gain = Math.min(gain, outGain);
+        }
+        samples[index] *= gain;
       }
     }
   }
@@ -318,7 +361,10 @@
     }
 
     normalizeBuffer(cleaned);
-    notes.push("volumen nivelado con ganancia limitada");
+    applyMicroFades(cleaned);
+    notes.push(
+      `colchón de borde ${audioVoiceMarginBeforeMs}/${audioVoiceMarginAfterMs} ms, volumen nivelado y bordes suavizados`
+    );
     return {
       buffer: cleaned,
       note: notes.join(", ")
@@ -365,21 +411,33 @@
     const context = new AudioContext();
     try {
       const decoded = await context.decodeAudioData(await blob.arrayBuffer());
-      const frameSize = Math.max(1, Math.floor(decoded.sampleRate * 0.01));
-      const threshold = 0.006;
+      const frameSize = Math.max(1, Math.floor(decoded.sampleRate * 0.005));
       let firstActive = -1;
       let lastActive = -1;
+      let peak = 0;
+      for (let channel = 0; channel < decoded.numberOfChannels; channel += 1) {
+        const samples = decoded.getChannelData(channel);
+        for (let index = 0; index < decoded.length; index += 1) {
+          peak = Math.max(peak, Math.abs(samples[index]));
+        }
+      }
+      if (peak < 0.001) {
+        throw new Error("No se detectó voz; comprueba el micrófono e inténtalo otra vez.");
+      }
+      const threshold = Math.max(0.0025, Math.min(0.012, peak * 0.045));
       for (let frame = 0; frame < decoded.length; frame += frameSize) {
         const end = Math.min(decoded.length, frame + frameSize);
-        let energy = 0;
+        let sumSquares = 0;
+        let sampleCount = 0;
         for (let sample = frame; sample < end; sample += 1) {
-          let peak = 0;
+          let framePeak = 0;
           for (let channel = 0; channel < decoded.numberOfChannels; channel += 1) {
-            peak = Math.max(peak, Math.abs(decoded.getChannelData(channel)[sample]));
+            framePeak = Math.max(framePeak, Math.abs(decoded.getChannelData(channel)[sample]));
           }
-          energy += peak * peak;
+          sumSquares += framePeak * framePeak;
+          sampleCount += 1;
         }
-        if (Math.sqrt(energy / (end - frame)) >= threshold) {
+        if (Math.sqrt(sumSquares / Math.max(1, sampleCount)) >= threshold) {
           if (firstActive < 0) firstActive = frame;
           lastActive = end;
         }
@@ -388,9 +446,10 @@
         throw new Error("No se detectó voz; comprueba el micrófono e inténtalo otra vez.");
       }
 
-      const margin = Math.floor(decoded.sampleRate * 0.1);
-      const start = Math.max(0, firstActive - margin);
-      const end = Math.min(decoded.length, lastActive + margin);
+      const marginBefore = Math.floor(decoded.sampleRate * audioVoiceMarginBeforeMs / 1000);
+      const marginAfter = Math.floor(decoded.sampleRate * audioVoiceMarginAfterMs / 1000);
+      const start = Math.max(0, firstActive - marginBefore);
+      const end = Math.min(decoded.length, lastActive + marginAfter);
       const trimmed = context.createBuffer(decoded.numberOfChannels, end - start, decoded.sampleRate);
       for (let channel = 0; channel < decoded.numberOfChannels; channel += 1) {
         trimmed.getChannelData(channel).set(decoded.getChannelData(channel).subarray(start, end));
@@ -505,6 +564,54 @@
       directory = await directory.getDirectoryHandle(segment, { create: Boolean(createFolders) });
     }
     return directory.getFileHandle(filename, { create: Boolean(createFolders) });
+  }
+
+  function backupCategoryForPath(path) {
+    const segments = path.split("/");
+    if (segments[1] === "numbers") return "numbers";
+    if (segments[1] === "letters") return "letters";
+    if (segments[1] === "feedback") return "feedback";
+    if (segments[1] === "asteroid") return "asteroid";
+    const item = items.find((candidate) => candidate.audio === path);
+    if (!item) return "words";
+    if (item.category === "Greetings") return "greetings";
+    if (item.category === "Days of the week") return "days";
+    if (item.category === "Months") return "months";
+    if (item.category === "Alphabet") return "letters";
+    if (item.category === "Numbers") return "numbers";
+    return "words";
+  }
+
+  async function backupExistingProjectAudio(path) {
+    if (!projectDirectory || !path.startsWith("audio/")) {
+      return false;
+    }
+    let activeHandle;
+    try {
+      activeHandle = await getProjectFile(path, false);
+    } catch (error) {
+      if (error.name === "NotFoundError") return false;
+      throw error;
+    }
+    const filename = path.split("/").pop();
+    const backupPath = `audio/backup/${backupCategoryForPath(path)}/${filename}`;
+    try {
+      await getProjectFile(backupPath, false);
+      return true;
+    } catch (error) {
+      if (error.name !== "NotFoundError") {
+        throw error;
+      }
+    }
+    const activeFile = await activeHandle.getFile();
+    const backupHandle = await getProjectFile(backupPath, true);
+    const writable = await backupHandle.createWritable();
+    try {
+      await writable.write(activeFile);
+    } finally {
+      await writable.close();
+    }
+    return true;
   }
 
   async function checkStoredFile(path, onFound, onMissing) {
@@ -1134,25 +1241,31 @@
   async function checkCurrentFiles() {
     const item = items[currentIndex];
     if (!projectDirectory) {
-      imageStatus.textContent = "Elige la carpeta del proyecto para comprobarlo";
+      imageStatus.textContent = item.imagen
+        ? "Elige la carpeta del proyecto para comprobarlo"
+        : "No requiere imagen";
       audioStatus.textContent = `Ruta del audio: ${item.audio}`;
       return;
     }
 
-    imageStatus.textContent = "Comprobando…";
+    imageStatus.textContent = item.imagen ? "Comprobando…" : "No requiere imagen";
     audioStatus.textContent = "Comprobando…";
     wordAudioExists = false;
     try {
-      await checkStoredFile(item.imagen, (file) => {
-        if (items[currentIndex] === item) {
-          setImagePreview(file);
-          imageStatus.textContent = "Imagen guardada";
-        }
-      }, () => {
-        if (items[currentIndex] === item) {
-          imageStatus.textContent = "Falta la imagen";
-        }
-      });
+      if (item.imagen) {
+        await checkStoredFile(item.imagen, (file) => {
+          if (items[currentIndex] === item) {
+            setImagePreview(file);
+            imageStatus.textContent = "Imagen guardada";
+          }
+        }, () => {
+          if (items[currentIndex] === item) {
+            imageStatus.textContent = "Falta la imagen";
+          }
+        });
+      } else {
+        clearImagePreview();
+      }
       await checkStoredFile(item.audio, (file) => {
         if (items[currentIndex] === item) {
           wordAudioExists = true;
@@ -1208,17 +1321,27 @@
     imageInput.value = "";
     saveImageButton.disabled = true;
     saveAudioButton.disabled = true;
+    if (saveAudioNextButton) saveAudioNextButton.disabled = true;
     downloadAudioButton.disabled = true;
     clearImagePreview();
     clearAudioPreview();
 
     const item = items[currentIndex];
+    const isNumber = item.category === "Numbers";
+    const imageField = document.querySelector(".image-field");
+    if (imageField) imageField.hidden = isNumber;
+    if (numberJumpControls) numberJumpControls.hidden = !isNumber;
+    if (numberJumpInput && isNumber) numberJumpInput.value = String(item.value);
     categoryName.textContent = item.category;
+    if (categoryJump) {
+      const categoryKey = categories.find((category) => category.label === item.category)?.key || "";
+      categoryJump.value = categoryKey;
+    }
     progressLabel.textContent = `${currentIndex + 1} / ${items.length}`;
     progressFill.style.width = `${((currentIndex + 1) / items.length) * 100}%`;
     wordName.textContent = item.texto;
-    wordTranslation.textContent = item.es;
-    imageFilename.textContent = item.imagen;
+    wordTranslation.textContent = `${item.es} · ${item.pt}`;
+    imageFilename.textContent = isNumber ? "Sin imagen" : item.imagen;
     audioFilename.textContent = item.audio;
     document.getElementById("previous-item").disabled = currentIndex === 0;
     document.getElementById("next-item").disabled = currentIndex === items.length - 1;
@@ -1254,6 +1377,7 @@
       recordedAudio = file;
       setAudioPreview(file);
       saveAudioButton.disabled = false;
+      if (saveAudioNextButton) saveAudioNextButton.disabled = false;
       downloadAudioButton.disabled = false;
       audioStatus.textContent = wordAudioExists
         ? `Procesada (${note}); grabación en sesión. El audio activo ${items[currentIndex].audio} no se ha modificado.`
@@ -1301,6 +1425,9 @@
       return false;
     }
 
+    if (path.startsWith("audio/")) {
+      await backupExistingProjectAudio(path);
+    }
     const file = await getProjectFile(path, true);
     const writable = await file.createWritable();
     await writable.write(blob);
@@ -1353,10 +1480,11 @@
 
   async function saveRecordedAudio() {
     if (!recordedAudio) {
-      return;
+      return false;
     }
 
     saveAudioButton.disabled = true;
+    if (saveAudioNextButton) saveAudioNextButton.disabled = true;
     try {
       const path = items[currentIndex].audio;
       if (projectDirectory) {
@@ -1373,7 +1501,8 @@
       }
       if (wordAudioExists && !window.confirm(`Ya existe un audio activo en ${path}. ¿Quieres reemplazarlo?`)) {
         saveAudioButton.disabled = false;
-        return;
+        if (saveAudioNextButton) saveAudioNextButton.disabled = false;
+        return false;
       }
       const savedDirectly = await saveFile(path, recordedAudio);
       if (savedDirectly) {
@@ -1384,9 +1513,14 @@
         audioStatus.textContent = `Descarga creada; el archivo activo no cambió. Mueve ${path.split("/").pop()} a ${path}.`;
         showMessage(`Descargado como ${path.split("/").pop()}; muévelo a ${path}.`, false);
       }
+      saveAudioButton.disabled = false;
+      if (saveAudioNextButton) saveAudioNextButton.disabled = false;
+      return true;
     } catch (error) {
       showMessage(`No se pudo guardar el audio: ${error.message}`, true);
       saveAudioButton.disabled = false;
+      if (saveAudioNextButton) saveAudioNextButton.disabled = false;
+      return false;
     }
   }
 
@@ -1448,6 +1582,9 @@
     if (topicId === "alphabet") {
       return "Letra y palabra visual de ejemplo";
     }
+    if (topicId === "numbers") {
+      return "Orden numérico del 1 al 1000 y pronunciación inglesa";
+    }
     return "Conexiones entre temas";
   }
 
@@ -1464,7 +1601,9 @@
       const count = document.createElement("strong");
       count.textContent = String(topic.items.length);
       const countLabel = document.createElement("p");
-      countLabel.textContent = topic.id === "alphabet" ? "letras disponibles" : "palabras disponibles";
+      countLabel.textContent = topic.id === "alphabet"
+        ? "letras disponibles"
+        : topic.id === "numbers" ? "números disponibles" : "palabras disponibles";
       const examples = document.createElement("ul");
       topic.items.slice(0, 6).forEach((item) => {
         const example = document.createElement("li");
@@ -1533,6 +1672,9 @@
       const letter = item.text.toLowerCase();
       const example = item.metadata.example || "";
       return `- ${item.text} (id: ${item.id}; example: ${example}; audio: audio/letters/${letter}.webm; sin traducción propia ni imagen nueva)`;
+    }
+    if (item.topicId === "numbers") {
+      return `- ${item.text} (id: ${item.id}; ES: ${item.es}; PT: ${item.pt}; image: sin imagen nueva; audio: ${item.audio})`;
     }
     const es = item.es || "sin traducción ES registrada";
     const pt = item.pt || "sem tradução PT registrada";
@@ -1726,6 +1868,82 @@ Verificación final:
       renderItem();
     }
   });
+  if (categoryJump) {
+    categoryJump.replaceChildren();
+    categories.forEach((category) => {
+      const option = document.createElement("option");
+      option.value = category.key;
+      option.textContent = category.label;
+      categoryJump.append(option);
+    });
+    categoryJump.addEventListener("change", () => {
+      const category = categories.find((candidate) => candidate.key === categoryJump.value);
+      if (!category) {
+        return;
+      }
+      const nextIndex = items.findIndex((item) => item.category === category.label);
+      if (nextIndex >= 0) {
+        currentIndex = nextIndex;
+        renderItem();
+      }
+    });
+  }
+  if (numberJumpButton) {
+    numberJumpButton.addEventListener("click", () => {
+      const value = Number(numberJumpInput.value);
+      if (!Number.isInteger(value) || value < 1 || value > 1000) {
+        showMessage("Escribe un número entre 1 y 1000.", true);
+        numberJumpInput.focus();
+        return;
+      }
+      const nextIndex = items.findIndex((item) => item.category === "Numbers" && item.value === value);
+      if (nextIndex >= 0) {
+        currentIndex = nextIndex;
+        renderItem();
+      }
+    });
+  }
+  if (numberJumpInput) {
+    numberJumpInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        numberJumpButton.click();
+      }
+    });
+  }
+  if (saveAudioNextButton) {
+    saveAudioNextButton.addEventListener("click", async () => {
+      if (!recordedAudio) {
+        showMessage("Graba o selecciona el audio antes de usar Guardar y siguiente.", true);
+        return;
+      }
+      saveAudioNextButton.disabled = true;
+      const saved = await saveRecordedAudio();
+      if (saved && currentIndex < items.length - 1) {
+        currentIndex += 1;
+        renderItem();
+      }
+    });
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.target instanceof HTMLInputElement
+      || event.target instanceof HTMLTextAreaElement
+      || event.target instanceof HTMLSelectElement
+      || event.altKey
+      || event.ctrlKey
+      || event.metaKey) {
+      return;
+    }
+    if (event.key === "ArrowLeft" && currentIndex > 0) {
+      event.preventDefault();
+      currentIndex -= 1;
+      renderItem();
+    } else if (event.key === "ArrowRight" && currentIndex < items.length - 1) {
+      event.preventDefault();
+      currentIndex += 1;
+      renderItem();
+    }
+  });
   populatePromptResourceTopics();
   renderResourceInventory();
   updatePromptPoolSummary();
@@ -1761,8 +1979,9 @@ Verificación final:
     const error = event.detail && event.detail.error;
     showMessage(`No se pudo acceder a los ajustes persistentes: ${error ? error.message : "error de almacenamiento"}`, true);
   });
+  const numberCount = WORDS.numbers ? WORDS.numbers.length : 0;
   document.getElementById("word-resource-count").textContent =
-    `${items.length} palabras · imagen y pronunciación`;
+    `${items.length} recursos · ${numberCount} números · imagen y pronunciación`;
   initializeFeedback();
   renderRewardSettings();
   renderAsteroidSettings();

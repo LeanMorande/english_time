@@ -1,6 +1,144 @@
 // "texto" is the English practice stimulus; es/pt are optional meaning hints.
 // Contenido editable: para agregar una palabra, añade un objeto a la lista correspondiente.
 // Las rutas de imagen y audio son relativas a index.html.
+const numberEnglishTens = [
+  "", "", "Twenty", "Thirty", "Forty", "Fifty",
+  "Sixty", "Seventy", "Eighty", "Ninety"
+];
+const numberEnglishHundreds = {
+  200: "Two hundred",
+  300: "Three hundred",
+  400: "Four hundred",
+  500: "Five hundred",
+  600: "Six hundred",
+  700: "Seven hundred",
+  800: "Eight hundred",
+  900: "Nine hundred"
+};
+const numberEnglishUnderTwenty = [
+  "Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven",
+  "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen",
+  "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"
+];
+
+function numberEnglishName(value) {
+  if (value === 100) return "One hundred";
+  if (value === 1000) return "One thousand";
+  if (Object.prototype.hasOwnProperty.call(numberEnglishHundreds, value)) {
+    return numberEnglishHundreds[value];
+  }
+  if (value > 100 && value < 1000) {
+    const hundreds = Math.floor(value / 100) * 100;
+    const remainder = value % 100;
+    if (remainder === 0) {
+      return numberEnglishHundreds[hundreds] || "One hundred";
+    }
+    const hundredName = hundreds === 100
+      ? "One hundred"
+      : numberEnglishHundreds[hundreds];
+    return `${hundredName} ${numberEnglishName(remainder).toLowerCase()}`;
+  }
+  if (value < 20) return numberEnglishUnderTwenty[value];
+  const tens = Math.floor(value / 10);
+  const ones = value % 10;
+  return ones ? `${numberEnglishTens[tens]}-${numberEnglishUnderTwenty[ones].toLowerCase()}` : numberEnglishTens[tens];
+}
+
+const numberSpanishTens = [
+  "", "", "Veinte", "Treinta", "Cuarenta", "Cincuenta",
+  "Sesenta", "Setenta", "Ochenta", "Noventa"
+];
+const numberSpanishUnderTwenty = [
+  "Cero", "Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete",
+  "Ocho", "Nueve", "Diez", "Once", "Doce", "Trece",
+  "Catorce", "Quince", "Dieciséis", "Diecisiete", "Dieciocho", "Diecinueve"
+];
+const numberSpanishTwenty = [
+  "Veinte", "Veintiuno", "Veintidós", "Veintitrés", "Veinticuatro",
+  "Veinticinco", "Veintiséis", "Veintisiete", "Veintiocho", "Veintinueve"
+];
+const numberSpanishHundreds = {
+  200: "Doscientos",
+  300: "Trescientos",
+  400: "Cuatrocientos",
+  500: "Quinientos",
+  600: "Seiscientos",
+  700: "Setecientos",
+  800: "Ochocientos",
+  900: "Novecientos"
+};
+
+function numberSpanishName(value) {
+  if (value === 100) return "Cien";
+  if (value === 1000) return "Mil";
+  if (Object.prototype.hasOwnProperty.call(numberSpanishHundreds, value)) {
+    return numberSpanishHundreds[value];
+  }
+  if (value > 100 && value < 1000) {
+    const hundreds = Math.floor(value / 100) * 100;
+    const remainder = value % 100;
+    if (remainder === 0) {
+      return numberSpanishHundreds[hundreds] || "Cien";
+    }
+    const hundredName = hundreds === 100
+      ? "Ciento"
+      : numberSpanishHundreds[hundreds];
+    return `${hundredName} ${numberSpanishName(remainder).toLowerCase()}`;
+  }
+  if (value < 20) return numberSpanishUnderTwenty[value];
+  if (value < 30) return numberSpanishTwenty[value - 20];
+  const tens = Math.floor(value / 10);
+  const ones = value % 10;
+  return ones
+    ? `${numberSpanishTens[tens]} y ${numberSpanishUnderTwenty[ones].toLowerCase()}`
+    : numberSpanishTens[tens];
+}
+
+const numberPortugueseTens = [
+  "", "", "Vinte", "Trinta", "Quarenta", "Cinquenta",
+  "Sessenta", "Setenta", "Oitenta", "Noventa"
+];
+const numberPortugueseUnderTwenty = [
+  "Zero", "Um", "Dois", "Três", "Quatro", "Cinco", "Seis", "Sete",
+  "Oito", "Nove", "Dez", "Onze", "Doze", "Treze",
+  "Catorze", "Quinze", "Dezasseis", "Dezassete", "Dezoito", "Dezanove"
+];
+const numberPortugueseHundreds = {
+  200: "Duzentos",
+  300: "Trezentos",
+  400: "Quatrocentos",
+  500: "Quinhentos",
+  600: "Seiscentos",
+  700: "Setecentos",
+  800: "Oitocentos",
+  900: "Novecentos"
+};
+
+function numberPortugueseName(value) {
+  if (value === 100) return "Cem";
+  if (value === 1000) return "Mil";
+  if (Object.prototype.hasOwnProperty.call(numberPortugueseHundreds, value)) {
+    return numberPortugueseHundreds[value];
+  }
+  if (value > 100 && value < 1000) {
+    const hundreds = Math.floor(value / 100) * 100;
+    const remainder = value % 100;
+    if (remainder === 0) {
+      return numberPortugueseHundreds[hundreds] || "Cem";
+    }
+    const hundredName = hundreds === 100
+      ? "Cento"
+      : numberPortugueseHundreds[hundreds];
+    return `${hundredName} e ${numberPortugueseName(remainder).toLowerCase()}`;
+  }
+  if (value < 20) return numberPortugueseUnderTwenty[value];
+  const tens = Math.floor(value / 10);
+  const ones = value % 10;
+  return ones
+    ? `${numberPortugueseTens[tens]} e ${numberPortugueseUnderTwenty[ones].toLowerCase()}`
+    : numberPortugueseTens[tens];
+}
+
 const WORDS = {
   // cue y timeOfDay son opcionales y activan las ayudas visuales de Greetings.
   greetings: [
@@ -42,46 +180,82 @@ const WORDS = {
     { id: "december", texto: "December", es: "Diciembre", pt: "Dezembro", position: 12, season: "winter", imagen: "img/december.png", audio: "audio/december.webm" }
   ],
   alphabet: [
-    { id: "letter-a", texto: "A", example: "Apple", exampleIcon: "🍎" },
-    { id: "letter-b", texto: "B", example: "Ball", exampleIcon: "⚽" },
-    { id: "letter-c", texto: "C", example: "Cat", exampleIcon: "🐱" },
-    { id: "letter-d", texto: "D", example: "Dog", exampleIcon: "🐶" },
-    { id: "letter-e", texto: "E", example: "Elephant", exampleIcon: "🐘" },
-    { id: "letter-f", texto: "F", example: "Fish", exampleIcon: "🐟" },
-    { id: "letter-g", texto: "G", example: "Giraffe", exampleIcon: "🦒" },
-    { id: "letter-h", texto: "H", example: "House", exampleIcon: "🏠" },
-    { id: "letter-i", texto: "I", example: "Ice cream", exampleIcon: "🍦" },
-    { id: "letter-j", texto: "J", example: "Juice", exampleIcon: "🧃" },
-    { id: "letter-k", texto: "K", example: "Kite", exampleIcon: "🪁" },
-    { id: "letter-l", texto: "L", example: "Lion", exampleIcon: "🦁" },
-    { id: "letter-m", texto: "M", example: "Moon", exampleIcon: "🌙" },
-    { id: "letter-n", texto: "N", example: "Nest", exampleIcon: "🪺" },
-    { id: "letter-o", texto: "O", example: "Octopus", exampleIcon: "🐙" },
-    { id: "letter-p", texto: "P", example: "Pizza", exampleIcon: "🍕" },
-    { id: "letter-q", texto: "Q", example: "Queen", exampleIcon: "👑" },
-    { id: "letter-r", texto: "R", example: "Robot", exampleIcon: "🤖" },
-    { id: "letter-s", texto: "S", example: "Sun", exampleIcon: "☀️" },
-    { id: "letter-t", texto: "T", example: "Tiger", exampleIcon: "🐯" },
-    { id: "letter-u", texto: "U", example: "Umbrella", exampleIcon: "☂️" },
-    { id: "letter-v", texto: "V", example: "Violin", exampleIcon: "🎻" },
-    { id: "letter-w", texto: "W", example: "Whale", exampleIcon: "🐳" },
-    { id: "letter-x", texto: "X", example: "Xylophone", exampleIcon: "🎼" },
-    { id: "letter-y", texto: "Y", example: "Yo-yo", exampleIcon: "🪀" },
-    { id: "letter-z", texto: "Z", example: "Zebra", exampleIcon: "🦓" }
+    { id: "letter-a", texto: "A", example: "Apple", exampleIcon: "🍎", audio: "audio/letters/a.webm" },
+    { id: "letter-b", texto: "B", example: "Ball", exampleIcon: "⚽", audio: "audio/letters/b.webm" },
+    { id: "letter-c", texto: "C", example: "Cat", exampleIcon: "🐱", audio: "audio/letters/c.webm" },
+    { id: "letter-d", texto: "D", example: "Dog", exampleIcon: "🐶", audio: "audio/letters/d.webm" },
+    { id: "letter-e", texto: "E", example: "Elephant", exampleIcon: "🐘", audio: "audio/letters/e.webm" },
+    { id: "letter-f", texto: "F", example: "Fish", exampleIcon: "🐟", audio: "audio/letters/f.webm" },
+    { id: "letter-g", texto: "G", example: "Giraffe", exampleIcon: "🦒", audio: "audio/letters/g.webm" },
+    { id: "letter-h", texto: "H", example: "House", exampleIcon: "🏠", audio: "audio/letters/h.webm" },
+    { id: "letter-i", texto: "I", example: "Ice cream", exampleIcon: "🍦", audio: "audio/letters/i.webm" },
+    { id: "letter-j", texto: "J", example: "Juice", exampleIcon: "🧃", audio: "audio/letters/j.webm" },
+    { id: "letter-k", texto: "K", example: "Kite", exampleIcon: "🪁", audio: "audio/letters/k.webm" },
+    { id: "letter-l", texto: "L", example: "Lion", exampleIcon: "🦁", audio: "audio/letters/l.webm" },
+    { id: "letter-m", texto: "M", example: "Moon", exampleIcon: "🌙", audio: "audio/letters/m.webm" },
+    { id: "letter-n", texto: "N", example: "Nest", exampleIcon: "🪺", audio: "audio/letters/n.webm" },
+    { id: "letter-o", texto: "O", example: "Octopus", exampleIcon: "🐙", audio: "audio/letters/o.webm" },
+    { id: "letter-p", texto: "P", example: "Pizza", exampleIcon: "🍕", audio: "audio/letters/p.webm" },
+    { id: "letter-q", texto: "Q", example: "Queen", exampleIcon: "👑", audio: "audio/letters/q.webm" },
+    { id: "letter-r", texto: "R", example: "Robot", exampleIcon: "🤖", audio: "audio/letters/r.webm" },
+    { id: "letter-s", texto: "S", example: "Sun", exampleIcon: "☀️", audio: "audio/letters/s.webm" },
+    { id: "letter-t", texto: "T", example: "Tiger", exampleIcon: "🐯", audio: "audio/letters/t.webm" },
+    { id: "letter-u", texto: "U", example: "Umbrella", exampleIcon: "☂️", audio: "audio/letters/u.webm" },
+    { id: "letter-v", texto: "V", example: "Violin", exampleIcon: "🎻", audio: "audio/letters/v.webm" },
+    { id: "letter-w", texto: "W", example: "Whale", exampleIcon: "🐳", audio: "audio/letters/w.webm" },
+    { id: "letter-x", texto: "X", example: "Xylophone", exampleIcon: "🎼", audio: "audio/letters/x.webm" },
+    { id: "letter-y", texto: "Y", example: "Yo-yo", exampleIcon: "🪀", audio: "audio/letters/y.webm" },
+    { id: "letter-z", texto: "Z", example: "Zebra", exampleIcon: "🦓", audio: "audio/letters/z.webm" }
+  ],
+  numbers: [
+    ...Array.from({ length: 100 }, (_, index) => {
+      const value = index + 1;
+      return {
+        id: `number-${value}`,
+        value,
+        texto: numberEnglishName(value),
+        es: numberSpanishName(value),
+        pt: numberPortugueseName(value),
+        audio: `audio/numbers/${value}.webm`
+      };
+    }),
+    ...[105, 240, 333, 408, 840, 200, 300, 400, 500, 600, 700, 800, 900, 999, 1000].map((value) => ({
+      id: `number-${value}`,
+      value,
+      texto: numberEnglishName(value),
+      es: numberSpanishName(value),
+      pt: numberPortugueseName(value),
+      audio: `audio/numbers/${value}.webm`
+    }))
   ]
 };
 
+const englishTimeNumberCatalog = Object.freeze({
+  basic: Object.freeze(Array.from({ length: 20 }, (_, index) => index + 1)),
+  levelTwo: Object.freeze([
+    20, 30, 40, 50, 60, 70, 80, 90,
+    100, 200, 300, 400, 500, 600, 700, 800, 900, 1000
+  ]),
+  hard: Object.freeze([105, 240, 333, 408, 840, 999])
+});
+window.EnglishTimeNumberCatalog = englishTimeNumberCatalog;
+
 /*
  * Contrato interno para temas y minijuegos:
- * - Cada tema se registra una sola vez aquí con su práctica y sus dos juegos.
+ * - Cada tema se registra una sola vez aquí con su práctica y, cuando existen,
+ *   sus juegos asociados.
  * - Los módulos de juego exponen start(mode, variant) y stop(); los resultados
  *   se publican con EnglishTimeRewards.award u offerRetry.
  * - La puntuación, el audio, los errores y los minutos se gestionan mediante
  *   EnglishTimeRewards; no se duplica esa lógica en cada juego.
+ * - El resultado compartido usa english-time:game-outcome con
+ *   won, gameId, minutes, availableMinutes, mode y onRestart.
+ * - Las recompensas usan base = gameMinutes[gameId] o defaultMinutes:
+ *   Fácil/normal = 1x, Normal/random = 2x y Difícil/hard = 3x.
  * - Título, estímulos y respuestas permanecen en inglés. Las ayudas de interfaz
  *   pasan por EnglishTimeApp.translate y se redactan en ES/PT.
- * - Para añadir Numbers u otro tema: registrar WORDS, tema y juegos aquí; luego
- *   conectar una columna y un módulo existentes con el mismo ciclo y helpers.
+ * - Para ampliar un tema con juegos futuros: añadir los IDs a gameIds y conectar
+ *   un módulo existente con el mismo ciclo y helpers.
  */
 const englishTimeTopics = [
   {
@@ -106,13 +280,19 @@ const englishTimeTopics = [
     id: "alphabet",
     title: "Alphabet",
     gameIds: ["alphabet-listen-and-find", "alphabet-letter-blaster"]
+  },
+  {
+    id: "numbers",
+    title: "Numbers",
+    adminResourceLabel: "Numbers",
+    gameIds: ["numbers-place-the-number", "numbers-match"]
   }
 ];
 
 const englishTimeGames = [
   {
     id: "greetings-mini-games",
-    title: "Sound Match",
+    title: "Greetings Minijuego 1",
     practiceSection: "greetings",
     challengeMode: "random",
     variant: "sound",
@@ -123,7 +303,7 @@ const englishTimeGames = [
   },
   {
     id: "escanner-del-reloj",
-    title: "The Clock Scanner",
+    title: "Greetings Minijuego 2",
     practiceSection: "greetings",
     challengeMode: "hard",
     guide: {
@@ -133,17 +313,17 @@ const englishTimeGames = [
   },
   {
     id: "mochila-o-pelota",
-    title: "Backpack or Ball",
+    title: "Days Minijuego 1",
     practiceSection: "days",
     challengeMode: "random",
     guide: {
       icons: ["🔊", "→", "🎒", "⚽"],
-      help: "School: con clase. Weekend: sábado y domingo."
+      help: "School: día de escuela. Weekend: Fin de semana."
     }
   },
   {
     id: "weekdays-detective",
-    title: "Day Detective",
+    title: "Days Minijuego 2",
     practiceSection: "days",
     challengeMode: "hard",
     variant: "days",
@@ -154,7 +334,7 @@ const englishTimeGames = [
   },
   {
     id: "ascensor-de-las-estaciones",
-    title: "The Seasons Elevator",
+    title: "Months Minijuego 1",
     practiceSection: "months",
     challengeMode: "random",
     guide: {
@@ -164,7 +344,7 @@ const englishTimeGames = [
   },
   {
     id: "months-detective",
-    title: "Month Detective",
+    title: "Months Minijuego 2",
     practiceSection: "months",
     challengeMode: "hard",
     variant: "months",
@@ -175,7 +355,7 @@ const englishTimeGames = [
   },
   {
     id: "alphabet-listen-and-find",
-    title: "Listen & Find",
+    title: "Alphabet Minijuego 1",
     practiceSection: "alphabet",
     challengeMode: "random",
     variant: "listen",
@@ -186,13 +366,35 @@ const englishTimeGames = [
   },
   {
     id: "alphabet-letter-blaster",
-    title: "Letter Blaster",
+    title: "Alphabet Minijuego 2",
     practiceSection: "alphabet",
     challengeMode: "random",
     variant: "letter-blaster",
     guide: {
       icons: ["🔊", "→", "💥"],
       help: "Oye. Dispara a la letra."
+    }
+  },
+  {
+    id: "numbers-place-the-number",
+    title: "Numbers Minijuego 1",
+    practiceSection: "numbers",
+    challengeMode: "hard",
+    variant: "numbers-place",
+    guide: {
+      icons: ["🔊", "→", "333"],
+      help: "Escucha el número. Coloca su cifra."
+    }
+  },
+  {
+    id: "numbers-match",
+    title: "Numbers Minijuego 2",
+    practiceSection: "numbers",
+    challengeMode: "hard",
+    variant: "numbers-match",
+    guide: {
+      icons: ["one hundred five", "→", "105"],
+      help: "Asocia el número escrito en inglés con su cifra."
     }
   }
 ];

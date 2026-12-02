@@ -9,7 +9,9 @@ window.EnglishTimeRewardConfig = {
     "months-detective": 3,
     "greetings-mini-games": 3,
     "alphabet-listen-and-find": 3,
-    "alphabet-letter-blaster": 3
+    "alphabet-letter-blaster": 3,
+    "numbers-place-the-number": 3,
+    "numbers-match": 3
   },
   "feedbackAudios": {
     "unlock": "audio/feedback/unlock.mp3",
@@ -61,7 +63,9 @@ window.EnglishTimeRewardConfig = {
       "ascensor-de-las-estaciones",
       "months-detective",
       "alphabet-listen-and-find",
-      "alphabet-letter-blaster"
+      "alphabet-letter-blaster",
+      "numbers-place-the-number",
+      "numbers-match"
     ],
     "unlockRequiredTopics": 2,
     "unlockRequiredExercises": 2,

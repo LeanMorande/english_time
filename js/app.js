@@ -1,16 +1,99 @@
 // Interfaz y navegación de English Time.
 (() => {
   const languageStorageKey = "english-time-language-v1";
+  const shortcutStorageKey = "english-time-shortcut-ready-v1";
+  const numberLevelsStorageKey = "english-time-number-levels-v1";
   const asteroidFuelRefillDurationMs = 4000;
   const asteroidFinalFuelRefillDurationMs = 1800;
   const topicCompletionPhaseDurationMs = 4000;
   const dashboardUnlockDurationMs = 2200;
+  const numberLevelTransitionDurationMs = 2600;
   const dashboardMusicVolume = 0.4;
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 5000;
   const portuguese = Object.freeze({
     "Música": "Música",
     "Idioma": "Idioma",
+    "Numbers": "Números",
+    "Práctica": "Treino",
+    "Numbers keypad": "Teclado de números",
+    "Marcador numérico": "Marcador numérico",
+    "Greetings": "Saudações",
+    "Days": "Dias",
+    "Months": "Meses",
+    "Alphabet": "Alfabeto",
+    "Greetings Minijuego 1": "Saudações Minijogo 1",
+    "Greetings Minijuego 2": "Saudações Minijogo 2",
+    "Days Minijuego 1": "Dias Minijogo 1",
+    "Days Minijuego 2": "Dias Minijogo 2",
+    "Months Minijuego 1": "Meses Minijogo 1",
+    "Months Minijuego 2": "Meses Minijogo 2",
+    "Alphabet Minijuego 1": "Alfabeto Minijogo 1",
+    "Alphabet Minijuego 2": "Alfabeto Minijogo 2",
+    "Numbers Minijuego 1": "Números Minijogo 1",
+    "Numbers Minijuego 2": "Números Minijogo 2",
+    "Number digits": "Algarismos do número",
+    "Delete": "Apagar",
+    "Listen": "Listen",
+    "Recent numbers": "Números recentes",
+    "No numbers yet": "Ainda não há números",
+    "Listen to number {value}": "Ouve o número {value}",
+    "Tool unlocked": "Ferramenta desbloqueada",
+    "Numeric marker unlocked": "Marcador numérico desbloqueado",
+    "Practice numbers": "Praticar números",
+    "Numbers 1 to 100": "Números de 1 a 100",
+    "Números de 1 a 100 más centenas": "Números de 1 a 100 mais centenas",
+    "Number {position} of 100": "Número {position} de 100",
+    "Number practice levels": "Níveis de prática dos números",
+    "Numbers practice: listen to {reviewed}/{total} numbers.": "Prática dos números: ouve {reviewed}/{total} números.",
+    "1–20 · easy": "1–20 · fácil",
+    "Tens and hundreds · normal": "Dezenas e centenas · normal",
+    "Combined numbers to 1000 · hard": "Combinações até 1000 · difícil",
+    "1–20 · Fácil": "1–20 · Fácil",
+    "Decenas y centenas · Normal": "Dezenas e centenas · Normal",
+    "Combinaciones hasta 1000 · Difícil": "Combinações até 1000 · Difícil",
+    "Level 1 · 1–20": "Nível 1 · 1–20",
+    "Level 2 · tens and hundreds": "Nível 2 · dezenas e centenas",
+    "Hard · combinations": "Difícil · combinações",
+    "Level 1": "Nível 1",
+    "Level 2": "Nível 2",
+    "Hard mode": "Modo difícil",
+    "Level 1 · Numbers 1–20": "Nível 1 · Números 1–20",
+    "Level 2 · Tens and hundreds": "Nível 2 · Dezenas e centenas",
+    "Hard · Number combinations": "Difícil · Combinações numéricas",
+    "Level 1 complete": "Nível 1 concluído",
+    "Level 2": "Nível 2",
+    "Level 2 complete": "Nível 2 concluído",
+    "Marcador numérico": "Marcador numérico",
+    "Completa el Nivel 2 para desbloquear el Marcador numérico": "Conclui o Nível 2 para desbloquear o Marcador numérico",
+    "Completando el Nivel 2…": "A concluir o Nível 2…",
+    "Nivel 1 ya completado.": "Nível 1 já concluído.",
+    "Nivel 2 ya completado.": "Nível 2 já concluído.",
+    "Completando el Nivel 1…": "A concluir o Nível 1…",
+    "¡Práctica completada! +{minutes} min. Numbers Minijuego 1 desbloqueado.": "Prática concluída! +{minutes} min. Números Minijogo 1 desbloqueado.",
+    "¡Nivel 2 completado! Marcador numérico desbloqueado. Normal y Difícil están disponibles.": "Nível 2 concluído! Marcador numérico desbloqueado. Normal e Difícil estão disponíveis.",
+    "La práctica se completó, pero no se pudieron guardar los minutos.": "A prática foi concluída, mas não foi possível guardar os minutos.",
+    "Level 1 complete! The base game is unlocked.": "Nível 1 concluído! O jogo base está desbloqueado.",
+    "Level 2 complete! The number keypad is ready.": "Nível 2 concluído! O teclado de números está pronto.",
+    "2 or 3 digits": "2 ou 3 algarismos",
+    "Place the Number": "Coloca o Número",
+    "Number Match": "Correspondência Numérica",
+    "Listen to the number, then place it.": "Ouve o número e coloca o dígito.",
+    "Match the English number word with its digit.": "Associa o número escrito em inglês ao seu dígito.",
+    "Choose the number.": "Escolhe o número.",
+    "Match the English number.": "Associa o número em inglês.",
+    "Listen to the number": "Ouve o número",
+    "Escucha el número. Coloca su cifra.": "Ouve o número. Coloca o seu algarismo.",
+    "Asocia el número escrito en inglés con su cifra.": "Associa o número escrito em inglês ao seu algarismo.",
+    "🔊 Listen to the number": "🔊 Ouve o número",
+    "Listen to the number again": "Ouve o número novamente",
+    "Choose the number": "Escolhe o número",
+    "Match the English number": "Associa o número em inglês",
+    "Number {position} of 20": "Número {position} de 20",
+    "Level 2 number {position}": "Número do nível 2: {position}",
+    "Combination {position}": "Combinação {position}",
+    "Espacio de grabación {position}": "Espaço de gravação {position}",
+    "Numbers complete! You listened to all {total} numbers.": "Números concluídos! Ouviste todos os {total} números.",
     "Papá / Mamá": "Papá / Mamã",
     "{title}. Disabled by Papá / Mamá": "{title}. Desativado por Papá / Mamã",
     "Disabled by Papá / Mamá": "Desativado por Papá / Mamã",
@@ -18,7 +101,8 @@
     "Controles para la familia": "Controlos para a família",
     "Choose which topics and exercises are available. At least one must stay enabled.": "Escolhe os temas e exercícios disponíveis. Mantém pelo menos um ativo.",
     "Elige qué temas y ejercicios estarán disponibles. Deja al menos uno activo.": "Escolhe os temas e exercícios disponíveis. Mantém pelo menos um ativo.",
-    "Elige los temas de estudio que estarán disponibles. Cada tema incluye automáticamente sus dos juegos asociados.": "Escolhe os temas de estudo que estarão disponíveis. Cada tema inclui automaticamente os seus dois jogos associados.",
+    "Elige los temas de estudio que estarán disponibles. Numbers empieza como práctica y los temas existentes pueden incluir juegos asociados.": "Escolhe os temas de estudo disponíveis. Numbers começa como prática e os temas existentes podem incluir jogos associados.",
+    "Elige los temas de estudio que estarán disponibles. Numbers comienza con 1–20, continúa con decenas y centenas y termina con combinaciones.": "Escolhe os temas de estudo disponíveis. Numbers começa no 1–20, continua com dezenas e centenas e termina com combinações.",
     "¿Cuántos temas quieres que practique antes de llegar al juego de Asteroids / nave?": "Quantos temas queres que pratique antes de chegar ao jogo Asteroids / nave?",
     "Temas requeridos": "Temas necessários",
     "Activar tema": "Ativar tema",
@@ -57,8 +141,8 @@
     "SAY IT WITH ME": "DIZ COMIGO",
     "DRAG AND CLASSIFY": "ARRASTA E CLASSIFICA",
     "Escucha el día. Elige School o Weekend.": "Ouve o dia. Escolhe School ou Weekend.",
-    "Lunes a viernes": "Segunda a sexta",
-    "Sábado y domingo": "Sábado e domingo",
+    "día de escuela": "dia de escola",
+    "Fin de semana": "Fim de semana",
     "Days in order": "Dias por ordem",
     "Sort the day": "Classifica o dia",
     "LISTEN AND CHOOSE": "OUVE E ESCOLHE",
@@ -94,9 +178,16 @@
     "En orden · con pistas": "Por ordem · com pistas",
     "Orden variado · recompensa doble": "Ordem variada · recompensa dupla",
     "Sin pista inicial · escucha con atención": "Sem pista inicial · ouve com atenção",
+    "Con pistas": "Com pistas",
+    "Orden variado": "Ordem variada",
+    "Sin pista": "Sem pista",
+    "1–20": "1–20",
+    "Decenas y centenas": "Dezenas e centenas",
+    "Hasta 1000": "Até 1000",
+    "Números ocultos": "Números ocultos",
     "Escucha. Elige el saludo.": "Ouve. Escolhe a saudação.",
     "Mira. Elige el saludo.": "Olha. Escolhe a saudação.",
-    "School: con clase. Weekend: sábado y domingo.": "School: com aulas. Weekend: sábado e domingo.",
+    "School: día de escuela. Weekend: Fin de semana.": "School: dia de escola. Weekend: Fim de semana.",
     "Oye el día. Toca su número.": "Ouve o dia. Toca no número.",
     "Oye el mes. Elige la estación.": "Ouve o mês. Escolhe a estação.",
     "Oye el mes. Toca su número.": "Ouve o mês. Toca no número.",
@@ -121,6 +212,7 @@
     "+1 vida": "+1 vida",
     "Reto o 5 min → +1 min.": "Desafio ou 5 min → +1 min.",
     "Reto o 5 min → +1 vida.": "Desafio ou 5 min → +1 vida.",
+    "Stock actual: {minutes} min": "Saldo atual: {minutes} min",
     "Canjeando 5 min…": "A trocar 5 min…",
     "Necesitas 5 minutos para continuar.": "Precisas de 5 minutos para continuares.",
     "No se pudieron descontar 5 minutos. Inténtalo otra vez.": "Não foi possível descontar 5 minutos. Tenta novamente.",
@@ -279,9 +371,9 @@
     "You solved all {total} challenges! 🏆": "Resolveste os {total} desafios! 🏆",
     "letter {letter}": "letra {letter}",
     "The audio for {letter} is unavailable. Add its recording in Admin, then try again.": "O áudio da letra {letter} não está disponível. Adiciona a gravação no Admin e tenta novamente.",
-    "Asteroids · Gran Juego. El combustible se está recargando.": "Asteroids · Gran Juego. O combustível está a ser recarregado.",
-    "Asteroids · Gran Juego. Completa 1 tema para desbloquear.": "Asteroids · Gran Juego. Conclui 1 tema para desbloquear.",
-    "Asteroids · Gran Juego. Completa {total} temas para desbloquear.": "Asteroids · Gran Juego. Conclui {total} temas para desbloquear.",
+    "Asteroids. El combustible se está recargando.": "Asteroids. O combustível está a ser recarregado.",
+    "Asteroids. Completa 1 tema para desbloquear.": "Asteroids. Conclui 1 tema para desbloquear.",
+    "Asteroids. Completa {total} temas para desbloquear.": "Asteroids. Conclui {total} temas para desbloquear.",
     "▶ JUGAR": "▶ JOGAR",
     "ASTEROIDES": "ASTEROIDES",
     "ENGLISH TIME! · MISIÓN ESPACIAL": "ENGLISH TIME! · MISSÃO ESPACIAL",
@@ -403,7 +495,6 @@
   const previousTopicButton = document.getElementById("previous-topic");
   const nextTopicButton = document.getElementById("next-topic");
   const selectedTopicTitle = document.getElementById("selected-topic-title");
-  const selectedTopicPosition = document.getElementById("selected-topic-position");
   const topicColumns = [...document.querySelectorAll(".topic-column[data-topic-column]")];
   const asteroidChallengeOverlay = document.getElementById("asteroid-challenge-overlay");
   const asteroidChallengeTitle = document.getElementById("asteroid-challenge-title");
@@ -412,6 +503,7 @@
   const asteroidSpendMinuteButton = document.getElementById("asteroid-spend-minute");
   const asteroidSpendReward = document.getElementById("asteroid-spend-reward");
   const asteroidSpendAction = document.getElementById("asteroid-spend-action");
+  const asteroidSpendStock = document.getElementById("asteroid-spend-stock");
   const asteroidSkipBoostButton = document.getElementById("asteroid-skip-boost");
   const asteroidResult = document.getElementById("asteroid-result");
   const asteroidResultTitle = document.getElementById("asteroid-result-title");
@@ -422,6 +514,12 @@
   const randomGameModeButton = document.getElementById("random-game-mode");
   const hardGameModeButton = document.getElementById("hard-game-mode");
   const gameModeGuide = document.getElementById("game-mode-guide");
+  const easyModeRewardValue = document.getElementById("easy-mode-reward-value");
+  const normalModeRewardValue = document.getElementById("normal-mode-reward-value");
+  const hardModeRewardValue = document.getElementById("hard-mode-reward-value");
+  const easyModeDetail = document.getElementById("easy-mode-detail");
+  const normalModeDetail = document.getElementById("normal-mode-detail");
+  const hardModeDetail = document.getElementById("hard-mode-detail");
   const mistakesCounter = document.getElementById("mistakes-counter");
   const mistakesCounterValue = document.getElementById("mistakes-counter-value");
   const backButton = document.getElementById("back-button");
@@ -460,6 +558,12 @@
   const previousButton = document.getElementById("previous-word");
   const nextButton = document.getElementById("next-word");
   const detailGuidedHint = document.getElementById("detail-guided-hint");
+  const numberKeypad = document.getElementById("number-keypad");
+  const numberKeypadDisplay = document.getElementById("number-keypad-display");
+  const numberKeypadGrid = document.getElementById("number-keypad-grid");
+  const numberKeypadDelete = document.getElementById("number-keypad-delete");
+  const numberKeypadListen = document.getElementById("number-keypad-listen");
+  const numberKeypadHistoryList = document.getElementById("number-keypad-history-list");
   const seasons = {
     winter: { en: "Winter", es: "Invierno", icon: "❄" },
     spring: { en: "Spring", es: "Primavera", icon: "✿" },
@@ -481,6 +585,18 @@
     { name: "Friday", short: "Fri" },
     { name: "Saturday", short: "Sat" }
   ];
+  const numberPracticeStages = Object.freeze([
+    Object.freeze({
+      id: "level-1",
+      label: "Level 1 · Numbers 1–20",
+      values: window.EnglishTimeNumberCatalog.basic
+    }),
+    Object.freeze({
+      id: "level-2",
+      label: "Level 2 · Tens and hundreds",
+      values: window.EnglishTimeNumberCatalog.levelTwo
+    })
+  ]);
   const games = {
     backpack: {
       ...gameDefinitionsById["mochila-o-pelota"],
@@ -545,6 +661,22 @@
       game: window.AlphabetGames,
       button: document.getElementById("alphabet-letter-blaster-button"),
       focusTarget: alphabetGameTitle
+    },
+    numbersPlace: {
+      ...gameDefinitionsById["numbers-place-the-number"],
+      practiceTitle: "Numbers",
+      page: detectivePage,
+      game: window.MissingDataGame,
+      button: document.getElementById("numbers-place-button"),
+      focusTarget: document.getElementById("detective-title")
+    },
+    numbersMatch: {
+      ...gameDefinitionsById["numbers-match"],
+      practiceTitle: "Numbers",
+      page: detectivePage,
+      game: window.MissingDataGame,
+      button: document.getElementById("numbers-match-button"),
+      focusTarget: document.getElementById("detective-title")
     }
   };
   const gamesById = Object.fromEntries(Object.values(games).map((game) => [game.id, game]));
@@ -575,12 +707,7 @@
     if (!enabledSections.includes(selectedTopic)) {
       selectedTopic = enabledSections[0];
     }
-    const activeIndex = enabledSections.indexOf(selectedTopic);
     selectedTopicTitle.textContent = sectionDisplayTitle(selectedTopic);
-    setLocalizedText(selectedTopicPosition, "Topic {current} of {total}", {
-      current: activeIndex + 1,
-      total: enabledSections.length
-    });
     previousTopicButton.disabled = enabledSections.length < 2;
     nextTopicButton.disabled = enabledSections.length < 2;
     topicColumns.forEach((column) => {
@@ -704,7 +831,9 @@
   }
 
   function syncParentRequiredCountOptions(preferredCount) {
-    const enabledCount = [...parentSettingsForm.querySelectorAll('input[name="enabledSections"]:checked')].length;
+    const enabledCount = [...parentSettingsForm.querySelectorAll('input[name="enabledSections"]:checked')]
+      .filter((checkbox) => gameChains.some((chain) => chain[0].practiceSection === checkbox.value))
+      .length;
     const previousCount = Number(preferredCount || parentSettingsRequiredCount.value) || 1;
     parentSettingsRequiredCount.replaceChildren();
     for (let count = 1; count <= enabledCount; count += 1) {
@@ -750,9 +879,12 @@
       setLocalizedText(parentSettingsStatus, "Mantén al menos un tema activo.");
       return;
     }
+    const eligibleEnabledCount = enabledSections.filter((section) => (
+      gameChains.some((chain) => chain[0].practiceSection === section)
+    )).length;
     const requiredTopicCount = Math.max(
       1,
-      Math.min(gameCatalog.topics.length, Number(parentSettingsRequiredCount.value) || 1)
+      Math.min(eligibleEnabledCount || gameCatalog.topics.length, Number(parentSettingsRequiredCount.value) || 1)
     );
     if (requiredTopicCount > enabledSections.length) {
       setLocalizedText(parentSettingsStatus, "Elige como máximo {count} temas para este ajuste.", {
@@ -763,7 +895,8 @@
     if (!window.EnglishTimeRewards.saveParentSettings({
       enabledSections,
       requiredTopicCount,
-      enabledActivities: []
+      enabledActivities: [],
+      catalogVersion: 1
     })) {
       setLocalizedText(parentSettingsStatus, "No se pudieron guardar los ajustes. Inténtalo otra vez.");
       return;
@@ -788,11 +921,19 @@
   let currentIndex = 0;
   let guidedPracticeIndex = 0;
   let guidedPracticeActive = false;
+  let numberPracticeStageIndex = 0;
+  let numberStageTransitionTimer = null;
+  let numberDifficultyRedirectTimer = null;
+  let numberLevelTwoIntroShown = false;
+  let numberKeypadActive = false;
+  let numberKeypadDigits = [];
+  let numberKeypadHistory = [];
   let parentSettingsReturnFocus = null;
   let selectedTopic = "";
   let practiceAudioReady = false;
   let activeAudio = null;
   let playbackId = 0;
+  let playbackGapTimer = null;
   let returnFocus = null;
   let minutesReturnFocus = null;
   let deferredInstallPrompt = null;
@@ -1352,6 +1493,10 @@
   // Detiene tanto el archivo de audio como cualquier pronunciación anterior.
   function stopPlayback() {
     playbackId += 1;
+    if (playbackGapTimer) {
+      window.clearTimeout(playbackGapTimer);
+      playbackGapTimer = null;
+    }
     if (activeAudio) {
       activeAudio.onerror = null;
       activeAudio.onended = null;
@@ -1400,11 +1545,223 @@
     });
   }
 
+  function numberAudioPartValues(value) {
+    const safeValue = Number(value);
+    if (!Number.isInteger(safeValue) || safeValue < 1 || safeValue > 1000) {
+      return [];
+    }
+    if (safeValue <= 100 || safeValue === 1000) {
+      return [safeValue];
+    }
+    if (safeValue % 100 === 0) {
+      return [safeValue];
+    }
+    const hundreds = Math.floor(safeValue / 100) * 100;
+    const remainder = safeValue % 100;
+    return remainder ? [hundreds, remainder] : [safeValue];
+  }
+
+  function numberAudioLabel(value) {
+    const item = WORDS.numbers.find((candidate) => candidate.value === value);
+    if (item) {
+      return item.texto;
+    }
+    if (value === 1000) {
+      return "One thousand";
+    }
+    if (value === 100) {
+      return "One hundred";
+    }
+    if (value > 100 && value < 1000) {
+      const hundreds = Math.floor(value / 100) * 100;
+      const remainder = value % 100;
+      const hundredItem = WORDS.numbers.find((candidate) => candidate.value === hundreds);
+      const remainderItem = WORDS.numbers.find((candidate) => candidate.value === remainder);
+      if (hundredItem && remainderItem) {
+        return `${hundredItem.texto} ${remainderItem.texto}`.toLowerCase();
+      }
+    }
+    return String(value);
+  }
+
+  function playNumber(value, onComplete, onStarted, options = {}) {
+    stopPlayback();
+    const safeValue = Number(value);
+    if (!Number.isInteger(safeValue) || safeValue < 1 || safeValue > 1000) {
+      if (onComplete) {
+        onComplete(false);
+      }
+      return;
+    }
+
+    const thisPlayback = playbackId;
+    let completed = false;
+    let started = false;
+    let directFallbackUsed = false;
+
+    const markStarted = () => {
+      if (started || thisPlayback !== playbackId) {
+        return;
+      }
+      started = true;
+      if (onStarted) {
+        onStarted();
+      }
+    };
+
+    const complete = (played) => {
+      if (completed || thisPlayback !== playbackId) {
+        return;
+      }
+      completed = true;
+      if (played) {
+        markStarted();
+      }
+      if (onComplete) {
+        onComplete(played);
+      }
+    };
+
+    const speechFallback = (text) => {
+      if (options.allowSpeechFallback === false) {
+        complete(false);
+        return;
+      }
+      speakWord(text, (played) => {
+        if (thisPlayback !== playbackId) {
+          return;
+        }
+        complete(played);
+      }, markStarted);
+    };
+
+    const chainParts = (partValues) => {
+      let partIndex = 0;
+
+      const playPart = () => {
+        if (thisPlayback !== playbackId) {
+          return;
+        }
+        if (partIndex >= partValues.length) {
+          complete(true);
+          return;
+        }
+
+        const partValue = partValues[partIndex];
+        const partPath = `audio/numbers/${partValue}.webm`;
+        const partAudio = new Audio(partPath);
+        let partFallbackUsed = false;
+        activeAudio = partAudio;
+
+        const partFallback = () => {
+          if (partFallbackUsed || thisPlayback !== playbackId) {
+            return;
+          }
+          partFallbackUsed = true;
+          if (activeAudio === partAudio) {
+            activeAudio = null;
+          }
+          if (options.allowSpeechFallback === false) {
+            complete(false);
+            return;
+          }
+          speakWord(numberAudioLabel(partValue), (played) => {
+            if (thisPlayback !== playbackId) {
+              return;
+            }
+            if (!played) {
+              complete(false);
+              return;
+            }
+            partIndex += 1;
+            playbackGapTimer = window.setTimeout(() => {
+              playbackGapTimer = null;
+              playPart();
+            }, 35);
+          }, markStarted);
+        };
+
+        partAudio.addEventListener("error", partFallback, { once: true });
+        partAudio.addEventListener("playing", markStarted, { once: true });
+        partAudio.addEventListener("ended", () => {
+          if (activeAudio === partAudio) {
+            activeAudio = null;
+          }
+          partIndex += 1;
+          playbackGapTimer = window.setTimeout(() => {
+            playbackGapTimer = null;
+            playPart();
+          }, 35);
+        }, { once: true });
+        try {
+          const playRequest = partAudio.play();
+          if (playRequest && typeof playRequest.then === "function") {
+            playRequest.then(markStarted, partFallback);
+          }
+        } catch (error) {
+          console.error(`No se pudo reproducir el número ${partValue}.`, error);
+          partFallback();
+        }
+      };
+
+      playPart();
+    };
+
+    const directPath = `audio/numbers/${safeValue}.webm`;
+    const directAudio = new Audio(directPath);
+    activeAudio = directAudio;
+
+    const directFallback = () => {
+      if (directFallbackUsed || thisPlayback !== playbackId) {
+        return;
+      }
+      directFallbackUsed = true;
+      if (activeAudio === directAudio) {
+        activeAudio = null;
+      }
+      const parts = numberAudioPartValues(safeValue);
+      if (parts.length > 1) {
+        chainParts(parts);
+        return;
+      }
+      speechFallback(numberAudioLabel(safeValue));
+    };
+
+    directAudio.addEventListener("error", directFallback, { once: true });
+    directAudio.addEventListener("playing", markStarted, { once: true });
+    directAudio.addEventListener("ended", () => {
+      if (activeAudio === directAudio) {
+        activeAudio = null;
+      }
+      complete(true);
+    }, { once: true });
+    try {
+      const playRequest = directAudio.play();
+      if (playRequest && typeof playRequest.then === "function") {
+        playRequest.then(markStarted, directFallback);
+      }
+    } catch (error) {
+      console.error(`No se pudo reproducir el número ${safeValue}.`, error);
+      directFallback();
+    }
+  }
+
   // Si no se solicita fallback, el juego informa que falta la grabación en vez de hablarla.
   function playWord(item, onComplete, onStarted, options = {}) {
     stopPlayback();
     const thisPlayback = playbackId;
-    const audio = new Audio(item.audio);
+    const audioPath = typeof item.audio === "string" && item.audio
+      ? item.audio
+      : typeof item.id === "string" && item.id
+        ? `audio/${item.id}.webm`
+        : "";
+    if (!audioPath) {
+      if (onComplete) {
+        onComplete(false);
+      }
+      return;
+    }
+    const audio = new Audio(audioPath);
     let fallbackUsed = false;
     let completed = false;
     let started = false;
@@ -1465,10 +1822,23 @@
   }
 
   function playLetter(letter, onComplete, onStarted, options = {}) {
+    const normalizedLetter = String(letter).trim().toUpperCase();
+    if (!/^[A-Z]$/.test(normalizedLetter)) {
+      stopPlayback();
+      if (onComplete) {
+        onComplete(false);
+      }
+      return;
+    }
+    const dataLetter = WORDS.alphabet.find((item) => item.texto === normalizedLetter);
     const audioMap = window.EnglishTimeRewards.readSettings().asteroid.audioMap;
-    const audio = audioMap[`letter${letter}`];
+    const audio = typeof audioMap[`letter${normalizedLetter}`] === "string"
+      ? audioMap[`letter${normalizedLetter}`]
+      : dataLetter && typeof dataLetter.audio === "string"
+        ? dataLetter.audio
+        : `audio/letters/${normalizedLetter.toLowerCase()}.webm`;
     if (audio) {
-      playWord({ texto: letter, audio }, onComplete, onStarted, options);
+      playWord({ texto: normalizedLetter, audio }, onComplete, onStarted, options);
       return;
     }
 
@@ -1500,6 +1870,9 @@
     if (className === "alphabet-card") {
       art.classList.add("alphabet-card-letter");
       art.textContent = item.texto;
+    } else if (className === "number-card") {
+      art.classList.add("number-card-number");
+      art.textContent = String(item.value);
     } else {
       art.textContent = "✦";
       setImage(art, item.imagen);
@@ -1559,6 +1932,17 @@
   function renderWords(section) {
     wordList.replaceChildren();
 
+    if (section === "numbers") {
+      wordList.className = "word-list numbers-list";
+      const cards = document.createElement("div");
+      cards.className = "number-card-grid";
+      currentItems.forEach((item, index) => {
+        cards.append(makeWordCard(item, index, "number-card"));
+      });
+      wordList.append(cards);
+      return;
+    }
+
     if (section === "alphabet") {
       wordList.className = "word-list alphabet-list";
       const cards = document.createElement("div");
@@ -1598,13 +1982,56 @@
   function renderSectionGuide(section) {
     sectionGuide.replaceChildren();
     sectionGuide.className = `section-guide ${section}-guide`;
-    if (section === "greetings") {
+    if (section === "numbers") {
+      sectionGuide.setAttribute("aria-hidden", "false");
+      const guide = document.createElement("div");
+      guide.className = "numbers-reference-guide";
+      guide.setAttribute("aria-label", translate("Number practice levels"));
+      const tabs = document.createElement("div");
+      tabs.className = "number-practice-stage-tabs";
+      tabs.setAttribute("role", "group");
+      numberPracticeStages.forEach((stage, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "number-practice-stage-button";
+        button.classList.toggle("is-active", index === numberPracticeStageIndex);
+        button.setAttribute("aria-pressed", index === numberPracticeStageIndex ? "true" : "false");
+        button.disabled = index > 0 && !isNumberPracticeStageUnlocked(index);
+        button.textContent = translate(stage.label);
+        button.addEventListener("click", () => setNumberPracticeStage(index));
+        tabs.append(button);
+      });
+      guide.append(tabs);
+      const keypadUnlocked = isNumberPracticeLevelCompleted(2);
+      const keypadAchievement = document.createElement("button");
+      keypadAchievement.type = "button";
+      keypadAchievement.className = "number-keypad-achievement";
+      keypadAchievement.classList.toggle("is-unlocked", keypadUnlocked);
+      keypadAchievement.disabled = !keypadUnlocked;
+      keypadAchievement.setAttribute("aria-label", keypadUnlocked
+        ? translate("Marcador numérico")
+        : translate("Completa el Nivel 2 para desbloquear el Marcador numérico"));
+      const icon = document.createElement("span");
+      icon.className = "number-keypad-achievement-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "🔢";
+      const label = document.createElement("span");
+      label.textContent = translate("Marcador numérico");
+      keypadAchievement.append(icon, label);
+      keypadAchievement.addEventListener("click", openNumberKeypad);
+      guide.append(keypadAchievement);
+      sectionGuide.append(guide);
+    } else if (section === "greetings") {
+      sectionGuide.setAttribute("aria-hidden", "true");
       sectionGuide.append(createTimeArc(""));
     } else if (section === "days") {
+      sectionGuide.setAttribute("aria-hidden", "true");
       sectionGuide.append(createWeekGuide(null, true));
     } else if (section === "months") {
+      sectionGuide.setAttribute("aria-hidden", "true");
       sectionGuide.append(createMonthGuide(null, true));
     } else if (section === "alphabet") {
+      sectionGuide.setAttribute("aria-hidden", "true");
       const guide = document.createElement("div");
       guide.className = "alphabet-reference-guide";
       guide.setAttribute("aria-label", translate("Alphabet A to Z"));
@@ -1619,7 +2046,8 @@
 
   function enterAsteroidCleanView() {
     document.body.classList.add("is-asteroid-fullscreen");
-    if (!document.fullscreenElement
+    if (!isNativeFullscreenRestrictedDevice()
+      && !document.fullscreenElement
       && document.documentElement.requestFullscreen
       && document.fullscreenEnabled !== false) {
       const fullscreenRequest = document.documentElement.requestFullscreen();
@@ -1629,6 +2057,16 @@
         });
       }
     }
+  }
+
+  function isNativeFullscreenRestrictedDevice() {
+    const narrowViewport = window.matchMedia
+      && window.matchMedia("(max-width: 650px)").matches;
+    const coarsePointer = window.matchMedia
+      && window.matchMedia("(pointer: coarse)").matches;
+    const touchCapable = typeof navigator.maxTouchPoints === "number"
+      && navigator.maxTouchPoints > 0;
+    return Boolean(narrowViewport || coarsePointer || touchCapable);
   }
 
   function leaveAsteroidCleanView() {
@@ -1645,9 +2083,132 @@
     }
   }
 
-  function openSection(section) {
+  function getNumberPracticeStageItems(stageIndex) {
+    const stage = numberPracticeStages[stageIndex];
+    if (!stage) {
+      return [];
+    }
+    return stage.values
+      .map((value) => WORDS.numbers.find((item) => item.value === value))
+      .filter(Boolean);
+  }
+
+  function getNumberPracticeItemIds() {
+    return [...new Set(numberPracticeStages.flatMap((stage) => (
+      stage.values
+        .map((value) => WORDS.numbers.find((item) => item.value === value))
+        .filter(Boolean)
+        .map((item) => item.id)
+    )))];
+  }
+
+  function getNumberPracticeStageItemIds(stageIndex) {
+    return getNumberPracticeStageItems(stageIndex).map((item) => item.id);
+  }
+
+  function loadNumberPracticeLevels() {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(numberLevelsStorageKey) || "{}");
+      return {
+        level1: stored.level1 === true,
+        level2: stored.level2 === true
+      };
+    } catch (error) {
+      console.error("No se pudo leer el progreso de niveles de Numbers.", error);
+      return { level1: false, level2: false };
+    }
+  }
+
+  function saveNumberPracticeLevels(levels) {
+    try {
+      window.localStorage.setItem(numberLevelsStorageKey, JSON.stringify({
+        level1: levels.level1 === true,
+        level2: levels.level2 === true
+      }));
+      return true;
+    } catch (error) {
+      console.error("No se pudo guardar el progreso de niveles de Numbers.", error);
+      return false;
+    }
+  }
+
+  function isNumberPracticeLevelCompleted(level) {
+    const levels = loadNumberPracticeLevels();
+    return level === 1 ? levels.level1 : level === 2 ? levels.level2 : false;
+  }
+
+  function completeNumberPracticeLevel(level) {
+    const levels = loadNumberPracticeLevels();
+    const alreadyCompleted = level === 1
+      ? levels.level1
+      : level === 2
+        ? levels.level2
+        : true;
+    if (alreadyCompleted) {
+      return false;
+    }
+    if (level === 1) {
+      levels.level1 = true;
+    } else if (level === 2) {
+      levels.level2 = true;
+    } else {
+      return false;
+    }
+    return saveNumberPracticeLevels(levels);
+  }
+
+  function resetNumberPracticeLevels() {
+    saveNumberPracticeLevels({ level1: false, level2: false });
+  }
+
+  function isNumberPracticeStageUnlocked(stageIndex) {
+    if (stageIndex <= 0) {
+      return true;
+    }
+    return isNumberPracticeLevelCompleted(1);
+  }
+
+  function setNumberPracticeStage(stageIndex) {
+    if (!isNumberPracticeStageUnlocked(stageIndex)) {
+      return;
+    }
+    if (numberStageTransitionTimer) {
+      window.clearTimeout(numberStageTransitionTimer);
+      numberStageTransitionTimer = null;
+    }
+    numberPracticeStageIndex = stageIndex;
+    guidedPracticeIndex = 0;
+    guidedPracticeActive = true;
+    practiceAudioReady = false;
+    currentIndex = 0;
+    currentItems = getNumberPracticeStageItems(stageIndex);
+    renderSectionGuide("numbers");
+    renderWords("numbers");
+    updateGuidedPractice();
+    updatePracticeStatus("numbers");
+    if (stageIndex === 1 && !numberLevelTwoIntroShown) {
+      numberLevelTwoIntroShown = true;
+      showNumberLevelTwoIntroTransition();
+    }
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(() => {
+        const firstCard = wordList.querySelector(`.word-card[data-index="0"]`);
+        if (firstCard) {
+          firstCard.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+          firstCard.focus({ preventScroll: true });
+        }
+      });
+    }
+  }
+
+  function openSection(section, preferredNumberStageIndex = null) {
     cancelTopicCompletionSequence();
     leaveAsteroidCleanView();
+    if (numberStageTransitionTimer) {
+      window.clearTimeout(numberStageTransitionTimer);
+      numberStageTransitionTimer = null;
+    }
+    numberKeypadActive = false;
     if (!window.EnglishTimeRewards.isParentSectionEnabled(section)
       || !window.EnglishTimeRewards.isParentActivityEnabled(`practice:${section}`)) {
       notifyBlocked([document.querySelector(`.topic-button[data-section="${section}"]`)]);
@@ -1668,13 +2229,25 @@
     selectedTopic = section;
     guidedPracticeIndex = 0;
     guidedPracticeActive = true;
-    currentItems = WORDS[section];
+    numberPracticeStageIndex = section === "numbers"
+      && preferredNumberStageIndex === 1
+      && isNumberPracticeStageUnlocked(1)
+      ? 1
+      : 0;
+    numberLevelTwoIntroShown = numberPracticeStageIndex !== 1;
+    currentItems = section === "numbers"
+      ? getNumberPracticeStageItems(numberPracticeStageIndex)
+      : WORDS[section];
     sectionTitle.textContent = sectionDisplayTitle(section);
     updatePracticeStatus(section);
     renderSectionGuide(section);
     renderWords(section);
     updateGuidedPractice();
     pauseAsteroidFuelAnimation();
+    if (section === "numbers" && numberPracticeStageIndex === 1) {
+      numberLevelTwoIntroShown = true;
+      showNumberLevelTwoIntroTransition();
+    }
     homePage.hidden = true;
     parentSettingsTrigger.hidden = true;
     backpackGamePage.hidden = true;
@@ -1701,6 +2274,15 @@
   function openHome(options = {}) {
     const preserveTopicCompletionSequence = options
       && options.preserveTopicCompletionSequence === true;
+    if (numberStageTransitionTimer) {
+      window.clearTimeout(numberStageTransitionTimer);
+      numberStageTransitionTimer = null;
+    }
+    if (numberDifficultyRedirectTimer) {
+      window.clearTimeout(numberDifficultyRedirectTimer);
+      numberDifficultyRedirectTimer = null;
+    }
+    numberKeypadActive = false;
     if (!preserveTopicCompletionSequence) {
       cancelTopicCompletionSequence();
     }
@@ -1775,24 +2357,37 @@
         }
       }
     });
-    setLocalizedText(practiceStatus, "Guided step {current} of {total}: tap the highlighted card.", {
+    const stepText = translate("Guided step {current} of {total}: tap the highlighted card.", {
       current: guidedPracticeIndex + 1,
       total: currentItems.length
     });
+    practiceStatus.textContent = currentSection === "numbers"
+      ? `${translate(numberPracticeStages[numberPracticeStageIndex].label)} · ${stepText}`
+      : stepText;
     practiceStatus.hidden = false;
   }
 
   function updatePracticeStatus(section, completed = false) {
     practiceStatus.classList.toggle("is-unlocked", completed);
     if (completed) {
-      const total = WORDS[section].length;
-      setLocalizedText(
-        practiceStatus,
-        section === "alphabet"
-          ? "Alphabet complete! You explored and heard all {total} letters. Both games are unlocked."
-          : "Practice complete: {total}/{total} {section} items heard. Your games are unlocked.",
-        { total, section: sectionTitles[section] }
-      );
+      if (section === "numbers") {
+        setLocalizedText(
+          practiceStatus,
+          numberPracticeStageIndex === 0
+            ? "Level 1 complete! The base game is unlocked."
+            : "Level 2 complete! The number keypad is ready.",
+          {}
+        );
+      } else {
+        const total = WORDS[section].length;
+        setLocalizedText(
+          practiceStatus,
+          section === "alphabet"
+            ? "Alphabet complete! You explored and heard all {total} letters. Both games are unlocked."
+            : "Practice complete: {total}/{total} {section} items heard. Your games are unlocked.",
+          { total, section: sectionTitles[section] }
+        );
+      }
       practiceStatus.hidden = false;
       return;
     }
@@ -1800,24 +2395,34 @@
       practiceStatus.hidden = true;
       return;
     }
-    const total = WORDS[section].length;
-    const reviewed = window.EnglishTimeRewards.getPracticeProgress(
-      section,
-      WORDS[section].map((item) => item.id)
-    );
-    setLocalizedText(
-      practiceStatus,
-      section === "alphabet"
-        ? "Explore and listen to all 26 letters to unlock the games ({reviewed}/{total})."
-        : "Practice required: listen to every word to unlock the game ({reviewed}/{total}).",
-      { reviewed, total }
-    );
+    const itemIds = section === "numbers"
+      ? getNumberPracticeStageItemIds(numberPracticeStageIndex)
+      : WORDS[section].map((item) => item.id);
+    const total = itemIds.length;
+    const reviewed = window.EnglishTimeRewards.getPracticeProgress(section, itemIds);
+    if (section === "numbers") {
+      setLocalizedText(
+        practiceStatus,
+        "Numbers practice: listen to {reviewed}/{total} numbers.",
+        { reviewed, total }
+      );
+    } else {
+      setLocalizedText(
+        practiceStatus,
+        section === "alphabet"
+          ? "Explore and listen to all 26 letters to unlock the games ({reviewed}/{total})."
+          : "Practice required: listen to every word to unlock the game ({reviewed}/{total}).",
+        { reviewed, total }
+      );
+    }
     practiceStatus.hidden = false;
   }
 
   function playPracticeItem(item) {
     const section = currentSection;
-    const itemIds = currentItems.map((practiceItem) => practiceItem.id);
+    const itemIds = section === "numbers"
+      ? getNumberPracticeStageItemIds(numberPracticeStageIndex)
+      : currentItems.map((practiceItem) => practiceItem.id);
     let recorded = false;
     const recordPracticeItem = () => {
       if (recorded
@@ -1845,6 +2450,8 @@
     };
     if (section === "alphabet") {
       playLetter(item.texto, onComplete, recordPracticeItem);
+    } else if (section === "numbers") {
+      playNumber(item.value, onComplete, recordPracticeItem);
     } else {
       playWord(item, onComplete, recordPracticeItem);
     }
@@ -1852,43 +2459,22 @@
 
   function requestGame(game) {
     cancelTopicCompletionSequence();
-    if (!window.EnglishTimeRewards.isParentActivityEnabled(game.id)
-      || !window.EnglishTimeRewards.isParentSectionEnabled(game.practiceSection)) {
-      notifyBlocked([game.button]);
+    const blockInfo = getGameBlockInfo(game);
+    if (!blockInfo.available) {
+      notifyBlocked(blockInfo.pendingSteps.length ? blockInfo.pendingSteps : [game.button]);
+      if (blockInfo.reason === "parent") {
       setLocalizedText(homePracticeStatus, "Mantén al menos un tema activo.");
       homePracticeStatus.hidden = false;
       return;
-    }
-    if (!isGameAvailable(game)) {
-      const chain = gameChains.find((items) => items.includes(game));
-      const firstIncomplete = chain && chain.find((item) => !isGameCompleted(item));
-      const requestedIndex = chain ? chain.indexOf(game) : -1;
-      const pendingSteps = [];
-      if (chain && requestedIndex > 0) {
-        chain.slice(0, requestedIndex).filter((item) => !isGameCompleted(item)).forEach((item) => {
-          if (window.EnglishTimeRewards.hasGamePracticeRequirement(item.id)) {
-            pendingSteps.push(document.querySelector(`.topic-button[data-section="${item.practiceSection}"]`));
-          }
-          pendingSteps.push(item.button);
-        });
       }
-      const prerequisite = firstIncomplete || game;
-      const needsPractice = window.EnglishTimeRewards.hasGamePracticeRequirement(prerequisite.id);
-      if (needsPractice) {
-        pendingSteps.push(document.querySelector(`.topic-button[data-section="${prerequisite.practiceSection}"]`));
-      }
-      if (!pendingSteps.length) {
-        pendingSteps.push(prerequisite.button);
-      }
-      notifyBlocked(pendingSteps);
       setLocalizedText(
         homePracticeStatus,
-        needsPractice
+        blockInfo.needsPractice
           ? "Complete Practice: {practiceTitle} to unlock {title}."
           : "Complete the previous game in this path to unlock {title}.",
         {
-          practiceTitle: prerequisite.practiceTitle,
-          title: (needsPractice ? prerequisite : game).title
+          practiceTitle: blockInfo.prerequisite ? blockInfo.prerequisite.practiceTitle : game.practiceTitle,
+          title: game.title
         }
       );
       homePracticeStatus.hidden = false;
@@ -1918,11 +2504,34 @@
       help.textContent = translate(game.guide.help);
       gameModeGuide.append(demo, help);
     }
-    const hideReferenceNumbers = game.id === games.daysDetective.id || game.id === games.monthsDetective.id;
+    const easyMinutes = window.EnglishTimeRewards.getRewardMinutes(game.id, "normal");
+    const normalMinutes = window.EnglishTimeRewards.getRewardMinutes(game.id, "random");
+    const hardMinutes = window.EnglishTimeRewards.getRewardMinutes(game.id, "hard");
+    easyModeRewardValue.textContent = `+${easyMinutes} min`;
+    normalModeRewardValue.textContent = `+${normalMinutes} min`;
+    hardModeRewardValue.textContent = `+${hardMinutes} min`;
+    if (game.practiceSection === "numbers") {
+      easyModeDetail.textContent = translate("1–20");
+      normalModeDetail.textContent = translate("Decenas y centenas");
+    } else {
+      easyModeDetail.textContent = translate("Con pistas");
+      normalModeDetail.textContent = translate("Orden variado");
+    }
+    const hideReferenceNumbers = game.id === games.daysDetective.id
+      || game.id === games.monthsDetective.id
+      || game.practiceSection === "numbers";
     hardGameModeButton.hidden = game.challengeMode !== "hard";
-    hardGameModeButton.querySelector("span").textContent = hideReferenceNumbers
-      ? translate("Números ocultos en la referencia")
-      : translate("Sin pista inicial · escucha con atención");
+    if (game.practiceSection === "numbers") {
+      hardModeDetail.textContent = translate("Hasta 1000");
+    } else {
+      hardModeDetail.textContent = `${hideReferenceNumbers
+        ? translate("Números ocultos")
+        : translate("Sin pista")}`;
+    }
+    const numberLevelTwoLocked = game.practiceSection === "numbers"
+      && !isNumberPracticeLevelCompleted(2);
+    randomGameModeButton.classList.toggle("is-number-level-lock", numberLevelTwoLocked);
+    hardGameModeButton.classList.toggle("is-number-level-lock", numberLevelTwoLocked);
     gameModeOverlay.hidden = false;
     normalGameModeButton.focus();
   }
@@ -1940,10 +2549,10 @@
     });
   }
 
-  function notifyBlocked(elements) {
+  function notifyBlocked(elements, options = {}) {
     shakePrerequisites(elements);
     if (typeof navigator.vibrate === "function") {
-      navigator.vibrate(90);
+      navigator.vibrate(options.vibrate || [70, 40, 70]);
     }
     window.EnglishTimeRewards.playBlockedFeedback();
   }
@@ -1994,21 +2603,120 @@
     return window.EnglishTimeRewards.isGameCompleted(game.id);
   }
 
-  function isGameAvailable(game) {
-    if (!window.EnglishTimeRewards.isParentActivityEnabled(game.id)
-      || !window.EnglishTimeRewards.isParentSectionEnabled(game.practiceSection)) {
-      return false;
+  function getGameChain(game) {
+    return gameChains.find((items) => items.includes(game)) || null;
+  }
+
+  function getGameBlockInfo(game) {
+    const rewards = window.EnglishTimeRewards;
+    if (!rewards.isParentActivityEnabled(game.id)
+      || !rewards.isParentSectionEnabled(game.practiceSection)) {
+      return {
+        available: false,
+        reason: "parent",
+        prerequisite: null,
+        needsPractice: false,
+        pendingSteps: [game.button]
+      };
     }
     if (isGameCompleted(game)) {
-      return true;
+      return {
+        available: true,
+        reason: "completed",
+        prerequisite: null,
+        needsPractice: false,
+        pendingSteps: []
+      };
     }
-    const chain = gameChains.find((items) => items.includes(game));
+
+    const chain = getGameChain(game);
     if (!chain) {
-      return false;
+      return {
+        available: false,
+        reason: "missing-chain",
+        prerequisite: game,
+        needsPractice: false,
+        pendingSteps: [game.button]
+      };
     }
-    const firstIncomplete = chain.find((item) => !isGameCompleted(item));
-    return firstIncomplete === game
-      && !window.EnglishTimeRewards.hasGamePracticeRequirement(game.id);
+
+    const requestedIndex = chain.indexOf(game);
+    const previousIncomplete = chain
+      .slice(0, requestedIndex)
+      .find((item) => !isGameCompleted(item));
+    if (previousIncomplete) {
+      const needsPractice = rewards.hasGamePracticeRequirement(previousIncomplete.id);
+      const pendingSteps = chain
+        .slice(0, requestedIndex)
+        .filter((item) => !isGameCompleted(item))
+        .flatMap((item) => [
+          rewards.hasGamePracticeRequirement(item.id)
+            ? document.querySelector(`.topic-button[data-section="${item.practiceSection}"]`)
+            : null,
+          item.button
+        ])
+        .filter(Boolean);
+      return {
+        available: false,
+        reason: "previous-game",
+        prerequisite: previousIncomplete,
+        needsPractice,
+        pendingSteps: [...new Set(pendingSteps)]
+      };
+    }
+
+    if (game.practiceSection === "numbers") {
+      const numberIndex = chain.indexOf(game);
+      if (numberIndex === 0 && !isNumberPracticeLevelCompleted(1)) {
+        return {
+          available: false,
+          reason: "numbers-level-1",
+          prerequisite: game,
+          needsPractice: true,
+          pendingSteps: [
+            document.querySelector('.topic-button[data-section="numbers"]'),
+            game.button
+          ].filter(Boolean)
+        };
+      }
+      if (numberIndex > 0 && !isNumberPracticeLevelCompleted(2)) {
+        return {
+          available: false,
+          reason: "numbers-level-2",
+          prerequisite: game,
+          needsPractice: true,
+          pendingSteps: [
+            document.querySelector('.topic-button[data-section="numbers"]'),
+            game.button
+          ].filter(Boolean)
+        };
+      }
+    }
+
+    if (rewards.hasGamePracticeRequirement(game.id)) {
+      return {
+        available: false,
+        reason: "practice",
+        prerequisite: game,
+        needsPractice: true,
+        pendingSteps: [
+          document.querySelector(`.topic-button[data-section="${game.practiceSection}"]`),
+          game.button
+        ].filter(Boolean)
+      };
+    }
+
+    return {
+      available: true,
+      reason: "ready",
+      prerequisite: null,
+      needsPractice: false,
+      pendingSteps: []
+    };
+  }
+
+  function isGameAvailable(game) {
+    return getGameBlockInfo(game).available;
   }
 
   function addRewardBadge(game) {
@@ -2024,36 +2732,78 @@
     game.button.querySelector(".game-reward-badge").textContent = `🏆 +${minutes} min`;
   }
 
+  function syncCatalogGameChain(chain, rewards) {
+    const firstIncomplete = chain.find((game) => !isGameCompleted(game));
+    const hasCompletedGame = chain.some(isGameCompleted);
+    if (firstIncomplete
+      && hasCompletedGame
+      && rewards.hasGamePracticeRequirement(firstIncomplete.id)
+      && !rewards.isPracticeRetryRequired(firstIncomplete.id)) {
+      const cleared = rewards.clearPracticeRequirement(firstIncomplete.id);
+      if (!cleared) {
+        setLocalizedText(homePracticeStatus, "No se pudo guardar el desbloqueo de {title}.", {
+          title: firstIncomplete.title
+        });
+        homePracticeStatus.hidden = false;
+      }
+    }
+    if (firstIncomplete
+      && !hasCompletedGame
+      && !rewards.hasGamePracticeRequirement(firstIncomplete.id)
+      && !rewards.isGamePracticeUnlocked(firstIncomplete.id)) {
+      const saved = rewards.requirePractice(firstIncomplete.id, firstIncomplete.practiceSection);
+      if (!saved) {
+        setLocalizedText(homePracticeStatus, "No se pudo guardar el bloqueo de práctica para {title}.", {
+          title: firstIncomplete.title
+        });
+        homePracticeStatus.hidden = false;
+      }
+    }
+  }
+
+  function syncNumberGameChain(chain, rewards) {
+    const baseGame = chain[0];
+    const nextGame = chain[1];
+    const level1Complete = isNumberPracticeLevelCompleted(1);
+    const level2Complete = isNumberPracticeLevelCompleted(2);
+
+    if (baseGame && !isGameCompleted(baseGame) && !level1Complete) {
+      if (!rewards.hasGamePracticeRequirement(baseGame.id)
+        && !rewards.isGamePracticeUnlocked(baseGame.id)) {
+        rewards.requirePractice(baseGame.id, baseGame.practiceSection);
+      }
+      if (nextGame && rewards.hasGamePracticeRequirement(nextGame.id)) {
+        rewards.clearPracticeRequirement(nextGame.id);
+      }
+    }
+
+    if (baseGame && level1Complete && rewards.hasGamePracticeRequirement(baseGame.id)) {
+      rewards.clearPracticeRequirement(baseGame.id);
+    }
+
+    if (nextGame && isGameCompleted(baseGame) && !isGameCompleted(nextGame) && !level2Complete) {
+      if (!rewards.hasGamePracticeRequirement(nextGame.id)
+        && !rewards.isGamePracticeUnlocked(nextGame.id)) {
+        rewards.requirePractice(nextGame.id, nextGame.practiceSection);
+      }
+    }
+
+    if (nextGame && level2Complete && rewards.hasGamePracticeRequirement(nextGame.id)) {
+      rewards.clearPracticeRequirement(nextGame.id);
+    }
+  }
+
   function updateGameProgression() {
     const rewards = window.EnglishTimeRewards;
     gameChains.forEach((chain) => {
       const firstIncomplete = chain.find((game) => !isGameCompleted(game));
-      const hasCompletedGame = chain.some(isGameCompleted);
-      if (firstIncomplete
-        && hasCompletedGame
-        && rewards.hasGamePracticeRequirement(firstIncomplete.id)
-        && !rewards.isPracticeRetryRequired(firstIncomplete.id)) {
-        const cleared = rewards.clearPracticeRequirement(firstIncomplete.id);
-        if (!cleared) {
-          setLocalizedText(homePracticeStatus, "No se pudo guardar el desbloqueo de {title}.", {
-            title: firstIncomplete.title
-          });
-          homePracticeStatus.hidden = false;
-        }
+      const isNumberChain = chain.length
+        && chain.every((game) => game.practiceSection === "numbers");
+      if (isNumberChain) {
+        syncNumberGameChain(chain, rewards);
+      } else {
+        syncCatalogGameChain(chain, rewards);
       }
-      if (firstIncomplete
-        && !hasCompletedGame
-        && !rewards.hasGamePracticeRequirement(firstIncomplete.id)
-        && !rewards.isGamePracticeUnlocked(firstIncomplete.id)) {
-        const saved = rewards.requirePractice(firstIncomplete.id, firstIncomplete.practiceSection);
-        if (!saved) {
-          setLocalizedText(homePracticeStatus, "No se pudo guardar el bloqueo de práctica para {title}.", {
-            title: firstIncomplete.title
-          });
-          homePracticeStatus.hidden = false;
-        }
-      }
-
       chain.forEach((game) => {
         const completed = isGameCompleted(game);
         const parentEnabled = rewards.isParentSectionEnabled(game.practiceSection)
@@ -2142,7 +2892,7 @@
       return;
     }
     const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-    ["greetings", "days", "months", "alphabet"].forEach((section) => {
+    ["greetings", "days", "months", "alphabet", "numbers"].forEach((section) => {
       const marker = document.createElementNS("http://www.w3.org/2000/svg", "marker");
       marker.setAttribute("id", `practice-arrow-${section}`);
       marker.setAttribute("viewBox", "0 0 8 8");
@@ -2212,7 +2962,8 @@
           games: chain,
           completed: chain.length > 0 && chain.every(isGameCompleted)
         };
-      });
+      })
+      .filter((topic) => topic.games.length > 0);
     const completedTopics = enabledTopics.filter((topic) => topic.completed);
     const incompleteTopics = enabledTopics.filter((topic) => !topic.completed);
     return {
@@ -2557,11 +3308,9 @@
     asteroidGroup.classList.toggle("is-asteroid-unlocked", unlocked);
     asteroidGameButton.classList.toggle("is-game-locked", !unlocked);
     asteroidGameButton.classList.toggle("is-game-unlocked", unlocked);
-    asteroidGameButton.querySelector(".topic-label").textContent = unlocked
-      ? translate("▶ JUGAR")
-      : translate("Asteroids · Gran Juego");
+    asteroidGameButton.querySelector(".topic-label").textContent = translate("Asteroids");
     if (unlocked) {
-      asteroidGameButton.setAttribute("aria-label", translate("Asteroids · Gran Juego. Desbloqueado."));
+      asteroidGameButton.setAttribute("aria-label", translate("Asteroids"));
       removeGameLockOverlay(asteroidGameButton);
       if (wasLocked) {
         pendingAsteroidUnlockCelebration = true;
@@ -2571,10 +3320,10 @@
       asteroidGameButton.setAttribute(
         "aria-label",
         fuelUnlockPending
-          ? translate("Asteroids · Gran Juego. El combustible se está recargando.")
+          ? translate("Asteroids. El combustible se está recargando.")
           : requiredTopics === 1
-            ? translate("Asteroids · Gran Juego. Completa 1 tema para desbloquear.")
-            : translate("Asteroids · Gran Juego. Completa {total} temas para desbloquear.", { total: requiredTopics })
+            ? translate("Asteroids. Completa 1 tema para desbloquear.")
+            : translate("Asteroids. Completa {total} temas para desbloquear.", { total: requiredTopics })
       );
       setGameLockOverlay(asteroidGameButton);
     }
@@ -2881,7 +3630,11 @@
     asteroidSpendMinuteButton.hidden = !["time", "life"].includes(kind);
     asteroidSpendReward.textContent = translate(kind === "life" ? "+1 vida" : "+1 min");
     asteroidSpendAction.textContent = translate("Continuar");
-    asteroidSpendMinuteButton.disabled = window.EnglishTimeRewards.readSettings().availableMinutes < 5;
+    const availableMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
+    setLocalizedText(asteroidSpendStock, "Stock actual: {minutes} min", {
+      minutes: availableMinutes
+    });
+    asteroidSpendMinuteButton.disabled = availableMinutes < 5;
     asteroidSkipBoostButton.hidden = kind !== "boost";
     asteroidChallengeOverlay.hidden = false;
     const firstOption = asteroidChallengeOptions.querySelector("button");
@@ -3039,6 +3792,17 @@
   }
 
   function closeGameMode() {
+    if (numberDifficultyRedirectTimer) {
+      window.clearTimeout(numberDifficultyRedirectTimer);
+      numberDifficultyRedirectTimer = null;
+    }
+    gameModeOverlay.querySelector(".game-mode-card").classList.remove("is-number-prerequisite-redirect");
+    const redirectStatus = document.getElementById("number-level-redirect-status");
+    if (redirectStatus) {
+      redirectStatus.hidden = true;
+    }
+    randomGameModeButton.classList.remove("is-missing-prerequisite");
+    hardGameModeButton.classList.remove("is-missing-prerequisite");
     gameModeOverlay.hidden = true;
     if (pendingGame) {
       (pendingGame.button || games.clock.button).focus();
@@ -3047,9 +3811,60 @@
   }
 
   function startPendingGame(mode) {
-    if (pendingGame) {
-      startGame(pendingGame, mode);
+    if (!pendingGame) {
+      return;
     }
+    const numberModeRedirect = getNumberModeRedirectTarget(pendingGame, mode);
+    if (numberModeRedirect) {
+      redirectNumberLevelRequirement(mode === "hard"
+        ? hardGameModeButton
+        : randomGameModeButton);
+      return;
+    }
+    startGame(pendingGame, mode);
+  }
+
+  function getNumberModeRedirectTarget(game, mode) {
+    if (game.practiceSection !== "numbers"
+      || !["random", "hard"].includes(mode)
+      || isNumberPracticeLevelCompleted(2)) {
+      return null;
+    }
+    return isNumberPracticeLevelCompleted(1) ? 1 : 0;
+  }
+
+  function redirectNumberLevelRequirement(button) {
+    if (numberDifficultyRedirectTimer) {
+      window.clearTimeout(numberDifficultyRedirectTimer);
+    }
+    const card = gameModeOverlay.querySelector(".game-mode-card");
+    card.classList.remove("is-number-prerequisite-redirect");
+    button.classList.remove("is-missing-prerequisite");
+    void card.offsetWidth;
+    card.classList.add("is-number-prerequisite-redirect");
+    button.classList.add("is-missing-prerequisite");
+    notifyBlocked([button]);
+    const redirectStatus = document.getElementById("number-level-redirect-status");
+    if (redirectStatus) {
+      const targetStage = pendingGame
+        ? getNumberModeRedirectTarget(pendingGame, "random")
+        : null;
+      redirectStatus.textContent = translate(
+        targetStage === 1 ? "Completando el Nivel 2…" : "Completando el Nivel 1…"
+      );
+      redirectStatus.hidden = false;
+    }
+
+    numberDifficultyRedirectTimer = window.setTimeout(() => {
+      numberDifficultyRedirectTimer = null;
+      const targetStage = pendingGame
+        ? getNumberModeRedirectTarget(pendingGame, "random")
+        : null;
+      card.classList.remove("is-number-prerequisite-redirect");
+      button.classList.remove("is-missing-prerequisite");
+      closeGameMode();
+      openSection("numbers", targetStage === null ? 0 : targetStage);
+    }, numberLevelTransitionDurationMs);
   }
 
   function openBackpackGame() {
@@ -3088,6 +3903,7 @@
   function updateDetail() {
     const item = currentItems[currentIndex];
     const isAlphabetLetter = Boolean(item.example);
+    const isNumber = currentSection === "numbers";
     detailWord.hidden = isAlphabetLetter;
     detailWord.textContent = isAlphabetLetter ? "" : item.texto;
     detailTranslation.textContent = item.example
@@ -3097,8 +3913,12 @@
     updatePracticeNavigation();
     updateContext(item);
     detailArt.classList.toggle("alphabet-detail-art", Boolean(item.example));
+    detailArt.classList.toggle("number-detail-art", isNumber);
     if (item.example) {
       detailArt.textContent = item.texto;
+    } else if (isNumber) {
+      detailArt.classList.remove("image-placeholder");
+      detailArt.replaceChildren(document.createTextNode(String(item.value)));
     } else {
       setImage(detailArt, item.imagen);
     }
@@ -3119,6 +3939,27 @@
 
   function updateContext(item) {
     detailContext.replaceChildren();
+
+    if (currentSection === "numbers") {
+      const position = document.createElement("strong");
+      position.className = "number-detail-position";
+      if (numberPracticeStageIndex === 0) {
+        position.textContent = translate("Number {position} of 20", {
+          position: currentIndex + 1
+        });
+      } else if (numberPracticeStageIndex === 1) {
+        position.textContent = translate("Level 2 number {position}", {
+          position: item.value
+        });
+      } else {
+        position.textContent = translate("Combination {position}", {
+          position: item.value
+        });
+      }
+      detailContext.hidden = false;
+      detailContext.append(position);
+      return;
+    }
 
     if (currentSection === "greetings") {
       if (item.timeOfDay) {
@@ -3197,12 +4038,61 @@
       return;
     }
     if (nextIndex >= currentItems.length) {
+      if (currentSection === "numbers" && numberPracticeStageIndex === 0) {
+        const newlyCompleted = completeNumberPracticeLevel(1);
+        if (games.numbersPlace
+          && window.EnglishTimeRewards.hasGamePracticeRequirement(games.numbersPlace.id)) {
+          window.EnglishTimeRewards.clearPracticeRequirement(games.numbersPlace.id);
+        }
+        updateGameProgression();
+        practiceAudioReady = false;
+        guidedPracticeIndex = 0;
+        guidedPracticeActive = false;
+        closeDetail(false);
+        openHome();
+        if (newlyCompleted) {
+          const minutes = window.EnglishTimeRewards.getRewardMinutes(games.numbersPlace.id, "normal");
+          const grantedMinutes = window.EnglishTimeRewards.grantMinutes(minutes);
+          if (grantedMinutes !== false) {
+            setLocalizedText(
+              homePracticeStatus,
+              "¡Práctica completada! +{minutes} min. Numbers Minijuego 1 desbloqueado.",
+              { minutes }
+            );
+          } else {
+            setLocalizedText(homePracticeStatus, "La práctica se completó, pero no se pudieron guardar los minutos.");
+          }
+        } else {
+          setLocalizedText(homePracticeStatus, "Nivel 1 ya completado.");
+        }
+        homePracticeStatus.hidden = false;
+        return;
+      }
+      if (currentSection === "numbers" && numberPracticeStageIndex === 1) {
+        const newlyCompleted = completeNumberPracticeLevel(2);
+        if (games.numbersMatch
+          && window.EnglishTimeRewards.hasGamePracticeRequirement(games.numbersMatch.id)) {
+          window.EnglishTimeRewards.clearPracticeRequirement(games.numbersMatch.id);
+        }
+        updateGameProgression();
+        practiceAudioReady = false;
+        guidedPracticeIndex = 0;
+        guidedPracticeActive = false;
+        closeDetail(false);
+        if (newlyCompleted) {
+          showNumberLevelTwoCompletionTransition();
+        } else {
+          openHome();
+          setLocalizedText(homePracticeStatus, "Nivel 2 ya completado.");
+          homePracticeStatus.hidden = false;
+        }
+        return;
+      }
       guidedPracticeActive = false;
       backButton.disabled = false;
       closeDetail(false);
       openHome();
-      setLocalizedText(homePracticeStatus, "Guided practice complete. Choose another topic.");
-      homePracticeStatus.hidden = false;
+      homePracticeStatus.hidden = true;
       return;
     }
     practiceAudioReady = false;
@@ -3215,9 +4105,229 @@
     playPracticeItem(currentItems[currentIndex]);
   }
 
+  function showNumberLevelTwoIntroTransition() {
+    if (numberStageTransitionTimer) {
+      window.clearTimeout(numberStageTransitionTimer);
+    }
+    const transition = document.createElement("div");
+    transition.className = "number-stage-transition is-keypad-achievement";
+    transition.setAttribute("role", "status");
+    transition.setAttribute("aria-live", "polite");
+
+    const completed = document.createElement("strong");
+    completed.textContent = translate("Level 2");
+    const icon = document.createElement("span");
+    icon.className = "number-stage-transition-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "🔢";
+    const arrow = document.createElement("span");
+    arrow.className = "number-stage-transition-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    const next = document.createElement("strong");
+    next.textContent = translate("Marcador numérico");
+    transition.append(completed, icon, arrow, next);
+    sectionGuide.append(transition);
+    sectionPage.classList.add("is-number-stage-transitioning");
+    window.requestAnimationFrame(() => {
+      transition.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    });
+
+    numberStageTransitionTimer = window.setTimeout(() => {
+      numberStageTransitionTimer = null;
+      sectionPage.classList.remove("is-number-stage-transitioning");
+      transition.remove();
+    }, numberLevelTransitionDurationMs);
+  }
+
+  function showNumberLevelTwoCompletionTransition() {
+    if (numberStageTransitionTimer) {
+      window.clearTimeout(numberStageTransitionTimer);
+    }
+    renderSectionGuide("numbers");
+    const transition = document.createElement("div");
+    transition.className = "number-stage-transition is-keypad-achievement";
+    transition.setAttribute("role", "status");
+    transition.setAttribute("aria-live", "polite");
+
+    const completed = document.createElement("strong");
+    completed.textContent = translate("Level 2 complete");
+    const icon = document.createElement("span");
+    icon.className = "number-stage-transition-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "🔢";
+    const arrow = document.createElement("span");
+    arrow.className = "number-stage-transition-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    const next = document.createElement("strong");
+    next.textContent = translate("Marcador numérico");
+    const unlocked = document.createElement("span");
+    unlocked.className = "number-stage-transition-note";
+    unlocked.textContent = translate("Tool unlocked");
+
+    transition.append(completed, icon, arrow, next, unlocked);
+    sectionGuide.append(transition);
+    sectionPage.classList.add("is-number-stage-transitioning");
+    window.EnglishTimeRewards.playFeedback("unlock");
+    window.requestAnimationFrame(() => {
+      transition.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    });
+
+    numberStageTransitionTimer = window.setTimeout(() => {
+      numberStageTransitionTimer = null;
+      sectionPage.classList.remove("is-number-stage-transitioning");
+      transition.remove();
+      openHome();
+      setLocalizedText(
+        homePracticeStatus,
+        "¡Nivel 2 completado! Marcador numérico desbloqueado. Normal y Difícil están disponibles."
+      );
+      homePracticeStatus.hidden = false;
+    }, numberLevelTransitionDurationMs);
+  }
+
+  function updateNumberKeypad() {
+    if (!numberKeypad) {
+      return;
+    }
+    const digits = numberKeypadDigits.join("");
+    numberKeypadDisplay.textContent = digits || "—";
+    const atThreeDigits = numberKeypadDigits.length >= 3;
+    numberKeypadGrid.hidden = atThreeDigits;
+    numberKeypadDelete.hidden = numberKeypadDigits.length === 0;
+    numberKeypadListen.hidden = numberKeypadDigits.length < 1;
+    numberKeypad.classList.toggle("is-three-digits", atThreeDigits);
+  }
+
+  function renderNumberKeypadHistory() {
+    if (!numberKeypadHistoryList) {
+      return;
+    }
+    numberKeypadHistoryList.replaceChildren();
+    if (!numberKeypadHistory.length) {
+      const empty = document.createElement("p");
+      empty.className = "number-keypad-history-empty";
+      empty.textContent = translate("No numbers yet");
+      numberKeypadHistoryList.append(empty);
+      return;
+    }
+    numberKeypadHistory.forEach((value) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "number-keypad-history-button";
+      button.textContent = String(value);
+      button.setAttribute("aria-label", translate("Listen to number {value}", { value }));
+      button.addEventListener("click", () => listenToHistoryNumber(value));
+      numberKeypadHistoryList.append(button);
+    });
+  }
+
+  function addNumberKeypadHistory(value) {
+    const safeValue = Number(value);
+    if (!Number.isInteger(safeValue) || safeValue < 1 || safeValue > 999) {
+      return;
+    }
+    numberKeypadHistory.push(safeValue);
+    if (numberKeypadHistory.length > 3) {
+      numberKeypadHistory = numberKeypadHistory.slice(-3);
+    }
+    renderNumberKeypadHistory();
+  }
+
+  function openNumberKeypad() {
+    numberKeypadActive = true;
+    numberKeypadDigits = [];
+    detailOverlay.classList.add("is-number-keypad");
+    numberKeypad.hidden = false;
+    detailOverlay.hidden = false;
+    updateNumberKeypad();
+    renderNumberKeypadHistory();
+    fadeOutDashboardMusic();
+    document.getElementById("close-detail").focus({ preventScroll: true });
+  }
+
+  function appendNumberKeypadDigit(digit) {
+    if (!numberKeypadActive || numberKeypadDigits.length >= 3) {
+      return;
+    }
+    if (numberKeypadDigits.length === 0 && digit === "0") {
+      playNumberDigit(digit);
+      numberKeypadGrid.classList.remove("is-invalid-zero");
+      void numberKeypadGrid.offsetWidth;
+      numberKeypadGrid.classList.add("is-invalid-zero");
+      notifyBlocked([...numberKeypadGrid.querySelectorAll("button")]);
+      return;
+    }
+    numberKeypadDigits.push(digit);
+    updateNumberKeypad();
+    playNumberDigit(digit);
+  }
+
+  function deleteNumberKeypadDigit() {
+    if (!numberKeypadActive || !numberKeypadDigits.length) {
+      return;
+    }
+    numberKeypadDigits.pop();
+    updateNumberKeypad();
+  }
+
+  function setNumberKeypadPlaybackEnabled(enabled) {
+    numberKeypadListen.disabled = !enabled;
+    numberKeypadDelete.disabled = !enabled;
+    numberKeypadGrid.querySelectorAll("button").forEach((button) => {
+      button.disabled = !enabled;
+    });
+  }
+
+  function playNumberInKeypad(value) {
+    if (!numberKeypadActive) {
+      return;
+    }
+    setNumberKeypadPlaybackEnabled(false);
+    playNumber(value, () => {
+      setNumberKeypadPlaybackEnabled(true);
+    });
+  }
+
+  function playNumberDigit(digit) {
+    const singularDigit = String(digit);
+    if (!/^[0-9]$/.test(singularDigit)) {
+      return;
+    }
+    if (singularDigit === "0") {
+      playSpeech(numberEnglishUnderTwenty[0]);
+      return;
+    }
+    playNumber(Number(singularDigit));
+  }
+
+  function listenToNumberKeypad() {
+    if (!numberKeypadActive || numberKeypadDigits.length < 1) {
+      return;
+    }
+    const value = Number(numberKeypadDigits.join(""));
+    addNumberKeypadHistory(value);
+    numberKeypadDigits = [];
+    updateNumberKeypad();
+    playNumberInKeypad(value);
+  }
+
+  function listenToHistoryNumber(value) {
+    playNumberInKeypad(value);
+  }
+
   function closeDetail(resumeDashboardMusic = true) {
     stopPlayback();
     practiceAudioReady = false;
+    numberKeypadActive = false;
+    numberKeypadDigits = [];
+    if (numberKeypad) {
+      numberKeypad.hidden = true;
+    }
+    if (detailOverlay) {
+      detailOverlay.classList.remove("is-number-keypad");
+    }
     nextButton.classList.remove("is-guided-next");
     if (detailGuidedHint) {
       detailGuidedHint.hidden = true;
@@ -3365,10 +4475,22 @@
     return navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
   }
 
+  function isShortcutSaved() {
+    try {
+      return window.localStorage.getItem(shortcutStorageKey) === "true";
+    } catch (error) {
+      console.warn("No se pudo comprobar el acceso directo guardado.", error);
+      return false;
+    }
+  }
+
   function updateInstallButton() {
-    const installed = shortcutReady || isInstalled();
+    const installed = shortcutReady || isInstalled() || isShortcutSaved();
+    installButton.hidden = installed;
     installButton.disabled = installed;
-    setLocalizedText(installButton, installed ? "✓ Atajo listo" : "＋ Guardar acceso directo");
+    if (!installed) {
+      setLocalizedText(installButton, "＋ Guardar acceso directo");
+    }
   }
 
   async function requestScreenWakeLock() {
@@ -3431,6 +4553,11 @@
 
   function showInstallGuide() {
     cancelTopicCompletionSequence();
+    if (isInstalled() || isShortcutSaved()) {
+      installOverlay.hidden = true;
+      updateInstallButton();
+      return;
+    }
     const helpText = isInstalled()
       ? "Ya puedes salir del navegador. Se recomienda abrir English Time desde el acceso directo creado en la pantalla de inicio."
       : "En Cloudflare Pages, abre el menú del navegador y elige «Añadir a pantalla de inicio» o «Instalar aplicación».";
@@ -3442,16 +4569,13 @@
 
   function showShortcutReadyMessage() {
     shortcutReady = true;
+    try {
+      window.localStorage.setItem(shortcutStorageKey, "true");
+    } catch (error) {
+      console.warn("No se pudo guardar el estado del acceso directo.", error);
+    }
     updateInstallButton();
-    setLocalizedText(installTitle, "Atajo listo");
-    setLocalizedText(
-      installHelp,
-      "Ya puedes salir del navegador. Se recomienda abrir English Time desde el acceso directo creado en la pantalla de inicio."
-    );
-    installAction.hidden = true;
-    fullscreenAction.hidden = true;
-    installOverlay.hidden = false;
-    document.getElementById("close-install").focus();
+    installOverlay.hidden = true;
   }
 
   async function triggerInstall() {
@@ -3478,7 +4602,7 @@
 
   function closeInstallGuide() {
     installOverlay.hidden = true;
-    (installButton.disabled ? document.querySelector(".topic-button") : installButton).focus();
+    (installButton.hidden ? document.querySelector(".topic-button") : installButton).focus();
   }
 
   function openMinutes() {
@@ -3538,6 +4662,7 @@
       return;
     }
     window.EnglishTimeRewards.resetGameProgress();
+    resetNumberPracticeLevels();
     updateGameProgression();
     updateMinutesCounter();
     minutesRedemptionPending = true;
@@ -3596,12 +4721,14 @@
   });
   window.addEventListener("english-time:practice-unlocked", (event) => {
     updateGameProgression();
-    setLocalizedText(homePracticeStatus, "¡Práctica completada! Ya puedes jugar {games}.", {
-      games: event.detail.gameIds.map((id) => gamesById[id] ? gamesById[id].title : id)
-    });
-    homePracticeStatus.hidden = false;
+    homePracticeStatus.hidden = true;
   });
-  window.addEventListener("english-time:game-progress-changed", updateGameProgression);
+  window.addEventListener("english-time:game-progress-changed", (event) => {
+    if (event.detail && event.detail.reset) {
+      resetNumberPracticeLevels();
+    }
+    updateGameProgression();
+  });
   window.addEventListener("english-time:settings-changed", updateMinutesCounter);
   window.addEventListener("english-time:settings-changed", updateGameProgression);
   window.addEventListener("english-time:settings-changed", updateParentAccess);
@@ -3667,6 +4794,13 @@
       await document.exitFullscreen();
       return;
     }
+    if (isNativeFullscreenRestrictedDevice()) {
+      setLocalizedText(
+        installHelp,
+        "En móviles y pantallas táctiles estrechas, English Time usa el modo limpio dentro del navegador."
+      );
+      return;
+    }
     if (!document.documentElement.requestFullscreen) {
       setLocalizedText(installHelp, "Este navegador no permite activar pantalla completa. Usa la opción de instalación del menú.");
       return;
@@ -3708,6 +4842,10 @@
       setLocalizedText(asteroidChallengeMessage, "No se pudieron descontar 5 minutos. Inténtalo otra vez.");
       return;
     }
+    const remainingMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
+    setLocalizedText(asteroidSpendStock, "Stock actual: {minutes} min", {
+      minutes: remainingMinutes
+    });
     const challenge = activeAsteroidChallenge;
     asteroidMinutesExchangePending = true;
     asteroidChallengeOverlay.classList.add("is-minutes-spending");
@@ -3790,6 +4928,8 @@
   games.soundMatch.button.addEventListener("click", () => requestGame(games.soundMatch));
   games.alphabetListen.button.addEventListener("click", () => requestGame(games.alphabetListen));
   games.alphabetLetterBlaster.button.addEventListener("click", () => requestGame(games.alphabetLetterBlaster));
+  games.numbersPlace.button.addEventListener("click", () => requestGame(games.numbersPlace));
+  games.numbersMatch.button.addEventListener("click", () => requestGame(games.numbersMatch));
   normalGameModeButton.addEventListener("click", () => startPendingGame("normal"));
   randomGameModeButton.addEventListener("click", () => startPendingGame("random"));
   hardGameModeButton.addEventListener("click", () => startPendingGame("hard"));
@@ -3799,6 +4939,11 @@
   document.getElementById("repeat-button").addEventListener("click", () => {
     playPracticeItem(currentItems[currentIndex]);
   });
+  numberKeypadGrid.querySelectorAll("[data-number-digit]").forEach((button) => {
+    button.addEventListener("click", () => appendNumberKeypadDigit(button.dataset.numberDigit));
+  });
+  numberKeypadDelete.addEventListener("click", deleteNumberKeypadDigit);
+  numberKeypadListen.addEventListener("click", listenToNumberKeypad);
   previousButton.addEventListener("click", () => moveDetail(-1));
   nextButton.addEventListener("click", () => moveDetail(1));
   document.addEventListener("keydown", (event) => {
@@ -3865,6 +5010,21 @@
         return;
       }
     }
+    if (numberKeypadActive && !detailOverlay.hidden) {
+      if (event.key === "Escape") {
+        closeDetail();
+      } else if (event.key === "Backspace" || event.key === "Delete") {
+        deleteNumberKeypadDigit();
+      } else if (/^[0-9]$/.test(event.key)) {
+        appendNumberKeypadDigit(event.key);
+      } else if (event.key === "Enter") {
+        listenToNumberKeypad();
+      }
+      if (event.key !== "Escape") {
+        event.preventDefault();
+      }
+      return;
+    }
     if (detailOverlay.hidden) {
       return;
     }
@@ -3894,8 +5054,10 @@
   scheduleDashboardIntroCollapse();
   window.EnglishTimeApp = Object.freeze({
     playWord,
+    playNumber,
     playLetter,
     playSpeech,
+    stopPlayback,
     createTimeArc,
     createGreetingCue,
     translate

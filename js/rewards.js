@@ -4,7 +4,7 @@
   const parentSettingsStorageKey = "english-time-parent-settings-v1";
   const practiceStorageKey = "english-time-practice-v1";
   const practiceBackupStorageKey = `${practiceStorageKey}-session`;
-  const gameMinutesMigrationVersion = 6;
+  const gameMinutesMigrationVersion = 7;
   const gameCatalog = window.EnglishTimeGameCatalog;
   const practiceSections = gameCatalog.topics.map((topic) => topic.id);
   const gamePracticeSections = Object.freeze(Object.fromEntries(
@@ -82,21 +82,44 @@
     }
 
     const asteroid = config.asteroid && typeof config.asteroid === "object" ? config.asteroid : {};
-    if (asteroid.audioMap && typeof asteroid.audioMap === "object") {
-      asteroidAudioIds.forEach((id) => {
-        const path = asteroid.audioMap[id];
-        const pathPattern = id.startsWith("letter")
-          ? new RegExp(`^audio/letters/${id.slice(-1).toLowerCase()}\\.(${audioExtensions.join("|")})$`, "i")
-          : new RegExp(`^audio/asteroid/${id}\\.(${audioExtensions.join("|")})$`, "i");
-        if (typeof path === "string" && pathPattern.test(path)) {
-          settings.asteroid.audioMap[id] = path;
-        }
-      });
-    }
+    const storedAudioMap = asteroid.audioMap && typeof asteroid.audioMap === "object"
+      ? asteroid.audioMap
+      : {};
+    const configuredAsteroid = window.EnglishTimeRewardConfig
+      && window.EnglishTimeRewardConfig.asteroid
+      && typeof window.EnglishTimeRewardConfig.asteroid === "object"
+      ? window.EnglishTimeRewardConfig.asteroid
+      : null;
+    const configuredAudioMap = configuredAsteroid
+      && configuredAsteroid.audioMap
+      && typeof configuredAsteroid.audioMap === "object"
+      ? configuredAsteroid.audioMap
+      : {};
+    asteroidAudioIds.forEach((id) => {
+      const pathPattern = id.startsWith("letter")
+        ? new RegExp(`^audio/letters/${id.slice(-1).toLowerCase()}\\.(${audioExtensions.join("|")})$`, "i")
+        : new RegExp(`^audio/asteroid/${id}\\.(${audioExtensions.join("|")})$`, "i");
+      const storedPath = storedAudioMap[id];
+      const configuredPath = configuredAudioMap[id];
+      if (typeof storedPath === "string" && pathPattern.test(storedPath)) {
+        settings.asteroid.audioMap[id] = storedPath;
+      } else if (typeof configuredPath === "string" && pathPattern.test(configuredPath)) {
+        settings.asteroid.audioMap[id] = configuredPath;
+      } else if (id.startsWith("letter")) {
+        settings.asteroid.audioMap[id] = `audio/letters/${id.slice(-1).toLowerCase()}.webm`;
+      }
+    });
     if (Array.isArray(asteroid.requiredGames)) {
       settings.asteroid.requiredGames = [...new Set(asteroid.requiredGames.filter((gameId) => (
         typeof gameId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId)
       )).map(canonicalGameId))];
+      const numberGameIds = gameCatalog.games
+        .filter((game) => game.practiceSection === "numbers")
+        .map((game) => game.id);
+      settings.asteroid.requiredGames = [...new Set([
+        ...settings.asteroid.requiredGames,
+        ...numberGameIds
+      ])];
     }
     const configuredTopics = asteroid.unlockRequiredTopics === undefined
       ? asteroid.unlockRequiredExercises
@@ -112,6 +135,7 @@
 
   function defaultParentSettings() {
     return {
+      catalogVersion: 1,
       enabledSections: practiceSections.slice(),
       enabledActivities: [
         ...practiceSections.map((section) => `practice:${section}`),
@@ -124,9 +148,14 @@
   function normalizeParentSettings(source) {
     const defaults = defaultParentSettings();
     const settings = source && typeof source === "object" ? source : {};
+    const sourceCatalogVersion = nonNegativeInteger(settings.catalogVersion, 0);
     let enabledSections;
     if (Array.isArray(settings.enabledSections)) {
       enabledSections = [...new Set(settings.enabledSections.filter((section) => practiceSections.includes(section)))];
+      if (sourceCatalogVersion < 1 && practiceSections.includes("numbers")
+        && !enabledSections.includes("numbers")) {
+        enabledSections.push("numbers");
+      }
     } else if (Array.isArray(settings.enabledActivities)) {
       enabledSections = [...new Set(settings.enabledActivities
         .map((activity) => activity === "greetings-mini-games"
@@ -137,6 +166,10 @@
         .filter((section) => practiceSections.includes(section)))];
     } else {
       enabledSections = defaults.enabledSections.slice();
+    }
+    if (sourceCatalogVersion < 1 && practiceSections.includes("numbers")
+      && !enabledSections.includes("numbers")) {
+      enabledSections.push("numbers");
     }
     const enabledActivities = [];
     enabledSections.forEach((section) => {
@@ -152,6 +185,7 @@
       ? Math.max(1, Math.min(practiceSections.length, configuredCount, enabledSections.length))
       : 0;
     return {
+      catalogVersion: 1,
       enabledSections,
       enabledActivities,
       requiredTopicCount
@@ -671,11 +705,27 @@
     }, !isCorrect && playIncorrect ? 1000 : 750);
   }
 
-  function award(gameId, onRestart, mode = "normal") {
-    const settings = readSettings();
+  function getRewardMinutes(gameId, mode = "normal", settingsOverride) {
+    const settings = settingsOverride || readSettings();
     const baseMinutes = nonNegativeInteger(settings.gameMinutes[gameId], settings.defaultMinutes);
     const selectedMode = ["random", "hard"].includes(mode) ? mode : "normal";
-    const minutes = baseMinutes * (selectedMode === "random" ? 2 : 1);
+    const multiplier = selectedMode === "random" ? 2 : selectedMode === "hard" ? 3 : 1;
+    return baseMinutes * multiplier;
+  }
+
+  function grantMinutes(minutes) {
+    if (!Number.isInteger(minutes) || minutes < 1) {
+      return false;
+    }
+    const settings = readSettings();
+    settings.availableMinutes += minutes;
+    return saveSettings(settings) ? settings.availableMinutes : false;
+  }
+
+  function award(gameId, onRestart, mode = "normal") {
+    const selectedMode = ["random", "hard"].includes(mode) ? mode : "normal";
+    const settings = readSettings();
+    const minutes = getRewardMinutes(gameId, selectedMode, settings);
     settings.availableMinutes += minutes;
     saveSettings(settings);
     playFeedback("win");
@@ -744,6 +794,8 @@
     recordAnswer,
     showAnswerFeedback,
     clearAnswerFeedback,
+    getRewardMinutes,
+    grantMinutes,
     award,
     offerRetry,
     spendMinutes,

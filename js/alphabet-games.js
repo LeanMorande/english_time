@@ -218,7 +218,9 @@
     active = true;
     session.beginQuestion();
     const isLetterBlaster = variant === "letter-blaster";
-    title.textContent = translate(isLetterBlaster ? "Letter Blaster" : "Listen & Find");
+    title.textContent = translate(isLetterBlaster
+      ? "Alphabet Minijuego 2"
+      : "Alphabet Minijuego 1");
     prompt.textContent = translate(isLetterBlaster
       ? "Listen to the letter, then blast the matching target."
       : "Listen to the letter, then choose it.");

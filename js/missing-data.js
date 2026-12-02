@@ -6,12 +6,16 @@
   const gameIds = {
     days: "weekdays-detective",
     months: "months-detective",
-    greetings: "greetings-mini-games"
+    greetings: "greetings-mini-games",
+    "numbers-place": "numbers-place-the-number",
+    "numbers-match": "numbers-match"
   };
   const titles = {
-    days: "Day Detective",
-    months: "Month Detective",
-    sound: "Sound Match"
+    days: "Days Minijuego 2",
+    months: "Months Minijuego 2",
+    sound: "Greetings Minijuego 1",
+    "numbers-place": "Numbers Minijuego 1",
+    "numbers-match": "Numbers Minijuego 2"
   };
   const session = window.EnglishTimeRewards.createGameSession();
   const title = document.getElementById("detective-title");
@@ -23,6 +27,10 @@
   const referenceGuide = document.getElementById("detective-reference-guide");
   const orderedDays = WORDS.days.slice().sort((left, right) => left.position - right.position);
   const orderedMonths = WORDS.months.slice().sort((left, right) => left.position - right.position);
+  const numberCatalog = window.EnglishTimeNumberCatalog;
+  const numberItemsByValue = Object.fromEntries(
+    WORDS.numbers.map((item) => [String(item.value), item])
+  );
 
   let rounds = [];
   let index = 0;
@@ -32,6 +40,7 @@
   let section = "days";
   let gameId = gameIds.days;
   let referenceGuideVariant = "";
+  let recentNumberValues = [];
 
   function option(value, label) {
     return { value: String(value), label };
@@ -68,12 +77,99 @@
       .map((item) => option(item.id, item.texto));
   }
 
+  function numberPoolForMode(mode) {
+    if (mode === "hard") {
+      return numberCatalog.hard
+        .map((value) => numberItemsByValue[String(value)])
+        .filter(Boolean);
+    }
+    if (mode === "random") {
+      return numberCatalog.levelTwo
+        .map((value) => numberItemsByValue[String(value)])
+        .filter(Boolean);
+    }
+    return numberCatalog.basic
+      .map((value) => numberItemsByValue[String(value)])
+      .filter(Boolean);
+  }
+
+  function numberStageLabel(mode) {
+    if (mode === "hard") {
+      return "Hard · combinations";
+    }
+    if (mode === "random") {
+      return "Level 2 · Tens and hundreds";
+    }
+    return "Level 1 · Numbers 1–20";
+  }
+
+  function makeNumberQueue(pool, count) {
+    let previous = null;
+    const queue = [];
+    for (let position = 0; position < count; position += 1) {
+      const candidates = pool.filter((item) => item.value !== previous);
+      if (!candidates.length) {
+        break;
+      }
+      const recentValues = recentNumberValues.slice(-4).map((value) => String(value));
+      const freshCandidates = candidates.filter((item) => (
+        !recentValues.includes(String(item.value))
+      ));
+      const choicePool = freshCandidates.length ? freshCandidates : candidates;
+      const choice = window.EnglishTimeRewards.shuffle(choicePool)[0];
+      queue.push(choice);
+      previous = choice.value;
+      recentNumberValues.push(choice.value);
+      if (recentNumberValues.length > 12) {
+        recentNumberValues = recentNumberValues.slice(-12);
+      }
+    }
+    return queue;
+  }
+
+  function numberChoices(answer, pool) {
+    const candidates = pool.filter((item) => item.value !== answer.value);
+    const recentValues = new Set(recentNumberValues.slice(-3).map((value) => String(value)));
+    const freshDistractors = candidates.filter((item) => (
+      !recentValues.has(String(item.value))
+    ));
+    const distractorPool = freshDistractors.length >= 3
+      ? freshDistractors
+      : candidates;
+    const distractors = window.EnglishTimeRewards.shuffle(distractorPool).slice(0, 3);
+    return window.EnglishTimeRewards.shuffle([answer, ...distractors])
+      .map((item) => option(item.value, String(item.value)));
+  }
+
   function makeRounds(currentVariant) {
     if (currentVariant === "days") {
       return orderedDays.map((item) => buildRound(item, currentVariant));
     }
     if (currentVariant === "months") {
       return orderedMonths.map((item) => buildRound(item, currentVariant));
+    }
+    if (["numbers-place", "numbers-match"].includes(currentVariant)) {
+      const pool = numberPoolForMode(gameMode);
+      return makeNumberQueue(pool, 10).map((item) => {
+        if (currentVariant === "numbers-match") {
+          return {
+            item,
+            prompt: "Match the English number.",
+            clue: item.texto,
+            answer: item.value,
+            choices: numberChoices(item, pool),
+            audioClue: false
+          };
+        }
+        return {
+          item,
+          prompt: "Choose the number.",
+          clue: numberStageLabel(gameMode),
+          answer: item.value,
+          choices: numberChoices(item, pool),
+          audioClue: true
+        };
+      });
     }
     return WORDS.greetings
       .filter((item) => item.timeOfDay || item.cue)
@@ -132,6 +228,8 @@
       total: rounds.length
     });
     const isSoundMatch = variantId === "sound";
+    const isNumberPlace = variantId === "numbers-place";
+    const isNumberMatch = variantId === "numbers-match";
     clue.replaceChildren();
     if (isSoundMatch) {
       const visualCue = round.item.timeOfDay
@@ -140,25 +238,45 @@
       if (visualCue) {
         clue.append(visualCue);
       }
-    } else {
+    } else if (isNumberMatch) {
       clue.textContent = round.clue;
+      clue.classList.add("is-number-word");
+    } else {
+      if (isNumberPlace) {
+        const badge = document.createElement("span");
+        badge.className = "detective-stage-badge";
+        badge.textContent = translate(round.clue);
+        clue.append(badge);
+      } else {
+        clue.textContent = round.clue;
+      }
     }
-    const isAudioClue = ["days", "months"].includes(variantId);
+    const isAudioClue = ["days", "months", "numbers-place"].includes(variantId);
     clue.classList.toggle("is-audio-clue", isAudioClue);
     clue.classList.toggle("is-visual-cue", isSoundMatch);
+    clue.classList.toggle("is-number-clue", isNumberPlace);
+    clue.classList.toggle("is-number-word", isNumberMatch);
     const clueLabel = variantId === "days"
       ? translate("Listen for the day")
-      : variantId === "months" ? translate("Listen for the month") : round.clue;
+      : variantId === "months"
+        ? translate("Listen for the month")
+        : isNumberPlace
+          ? translate("Listen to the number")
+          : round.clue;
     clue.setAttribute("aria-label", clueLabel);
     prompt.textContent = translate(round.prompt);
     options.replaceChildren();
     options.dataset.variant = variantId;
-    options.classList.toggle("is-number-grid", isAudioClue);
+    options.classList.toggle("is-number-grid", ["days", "months", "numbers-place", "numbers-match"].includes(variantId));
     audioButton.hidden = !round.audioClue && variantId !== "days";
     audioButton.disabled = !round.audioClue;
     audioButton.textContent = variantId === "days"
       ? translate("🔊 Hear the day again")
-      : variantId === "months" ? translate("🔊 Hear the month again") : translate("🔊 Listen again");
+      : variantId === "months"
+        ? translate("🔊 Hear the month again")
+        : isNumberPlace
+          ? translate("🔊 Listen to the number")
+          : translate("🔊 Listen again");
     round.choices.forEach((choice) => {
       const button = document.createElement("button");
       button.className = "detective-choice";
@@ -179,7 +297,7 @@
   function playClue(round) {
     audioButton.disabled = true;
     options.querySelectorAll("button").forEach((button) => { button.disabled = true; });
-    window.EnglishTimeApp.playWord(round.item, (played) => {
+    const finishPlayback = (played) => {
       if (!active || rounds[index] !== round) {
         return;
       }
@@ -191,7 +309,12 @@
       session.markAudioPlayed();
       audioButton.disabled = false;
       options.querySelectorAll("button").forEach((button) => { button.disabled = false; });
-    });
+    };
+    if (variantId === "numbers-place") {
+      window.EnglishTimeApp.playNumber(round.item.value, finishPlayback);
+      return;
+    }
+    window.EnglishTimeApp.playWord(round.item, finishPlayback);
   }
 
   audioButton.addEventListener("click", () => {
@@ -256,7 +379,11 @@
       }, { playIncorrect: !attempt.lost });
     };
 
-    if (["days", "months"].includes(variantId) && !isCorrect) {
+    if (["days", "months", "numbers-place", "numbers-match"].includes(variantId) && !isCorrect) {
+      finishAnswer();
+      return;
+    }
+    if (variantId === "numbers-place" || variantId === "numbers-match") {
       finishAnswer();
       return;
     }
@@ -277,15 +404,22 @@
 
   function start(mode = "normal", selectedVariant = "days") {
     window.EnglishTimeRewards.clearAnswerFeedback();
-    variantId = ["sound", "days", "months"].includes(selectedVariant)
+    variantId = ["sound", "days", "months", "numbers-place", "numbers-match"].includes(selectedVariant)
       ? selectedVariant
       : "days";
-    section = ["days", "months"].includes(variantId) ? variantId : "greetings";
-    gameId = gameIds[section];
+    section = ["days", "months"].includes(variantId)
+      ? variantId
+      : variantId === "numbers-place" || variantId === "numbers-match"
+        ? "numbers"
+        : "greetings";
+    gameId = ["numbers-place", "numbers-match"].includes(variantId)
+      ? gameIds[variantId]
+      : gameIds[section];
     gameMode = ["random", "hard"].includes(mode) ? mode : "normal";
     session.start(gameMode);
     rounds = makeRounds(variantId);
-    if (["random", "hard"].includes(gameMode)) {
+    if (["random", "hard"].includes(gameMode)
+      && !["numbers-place", "numbers-match"].includes(variantId)) {
       rounds = window.EnglishTimeRewards.shuffle(rounds);
     }
     index = 0;
@@ -297,6 +431,10 @@
     active = false;
     window.EnglishTimeRewards.clearAnswerFeedback();
     audioButton.disabled = true;
+    if (window.EnglishTimeApp
+      && typeof window.EnglishTimeApp.stopPlayback === "function") {
+      window.EnglishTimeApp.stopPlayback();
+    }
   }
 
   window.MissingDataGame = Object.freeze({ start, stop });

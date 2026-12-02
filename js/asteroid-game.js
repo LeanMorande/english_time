@@ -1775,7 +1775,13 @@
       ringSize: a.r * 1.4
     });
     this._letterFloater(a.x, a.y, a.letter);
-    this.audio.playLetter(a.letter);
+    if (!this.audio.options.muted) {
+      if (global.EnglishTimeApp && typeof global.EnglishTimeApp.playLetter === 'function') {
+        global.EnglishTimeApp.playLetter(a.letter, null, null, { allowSpeechFallback: true });
+      } else {
+        this.audio.playLetter(a.letter);
+      }
+    }
     this.audio.play('explosion');
     this.shake = Math.max(this.shake, 1.6 + a.size * 1.7);
 
