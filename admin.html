@@ -207,7 +207,7 @@
             <button class="secondary-button" id="reset-minutes" type="button">Reiniciar saldo</button>
           </div>
           <div class="game-rewards-heading">
-            <div><h3>Recompensa por minijuego</h3><p>Ajusta la recompensa del modo normal; el modo aleatorio la duplica.</p></div>
+            <div><h3>Recompensa por minijuego</h3><p>Ajusta la base: Fácil gana 1×, Normal gana 2× y Difícil gana 3×.</p></div>
             <button class="secondary-button" id="add-game-reward" type="button">＋ Añadir</button>
           </div>
           <div class="game-rewards-list" id="game-rewards-list"></div>
@@ -251,32 +251,95 @@
         <div class="admin-panel-content architecture-notes">
           <section class="architecture-note">
             <h3>1. Una fuente única</h3>
-            <p>Registra cada tema, práctica y par de juegos en <code>EnglishTimeGameCatalog</code> dentro de <code>js/data.js</code>. Admin, controles familiares, progreso y Asteroids consumen ese catálogo.</p>
+            <p>Registra cada tema, práctica y par de juegos en <code>EnglishTimeGameCatalog</code> dentro de <code>js/data.js</code>. Admin, controles familiares, progreso y Asteroids consumen ese catálogo. Los estímulos usan objetos con <code>id</code>, <code>texto</code>, <code>es</code>, <code>pt</code>, imagen y audio; no dupliques esas tablas en otro módulo.</p>
           </section>
           <section class="architecture-note">
-            <h3>2. Contrato de juego</h3>
+            <h3>2. Contrato de datos y eventos</h3>
             <ul>
               <li><code>start(mode, variant)</code> prepara rondas; <code>stop()</code> limpia audio, timers y estado.</li>
               <li>Usa <code>createGameSession</code>, <code>playWord/playLetter</code>, <code>showAnswerFeedback</code> y <code>award/offerRetry</code>.</li>
-              <li>El modo Normal puede mezclar el orden y premiar doble; los resultados publican siempre el mismo evento.</li>
+              <li><code>award(gameId, onRestart, mode)</code> publica <code>english-time:game-outcome</code> con <code>won, gameId, minutes, availableMinutes, mode, onRestart</code>; los fallos usan <code>offerRetry</code> con el mismo flujo de resultado.</li>
+              <li><code>gameMinutes[gameId]</code> o <code>defaultMinutes</code> es la base: Fácil/normal = 1x, Normal/random = 2x y Difícil/hard = 3x. El saldo disponible suma esa recompensa.</li>
             </ul>
           </section>
           <section class="architecture-note">
             <h3>3. English dentro, ES/PT fuera</h3>
-            <p>Mantén título, estímulos, audio y respuestas del juego en inglés. Localiza solo ayudas breves y textos de padres con <code>EnglishTimeApp.translate</code>. Añade guía visual, no párrafos largos.</p>
+            <p>Mantén título, estímulos, audio y respuestas del juego en inglés. Localiza solo ayudas breves y textos de padres con <code>EnglishTimeApp.translate</code>, incluyendo nombres naturales en español y portugués (idiomas ES/PT). Añade guía visual, no párrafos largos.</p>
           </section>
           <section class="architecture-note">
-            <h3>4. Checklist para Numbers u otro tema</h3>
+            <h3>4. Conectar el selector spin y el contador de temas</h3>
+            <ul>
+              <li>Añade el tema a <code>EnglishTimeGameCatalog.topics</code> y registra sus dos juegos en <code>gameIds</code>; agrega una columna existente en <code>index.html</code> con <code>data-topic-column</code> y datos <code>data-parent-activity</code>.</li>
+              <li>El selector, el contador <code>Topic n of total</code>, los temas habilitados y el requerido de Asteroids leen ese catálogo compartido. No crees otro contador ni dupliques el filtro familiar.</li>
+              <li><code>normalizeParentSettings</code> deriva actividades desde <code>practiceSection/gameIds</code>; al guardar, el contador máximo se calcula sobre los temas activos. Los módulos conservan <code>start/stop</code> y los mismos helpers.</li>
+            </ul>
+          </section>
+          <section class="architecture-note">
+            <h3>5. Checklist para Numbers u otro tema</h3>
             <ol>
               <li>Añadir datos con <code>id</code>, <code>texto</code>, <code>es</code>, <code>pt</code>, audio e imagen.</li>
               <li>Registrar tema, dos juegos y una guía corta en el catálogo.</li>
+              <li>Conectar la columna al selector spin y a <code>data-parent-activity</code> sin duplicar el contador.</li>
               <li>Reutilizar selector de dificultad, sesión, feedback, recompensas, bloqueo y controles familiares.</li>
-              <li>Validar tablet vertical, escritorio, teclado, idiomas y ausencia de audio.</li>
+              <li>Asignar recompensas por ID y validar que Fácil muestre 1×, Normal 2× y Difícil 3×.</li>
+              <li>Validar tablet vertical con disposición 3, 3, 1, escritorio, teclado, idiomas ES/PT y ausencia de audio.</li>
             </ol>
           </section>
-          <section class="architecture-note">
-            <h3>5. Prompt de ampliación recomendado</h3>
-            <p>“Antes de editar, encuentra el catálogo, los helpers compartidos y los patrones de un juego equivalente. Reutilízalos; no reescribas Asteroids ni crees archivos/rutas nuevas. Conserva inglés en estímulos, ES/PT en ayudas, prueba los casos fallidos y enumera los archivos cambiados.”</p>
+          <section class="architecture-note resource-inventory-note">
+            <h3>6. Inventario reutilizable</h3>
+            <p>Antes de crear un activo nuevo, combina los recursos ya registrados en el catálogo. El inventario se actualiza desde <code>WORDS</code> y <code>EnglishTimeGameCatalog</code>.</p>
+            <div class="resource-inventory" id="resource-inventory" aria-live="polite"></div>
+            <div class="resource-asset-summary" id="resource-asset-summary"></div>
+          </section>
+          <section class="architecture-note prompt-factory-note">
+            <h3>7. Fábrica de prompts para nuevos juegos</h3>
+            <p>Elige un tema o una combinación reutilizable, define la mecánica y genera un encargo listo para pegar en Qwen u otro chat externo.</p>
+            <form class="prompt-builder" id="prompt-builder-form">
+              <div class="prompt-builder-grid">
+                <label for="prompt-game-name">
+                  <span>Nombre del juego</span>
+                  <input id="prompt-game-name" type="text" maxlength="80" value="English Connection" autocomplete="off">
+                </label>
+                <label for="prompt-resource-topic">
+                  <span>Vocabulario disponible</span>
+                  <select id="prompt-resource-topic">
+                    <option value="all">Combinación entre todos los temas</option>
+                  </select>
+                </label>
+                <label for="prompt-mechanic">
+                  <span>Mecánica</span>
+                  <select id="prompt-mechanic">
+                    <option value="listen-and-match">Escuchar y emparejar</option>
+                    <option value="sort-and-connect">Ordenar y conectar</option>
+                    <option value="visual-detective">Detective visual de pistas</option>
+                    <option value="cross-topic-match">Conectar temas relacionados</option>
+                    <option value="alphabet-shot">Reconocer letras o disparar</option>
+                  </select>
+                </label>
+                <label for="prompt-round-size">
+                  <span>Ítems por ronda</span>
+                  <input id="prompt-round-size" type="number" min="3" max="12" step="1" value="6">
+                </label>
+                <label for="prompt-repeat-gap">
+                  <span>Rondas antes de repetir</span>
+                  <input id="prompt-repeat-gap" type="number" min="2" max="12" step="1" value="4">
+                </label>
+              </div>
+              <label class="prompt-objective-label" for="prompt-objective">
+                <span>Objetivo o idea adicional</span>
+                <textarea id="prompt-objective" rows="3" maxlength="500" placeholder="Ej.: relacionar saludos con el momento del día, o unir estaciones con meses"></textarea>
+              </label>
+              <div class="prompt-actions">
+                <button class="save-button" id="generate-game-prompt" type="submit">Generar prompt</button>
+                <button class="secondary-button" id="copy-game-prompt" type="button" disabled>Copiar al portapapeles</button>
+              </div>
+              <p class="field-status prompt-pool-summary" id="prompt-pool-summary" aria-live="polite"></p>
+              <label class="prompt-output-label" for="prompt-output">
+                <span>Prompt listo para copiar</span>
+                <textarea id="prompt-output" class="prompt-output" rows="14" readonly></textarea>
+              </label>
+              <p class="field-status" id="prompt-builder-status" role="status" aria-live="polite"></p>
+            </form>
           </section>
         </div>
       </details>
