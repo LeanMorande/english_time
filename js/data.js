@@ -208,7 +208,15 @@ const WORDS = {
     { id: "letter-z", texto: "Z", example: "Zebra", exampleIcon: "🦓", audio: "audio/letters/z.webm" }
   ],
   numbers: [
-    ...Array.from({ length: 100 }, (_, index) => {
+    {
+      id: "number-0",
+      value: 0,
+      texto: numberEnglishName(0),
+      es: numberSpanishName(0),
+      pt: numberPortugueseName(0),
+      audio: "audio/numbers/0.webm"
+    },
+    ...Array.from({ length: 1000 }, (_, index) => {
       const value = index + 1;
       return {
         id: `number-${value}`,
@@ -218,15 +226,7 @@ const WORDS = {
         pt: numberPortugueseName(value),
         audio: `audio/numbers/${value}.webm`
       };
-    }),
-    ...[105, 240, 333, 408, 840, 200, 300, 400, 500, 600, 700, 800, 900, 999, 1000].map((value) => ({
-      id: `number-${value}`,
-      value,
-      texto: numberEnglishName(value),
-      es: numberSpanishName(value),
-      pt: numberPortugueseName(value),
-      audio: `audio/numbers/${value}.webm`
-    }))
+    })
   ]
 };
 
@@ -236,7 +236,8 @@ const englishTimeNumberCatalog = Object.freeze({
     20, 30, 40, 50, 60, 70, 80, 90,
     100, 200, 300, 400, 500, 600, 700, 800, 900, 1000
   ]),
-  hard: Object.freeze([105, 240, 333, 408, 840, 999])
+  random: Object.freeze(Array.from({ length: 980 }, (_, index) => index + 21)),
+  hard: Object.freeze(Array.from({ length: 1000 }, (_, index) => index + 1))
 });
 window.EnglishTimeNumberCatalog = englishTimeNumberCatalog;
 

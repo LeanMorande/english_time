@@ -121,7 +121,7 @@
       if (!isCorrect) {
         if (attempt.lost) {
           card.disabled = true;
-          window.EnglishTimeRewards.offerRetry(() => start(gameMode), undefined, gameId);
+          window.EnglishTimeRewards.offerRetry(() => start(gameMode), undefined, gameId, gameMode);
           return;
         }
         active = true;

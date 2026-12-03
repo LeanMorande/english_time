@@ -284,7 +284,8 @@
             window.EnglishTimeRewards.offerRetry(
               () => start(gameMode, variant),
               undefined,
-              gameIds[variant]
+              gameIds[variant],
+              gameMode
             );
             return;
           }

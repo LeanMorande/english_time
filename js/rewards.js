@@ -255,6 +255,7 @@
         const state = {
           required: {},
           progress: {},
+          completedPractices: [],
           completedGames: [],
           practiceUnlockedGames: [],
           retryRequiredGames: [],
@@ -275,6 +276,10 @@
               )))];
             }
           });
+        }
+        if (Array.isArray(parsed.completedPractices)) {
+          state.completedPractices = [...new Set(parsed.completedPractices
+            .filter((section) => practiceSections.includes(section)))];
         }
         if (Array.isArray(parsed.completedGames)) {
           state.completedGames = [...new Set(parsed.completedGames
@@ -303,6 +308,7 @@
       return backupState || {
         required: {},
         progress: {},
+        completedPractices: [],
         completedGames: [],
         practiceUnlockedGames: [],
         retryRequiredGames: [],
@@ -401,6 +407,16 @@
     return Object.values(practiceState.required).includes(section);
   }
 
+  function isPracticeCompleted(section) {
+    if (!practiceSections.includes(section)) {
+      return false;
+    }
+    if (practiceState.completedPractices.includes(section)) {
+      return true;
+    }
+    return !hasPracticeRequirement(section);
+  }
+
   function hasGamePracticeRequirement(gameId) {
     return Object.prototype.hasOwnProperty.call(practiceState.required, gameId);
   }
@@ -446,6 +462,7 @@
   function resetGameProgress() {
     practiceState.required = {};
     practiceState.progress = {};
+    practiceState.completedPractices = [];
     practiceState.completedGames = [];
     practiceState.practiceUnlockedGames = [];
     practiceState.retryRequiredGames = [];
@@ -483,6 +500,10 @@
     practiceState.progress[section] = [...reviewed];
     let unlockedGames = [];
     if ([...expectedItems].every((id) => reviewed.has(id))) {
+      practiceState.completedPractices = [...new Set([
+        ...practiceState.completedPractices,
+        section
+      ])];
       unlockedGames = Object.entries(practiceState.required)
         .filter(([, requiredSection]) => requiredSection === section)
         .map(([gameId]) => gameId);
@@ -739,9 +760,10 @@
     });
   }
 
-  function offerRetry(onRestart, explanation, gameId) {
+  function offerRetry(onRestart, explanation, gameId, mode = "normal") {
     playFeedback("fail");
-    return publishOutcome({ won: false, onRestart, explanation, gameId });
+    const selectedMode = ["random", "hard"].includes(mode) ? mode : "normal";
+    return publishOutcome({ won: false, onRestart, explanation, gameId, mode: selectedMode });
   }
 
   function recordAnswer(isCorrect) {
@@ -779,6 +801,7 @@
     createGameSession,
     requirePractice,
     hasPracticeRequirement,
+    isPracticeCompleted,
     hasGamePracticeRequirement,
     isPracticeRetryRequired,
     clearPracticeRequirement,

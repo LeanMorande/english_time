@@ -84,7 +84,7 @@
         .filter(Boolean);
     }
     if (mode === "random") {
-      return numberCatalog.levelTwo
+      return numberCatalog.random
         .map((value) => numberItemsByValue[String(value)])
         .filter(Boolean);
     }
@@ -359,7 +359,8 @@
             window.EnglishTimeRewards.offerRetry(
               () => start(gameMode, variantId),
               undefined,
-              gameId
+              gameId,
+              gameMode
             );
             return;
           }

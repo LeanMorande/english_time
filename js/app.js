@@ -11,9 +11,14 @@
   const dashboardMusicVolume = 0.4;
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 5000;
+  const numberUnlockTransitionDurationMs = 2800;
+  const pwaVersion = "1.3.3";
   const portuguese = Object.freeze({
     "Música": "Música",
     "Idioma": "Idioma",
+    "Cambiar idioma": "Mudar idioma",
+    "Actualizar": "Atualizar",
+    "Actualizando…": "A atualizar…",
     "Numbers": "Números",
     "Práctica": "Treino",
     "Numbers keypad": "Teclado de números",
@@ -135,7 +140,7 @@
     "learn?": "aprender?",
     "Choose a topic and let's say it out loud!": "Escolhe um tema e vamos dizê-lo em voz alta!",
     "No cuenta para la columna": "Não conta para a coluna",
-    "FUEL": "COMBUSTÍVEL",
+    "FUEL": "FUEL",
     "Tap any card to hear the word": "Toca em qualquer cartão para ouvir a palavra",
     "Completa las misiones y gana minutos libres de diversión.": "Completa as missões e ganha minutos de diversão livre.",
     "SAY IT WITH ME": "DIZ COMIGO",
@@ -164,7 +169,6 @@
     "ALPHABET CHALLENGE": "DESAFIO DO ALFABETO",
     "Choose a letter": "Escolhe uma letra",
     "GRAN JUEGO": "GRANDE JOGO",
-    "LISTEN AND REPEAT": "OUVE E REPETE",
     "Listen again": "Ouve novamente",
     "Previous": "Anterior",
     "Next": "Seguinte",
@@ -193,7 +197,6 @@
     "Oye el mes. Toca su número.": "Ouve o mês. Toca no número.",
     "Oye. Toca la letra.": "Ouve. Toca na letra.",
     "Oye. Dispara a la letra.": "Ouve. Dispara contra a letra.",
-    "Escucha y repite; luego toca Siguiente.": "Ouve e repete; depois toca em Seguinte.",
     "TOCA AQUÍ": "TOCA AQUI",
     "Guía sencilla para padres": "Guia simples para pais",
     "Guía sencilla para acompañar a tu hijo": "Guia simples para acompanhar o teu filho",
@@ -486,6 +489,11 @@
   const dashboardMusicIcon = document.getElementById("dashboard-music-icon");
   const dashboardMusicStatus = document.getElementById("dashboard-music-status");
   const languageSelector = document.getElementById("language-selector");
+  const languageCurrentButton = document.getElementById("language-current-button");
+  const languageCurrentSvg = document.getElementById("language-current-svg");
+  const languageCurrentCode = document.getElementById("language-current-code");
+  const languageOptions = document.getElementById("language-options");
+  const pwaUpdateButton = document.getElementById("pwa-update-button");
   const parentSettingsTrigger = document.getElementById("parent-settings-trigger");
   const parentSettingsOverlay = document.getElementById("parent-settings-overlay");
   const parentSettingsForm = document.getElementById("parent-settings-form");
@@ -557,7 +565,6 @@
   const wordPosition = document.getElementById("word-position");
   const previousButton = document.getElementById("previous-word");
   const nextButton = document.getElementById("next-word");
-  const detailGuidedHint = document.getElementById("detail-guided-hint");
   const numberKeypad = document.getElementById("number-keypad");
   const numberKeypadDisplay = document.getElementById("number-keypad-display");
   const numberKeypadGrid = document.getElementById("number-keypad-grid");
@@ -928,6 +935,9 @@
   let numberKeypadActive = false;
   let numberKeypadDigits = [];
   let numberKeypadHistory = [];
+  let numberKeypadHistoryNewIndex = null;
+  let pwaUpdateWaitingWorker = null;
+  let pwaRegistration = null;
   let parentSettingsReturnFocus = null;
   let selectedTopic = "";
   let practiceAudioReady = false;
@@ -1007,13 +1017,44 @@
     document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
       element.setAttribute("aria-label", translate(element.dataset.i18nAriaLabel));
     });
-    languageSelector.querySelectorAll("[data-language]").forEach((button) => {
+    languageOptions.querySelectorAll("[data-language]").forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.language === currentLanguage));
+      button.hidden = button.dataset.language === currentLanguage;
     });
+    if (languageCurrentCode) {
+      languageCurrentCode.textContent = currentLanguage === "pt" ? "PT" : "ES";
+    }
+    if (languageCurrentSvg) {
+      languageCurrentSvg.innerHTML = currentLanguage === "pt"
+        ? '<path fill="#046a38" d="M0 0h10v16H0z"/><path fill="#da291c" d="M10 0h14v16H10z"/><circle cx="10" cy="8" r="3.1" fill="#ffcd00"/><circle cx="10" cy="8" r="2.1" fill="#fff"/>'
+        : '<path fill="#aa151b" d="M0 0h24v16H0z"/><path fill="#f1bf00" d="M0 4h24v8H0z"/>';
+    }
+    if (pwaUpdateButton) {
+      const label = pwaUpdateButton.querySelector("span:last-child");
+      if (label) {
+        label.textContent = pwaUpdateButton.disabled
+          ? translate("Actualizando…")
+          : translate("Actualizar");
+      }
+    }
+  }
+
+  function closeLanguageMenu() {
+    if (!languageOptions || !languageCurrentButton) {
+      return;
+    }
+    languageOptions.hidden = true;
+    languageSelector.classList.remove("is-open");
+    languageCurrentButton.setAttribute("aria-expanded", "false");
   }
 
   function setInterfaceLanguage(language) {
-    if (!["es", "pt"].includes(language) || language === currentLanguage) {
+    if (!["es", "pt"].includes(language)) {
+      closeLanguageMenu();
+      return;
+    }
+    closeLanguageMenu();
+    if (language === currentLanguage) {
       return;
     }
     currentLanguage = language;
@@ -1547,7 +1588,7 @@
 
   function numberAudioPartValues(value) {
     const safeValue = Number(value);
-    if (!Number.isInteger(safeValue) || safeValue < 1 || safeValue > 1000) {
+    if (!Number.isInteger(safeValue) || safeValue < 0 || safeValue > 1000) {
       return [];
     }
     if (safeValue <= 100 || safeValue === 1000) {
@@ -1587,7 +1628,7 @@
   function playNumber(value, onComplete, onStarted, options = {}) {
     stopPlayback();
     const safeValue = Number(value);
-    if (!Number.isInteger(safeValue) || safeValue < 1 || safeValue > 1000) {
+    if (!Number.isInteger(safeValue) || safeValue < 0 || safeValue > 1000) {
       if (onComplete) {
         onComplete(false);
       }
@@ -2168,6 +2209,16 @@
     return isNumberPracticeLevelCompleted(1);
   }
 
+  function isNumberPracticeStageCompleted(stageIndex) {
+    if (stageIndex === 0) {
+      return isNumberPracticeLevelCompleted(1);
+    }
+    if (stageIndex === 1) {
+      return isNumberPracticeLevelCompleted(2);
+    }
+    return false;
+  }
+
   function setNumberPracticeStage(stageIndex) {
     if (!isNumberPracticeStageUnlocked(stageIndex)) {
       return;
@@ -2178,7 +2229,7 @@
     }
     numberPracticeStageIndex = stageIndex;
     guidedPracticeIndex = 0;
-    guidedPracticeActive = true;
+    guidedPracticeActive = !isNumberPracticeStageCompleted(stageIndex);
     practiceAudioReady = false;
     currentIndex = 0;
     currentItems = getNumberPracticeStageItems(stageIndex);
@@ -2228,12 +2279,14 @@
     currentSection = section;
     selectedTopic = section;
     guidedPracticeIndex = 0;
-    guidedPracticeActive = true;
     numberPracticeStageIndex = section === "numbers"
       && preferredNumberStageIndex === 1
       && isNumberPracticeStageUnlocked(1)
       ? 1
       : 0;
+    guidedPracticeActive = section === "numbers"
+      ? !isNumberPracticeStageCompleted(numberPracticeStageIndex)
+      : !window.EnglishTimeRewards.isPracticeCompleted(section);
     numberLevelTwoIntroShown = numberPracticeStageIndex !== 1;
     currentItems = section === "numbers"
       ? getNumberPracticeStageItems(numberPracticeStageIndex)
@@ -2334,6 +2387,13 @@
   }
 
   function updateGuidedPractice() {
+    wordList.querySelectorAll(".word-card").forEach((card) => {
+      card.classList.remove("is-guided-step");
+      const existingBadge = card.querySelector(".guided-card-badge");
+      if (existingBadge) {
+        existingBadge.remove();
+      }
+    });
     if (!guidedPracticeActive || !currentItems.length) {
       return;
     }
@@ -3833,6 +3893,21 @@
     return isNumberPracticeLevelCompleted(1) ? 1 : 0;
   }
 
+  function getNumberLossRedirectTarget(game, outcome) {
+    if (!game || game.practiceSection !== "numbers") {
+      return null;
+    }
+    const mode = outcome && outcome.mode ? outcome.mode : "normal";
+    if (mode === "normal") {
+      return 0;
+    }
+    if (["random", "hard"].includes(mode)
+      && !isNumberPracticeLevelCompleted(2)) {
+      return isNumberPracticeLevelCompleted(1) ? 1 : 0;
+    }
+    return null;
+  }
+
   function redirectNumberLevelRequirement(button) {
     if (numberDifficultyRedirectTimer) {
       window.clearTimeout(numberDifficultyRedirectTimer);
@@ -3929,12 +4004,6 @@
     nextButton.disabled = !practiceAudioReady || currentItems.length === 0;
     const showGuidedNext = guidedPracticeActive && practiceAudioReady;
     nextButton.classList.toggle("is-guided-next", showGuidedNext);
-    if (showGuidedNext && detailGuidedHint) {
-      setLocalizedText(detailGuidedHint, "Escucha y repite; luego toca Siguiente.");
-      detailGuidedHint.hidden = false;
-    } else if (detailGuidedHint) {
-      detailGuidedHint.hidden = true;
-    }
   }
 
   function updateContext(item) {
@@ -4164,9 +4233,12 @@
     next.textContent = translate("Marcador numérico");
     const unlocked = document.createElement("span");
     unlocked.className = "number-stage-transition-note";
-    unlocked.textContent = translate("Tool unlocked");
+    unlocked.textContent = currentLanguage === "pt"
+      ? translate("Numeric marker unlocked")
+      : "¡Herramienta desbloqueada! Marcador numérico";
 
     transition.append(completed, icon, arrow, next, unlocked);
+    transition.classList.add("is-keypad-unlocked");
     sectionGuide.append(transition);
     sectionPage.classList.add("is-number-stage-transitioning");
     window.EnglishTimeRewards.playFeedback("unlock");
@@ -4184,7 +4256,7 @@
         "¡Nivel 2 completado! Marcador numérico desbloqueado. Normal y Difícil están disponibles."
       );
       homePracticeStatus.hidden = false;
-    }, numberLevelTransitionDurationMs);
+    }, numberUnlockTransitionDurationMs);
   }
 
   function updateNumberKeypad() {
@@ -4193,45 +4265,68 @@
     }
     const digits = numberKeypadDigits.join("");
     numberKeypadDisplay.textContent = digits || "—";
-    const atThreeDigits = numberKeypadDigits.length >= 3;
-    numberKeypadGrid.hidden = atThreeDigits;
+    const atFourDigits = numberKeypadDigits.length >= 4;
+    numberKeypadGrid.hidden = atFourDigits;
     numberKeypadDelete.hidden = numberKeypadDigits.length === 0;
     numberKeypadListen.hidden = numberKeypadDigits.length < 1;
-    numberKeypad.classList.toggle("is-three-digits", atThreeDigits);
+    numberKeypad.classList.toggle("is-four-digits", atFourDigits);
   }
 
   function renderNumberKeypadHistory() {
     if (!numberKeypadHistoryList) {
       return;
     }
-    numberKeypadHistoryList.replaceChildren();
-    if (!numberKeypadHistory.length) {
-      const empty = document.createElement("p");
-      empty.className = "number-keypad-history-empty";
-      empty.textContent = translate("No numbers yet");
-      numberKeypadHistoryList.append(empty);
-      return;
+    if (numberKeypadHistoryList.querySelectorAll(".number-keypad-history-slot").length !== 3) {
+      numberKeypadHistoryList.replaceChildren();
+      for (let slotIndex = 0; slotIndex < 3; slotIndex += 1) {
+        const slot = document.createElement("div");
+        slot.className = "number-keypad-history-slot";
+        slot.dataset.slot = String(slotIndex);
+        const placeholder = document.createElement("span");
+        placeholder.className = "number-keypad-history-placeholder";
+        placeholder.setAttribute("aria-hidden", "true");
+        placeholder.textContent = "—";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "number-keypad-history-button";
+        button.hidden = true;
+        slot.append(placeholder, button);
+        numberKeypadHistoryList.append(slot);
+      }
     }
-    numberKeypadHistory.forEach((value) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "number-keypad-history-button";
+    [...numberKeypadHistoryList.querySelectorAll(".number-keypad-history-slot")].forEach((slot, slotIndex) => {
+      const button = slot.querySelector(".number-keypad-history-button");
+      const placeholder = slot.querySelector(".number-keypad-history-placeholder");
+      const value = numberKeypadHistory[slotIndex];
+      button.classList.remove("is-entering");
+      button.hidden = value === undefined;
+      placeholder.hidden = value !== undefined;
+      if (value === undefined) {
+        button.onclick = null;
+        button.removeAttribute("aria-label");
+        return;
+      }
       button.textContent = String(value);
       button.setAttribute("aria-label", translate("Listen to number {value}", { value }));
-      button.addEventListener("click", () => listenToHistoryNumber(value));
-      numberKeypadHistoryList.append(button);
+      button.onclick = () => listenToHistoryNumber(value);
+      if (numberKeypadHistoryNewIndex === slotIndex) {
+        button.classList.add("is-entering");
+        window.requestAnimationFrame(() => button.classList.remove("is-entering"));
+      }
     });
+    numberKeypadHistoryNewIndex = null;
   }
 
   function addNumberKeypadHistory(value) {
     const safeValue = Number(value);
-    if (!Number.isInteger(safeValue) || safeValue < 1 || safeValue > 999) {
+    if (!Number.isInteger(safeValue) || safeValue < 0 || safeValue > 1000) {
       return;
     }
     numberKeypadHistory.push(safeValue);
     if (numberKeypadHistory.length > 3) {
       numberKeypadHistory = numberKeypadHistory.slice(-3);
     }
+    numberKeypadHistoryNewIndex = numberKeypadHistory.length - 1;
     renderNumberKeypadHistory();
   }
 
@@ -4248,15 +4343,7 @@
   }
 
   function appendNumberKeypadDigit(digit) {
-    if (!numberKeypadActive || numberKeypadDigits.length >= 3) {
-      return;
-    }
-    if (numberKeypadDigits.length === 0 && digit === "0") {
-      playNumberDigit(digit);
-      numberKeypadGrid.classList.remove("is-invalid-zero");
-      void numberKeypadGrid.offsetWidth;
-      numberKeypadGrid.classList.add("is-invalid-zero");
-      notifyBlocked([...numberKeypadGrid.querySelectorAll("button")]);
+    if (!numberKeypadActive || numberKeypadDigits.length >= 4) {
       return;
     }
     numberKeypadDigits.push(digit);
@@ -4295,10 +4382,6 @@
     if (!/^[0-9]$/.test(singularDigit)) {
       return;
     }
-    if (singularDigit === "0") {
-      playSpeech(numberEnglishUnderTwenty[0]);
-      return;
-    }
     playNumber(Number(singularDigit));
   }
 
@@ -4307,6 +4390,9 @@
       return;
     }
     const value = Number(numberKeypadDigits.join(""));
+    if (!Number.isInteger(value) || value < 0 || value > 1000) {
+      return;
+    }
     addNumberKeypadHistory(value);
     numberKeypadDigits = [];
     updateNumberKeypad();
@@ -4329,9 +4415,6 @@
       detailOverlay.classList.remove("is-number-keypad");
     }
     nextButton.classList.remove("is-guided-next");
-    if (detailGuidedHint) {
-      detailGuidedHint.hidden = true;
-    }
     detailOverlay.hidden = true;
     if (resumeDashboardMusic) {
       syncDashboardMusic();
@@ -4421,6 +4504,15 @@
     }
 
     if (!outcome.won) {
+      const numberLossRedirectTarget = getNumberLossRedirectTarget(game, outcome);
+      if (numberLossRedirectTarget !== null) {
+        if (game) {
+          window.EnglishTimeRewards.requirePractice(game.id, game.practiceSection, true);
+        }
+        updateGameProgression();
+        openSection("numbers", numberLossRedirectTarget);
+        return;
+      }
       let message = "Game over.";
       let messageVariables = {};
       if (game && !isGameCompleted(game)) {
@@ -4491,6 +4583,32 @@
     if (!installed) {
       setLocalizedText(installButton, "＋ Guardar acceso directo");
     }
+  }
+
+  function showPwaUpdateAvailable(worker) {
+    pwaUpdateWaitingWorker = worker || null;
+    if (!pwaUpdateButton) {
+      return;
+    }
+    pwaUpdateButton.hidden = false;
+    pwaUpdateButton.disabled = false;
+    pwaUpdateButton.querySelector("span:last-child").textContent = translate("Actualizar");
+  }
+
+  function activatePwaUpdate() {
+    const waiting = pwaUpdateWaitingWorker
+      || (pwaRegistration && pwaRegistration.waiting);
+    if (!waiting) {
+      if (pwaRegistration) {
+        pwaRegistration.update().catch((error) => {
+          console.warn("No se pudo comprobar una actualización.", error);
+        });
+      }
+      return;
+    }
+    pwaUpdateButton.disabled = true;
+    pwaUpdateButton.querySelector("span:last-child").textContent = translate("Actualizando…");
+    waiting.postMessage({ type: "SKIP_WAITING" });
   }
 
   async function requestScreenWakeLock() {
@@ -4748,9 +4866,28 @@
   window.addEventListener("storage", updateGameProgression);
   window.addEventListener("storage", updateParentAccess);
   window.addEventListener("storage", () => syncDashboardMusic());
-  languageSelector.querySelectorAll("[data-language]").forEach((button) => {
+  languageCurrentButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const isOpen = !languageOptions.hidden;
+    languageOptions.hidden = isOpen;
+    languageSelector.classList.toggle("is-open", !isOpen);
+    languageCurrentButton.setAttribute("aria-expanded", String(!isOpen));
+  });
+  languageOptions.querySelectorAll("[data-language]").forEach((button) => {
     button.addEventListener("click", () => setInterfaceLanguage(button.dataset.language));
   });
+  document.addEventListener("click", (event) => {
+    if (!languageSelector.contains(event.target)) {
+      closeLanguageMenu();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !languageOptions.hidden) {
+      closeLanguageMenu();
+      languageCurrentButton.focus();
+    }
+  });
+  pwaUpdateButton.addEventListener("click", activatePwaUpdate);
   parentSettingsTrigger.addEventListener("click", openParentSettings);
   document.getElementById("close-parent-settings").addEventListener("click", closeParentSettings);
   parentSettingsForm.addEventListener("submit", saveParentSettings);
@@ -5052,6 +5189,44 @@
   syncDashboardMusic();
   requestScreenWakeLock();
   scheduleDashboardIntroCollapse();
+  if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+    const pwaReloadKey = `english-time-pwa-reloaded-${pwaVersion}`;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      try {
+        if (!window.sessionStorage.getItem(pwaReloadKey)) {
+          window.sessionStorage.setItem(pwaReloadKey, "1");
+          window.location.reload();
+        }
+      } catch (error) {
+        console.warn("No se pudo recargar la PWA después de una actualización.", error);
+      }
+    });
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+        .then((registration) => {
+          pwaRegistration = registration;
+          if (registration.waiting && navigator.serviceWorker.controller) {
+            showPwaUpdateAvailable(registration.waiting);
+          }
+          registration.addEventListener("updatefound", () => {
+            const installingWorker = registration.installing;
+            if (!installingWorker) {
+              return;
+            }
+            installingWorker.addEventListener("statechange", () => {
+              if (installingWorker.state === "installed"
+                && navigator.serviceWorker.controller) {
+                showPwaUpdateAvailable(registration.waiting || installingWorker);
+              }
+            });
+          });
+          return registration.update();
+        })
+        .catch((error) => {
+          console.error("No se pudo registrar el Service Worker.", error);
+        });
+    });
+  }
   window.EnglishTimeApp = Object.freeze({
     playWord,
     playNumber,

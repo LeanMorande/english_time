@@ -167,7 +167,7 @@
               expectedItem: round.answer,
               period: round.period,
               arriving: round.arriving
-            }, gameId);
+            }, gameId, gameMode);
             return;
           }
           active = true;
