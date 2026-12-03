@@ -76,7 +76,14 @@
   const copyAudioReportButton = document.getElementById("copy-audio-report");
   const audioTestStatus = document.getElementById("audio-test-status");
   const audioTestReport = document.getElementById("audio-test-report");
+  const scanBatchAudioButton = document.getElementById("scan-batch-audio");
+  const applyBatchAudioButton = document.getElementById("apply-batch-audio");
+  const copyBatchAudioReportButton = document.getElementById("copy-batch-audio-report");
+  const batchAudioStatus = document.getElementById("batch-audio-status");
+  const batchAudioReport = document.getElementById("batch-audio-report");
   let latestAudioReport = "";
+  let latestBatchAudioReport = "";
+  let batchAudioPlan = [];
   const asteroidAudioDefinitions = [
     { id: "laser", label: "Laser", icon: "🔫" },
     { id: "explosion", label: "Explosión", icon: "💥" },
@@ -1138,6 +1145,305 @@
     }
     runAudioTestButton.addEventListener("click", runQuickAudioTest);
     copyAudioReportButton.addEventListener("click", copyAudioTestReport);
+  }
+
+  async function decodeBatchAudioInfo(file) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) {
+      throw new Error("Este navegador no puede analizar archivos WAV.");
+    }
+    const context = new AudioContext();
+    try {
+      const buffer = await context.decodeAudioData(await file.arrayBuffer());
+      const frameSize = Math.max(1, Math.floor(buffer.sampleRate * 0.005));
+      let peak = 0;
+      for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+        const samples = buffer.getChannelData(channel);
+        for (let index = 0; index < samples.length; index += 1) {
+          peak = Math.max(peak, Math.abs(samples[index]));
+        }
+      }
+      const threshold = Math.max(0.0025, Math.min(0.012, peak * 0.045));
+      let firstActive = -1;
+      let lastActive = -1;
+      let sustainedFrames = 0;
+      for (let frame = 0; frame < buffer.length; frame += frameSize) {
+        const end = Math.min(buffer.length, frame + frameSize);
+        let sumSquares = 0;
+        let sampleCount = 0;
+        for (let sample = frame; sample < end; sample += 1) {
+          let framePeak = 0;
+          for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+            framePeak = Math.max(framePeak, Math.abs(buffer.getChannelData(channel)[sample]));
+          }
+          sumSquares += framePeak * framePeak;
+          sampleCount += 1;
+        }
+        const rms = Math.sqrt(sumSquares / Math.max(1, sampleCount));
+        if (rms >= threshold) {
+          sustainedFrames += 1;
+          if (sustainedFrames >= 3) {
+            if (firstActive < 0) firstActive = Math.max(0, frame - (2 * frameSize));
+            lastActive = end;
+          }
+        } else {
+          sustainedFrames = 0;
+        }
+      }
+      const durationMs = buffer.duration * 1000;
+      const voiceStartMs = firstActive >= 0
+        ? firstActive / buffer.sampleRate * 1000
+        : 0;
+      const voiceEndMs = lastActive >= 0
+        ? lastActive / buffer.sampleRate * 1000
+        : durationMs;
+      return {
+        durationMs,
+        voiceStartMs,
+        voiceEndMs,
+        leadPaddingMs: voiceStartMs,
+        tailPaddingMs: Math.max(0, durationMs - voiceEndMs),
+        detected: firstActive >= 0
+      };
+    } finally {
+      await context.close();
+    }
+  }
+
+  async function getBatchBackupFile(path) {
+    if (!projectDirectory) {
+      return null;
+    }
+    const filename = path.split("/").pop();
+    const backupCategory = backupCategoryForPath(path);
+    const backupPath = `audio/backup/${backupCategory}/${filename}`;
+    try {
+      const handle = await getProjectFile(backupPath, false);
+      return await handle.getFile();
+    } catch (error) {
+      if (error.name === "NotFoundError") {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  function uniqueBatchAudioItems() {
+    const unique = new Map();
+    items.forEach((item) => {
+      if (item.category !== "Greetings"
+        && item.category !== "Days"
+        && item.category !== "Months"
+        && item.category !== "Alphabet"
+        && item.category !== "Numbers") {
+        return;
+      }
+      if (typeof item.audio === "string" && item.audio) {
+        unique.set(item.audio, item);
+      }
+    });
+    return [...unique.values()];
+  }
+
+  async function scanBatchAudioRepair() {
+    if (!projectDirectory) {
+      batchAudioStatus.textContent = "Elige primero la carpeta del proyecto.";
+      batchAudioStatus.classList.add("is-error");
+      return;
+    }
+
+    scanBatchAudioButton.disabled = true;
+    applyBatchAudioButton.disabled = true;
+    copyBatchAudioReportButton.disabled = true;
+    batchAudioStatus.classList.remove("is-error");
+    batchAudioStatus.textContent = "Analizando audios de palabras…";
+    batchAudioReport.value = "";
+    latestBatchAudioReport = "";
+    batchAudioPlan = [];
+
+    const now = new Date();
+    const lines = [
+      "=== English Time! BATCH AUDIO REPAIR REPORT ===",
+      `timestampISO=${now.toISOString()}`,
+      `project=connected`,
+      "",
+      "[SCAN]"
+    ];
+    const candidates = uniqueBatchAudioItems();
+
+    for (let index = 0; index < candidates.length; index += 1) {
+      const item = candidates[index];
+      batchAudioStatus.textContent =
+        `Analizando ${index + 1}/${candidates.length}: ${item.texto}`;
+      try {
+        const activeHandle = await getProjectFile(item.audio, false);
+        const activeFile = await activeHandle.getFile();
+        const activeInfo = await decodeBatchAudioInfo(activeFile);
+        const backupFile = await getBatchBackupFile(item.audio);
+        let backupInfo = null;
+        let restoreBackup = false;
+        if (backupFile) {
+          backupInfo = await decodeBatchAudioInfo(backupFile);
+          const category = backupCategoryForPath(item.audio);
+          restoreBackup = (category === "greetings" || category === "months")
+            && backupInfo.durationMs >= activeInfo.durationMs + 200;
+        }
+        const action = restoreBackup
+          ? "RESTORE_BACKUP_AND_TRIM"
+          : "TRIM_IN_PLACE";
+        batchAudioPlan.push({
+          item,
+          path: item.audio,
+          activeFile,
+          backupFile,
+          activeInfo,
+          backupInfo,
+          restoreBackup,
+          action
+        });
+        lines.push(
+          `${item.category || "Word"} | ${item.texto} | ${item.audio}`,
+          `  activeDurationMs=${Math.round(activeInfo.durationMs)}; voiceStartMs=${Math.round(activeInfo.voiceStartMs)}; voiceEndMs=${Math.round(activeInfo.voiceEndMs)}; lead=${Math.round(activeInfo.leadPaddingMs)}ms; tail=${Math.round(activeInfo.tailPaddingMs)}ms`,
+          backupInfo
+            ? `  backupDurationMs=${Math.round(backupInfo.durationMs)}; action=${action}`
+            : `  backup=none; action=${action}`
+        );
+      } catch (error) {
+        if (error.name === "NotFoundError") {
+          lines.push(`${item.category || "Word"} | ${item.texto} | ${item.audio}`);
+          lines.push("  active=missing; action=SKIP");
+        } else {
+          lines.push(`${item.category || "Word"} | ${item.texto} | ${item.audio}`);
+          lines.push(`  analysis=ERROR ${describeError(error)}; action=SKIP`);
+        }
+      }
+    }
+
+    lines.push(
+      "",
+      `[PLAN] candidates=${batchAudioPlan.length}`,
+      ...batchAudioPlan.map((entry) =>
+        `- ${entry.path}: ${entry.action}`
+      ),
+      "[END_REPORT]"
+    );
+    latestBatchAudioReport = lines.join("\n");
+    batchAudioReport.value = latestBatchAudioReport;
+    batchAudioStatus.classList.remove("is-error");
+    batchAudioStatus.textContent =
+      `Análisis terminado: ${batchAudioPlan.length} archivos existentes listos para reparación.`;
+    applyBatchAudioButton.disabled = batchAudioPlan.length === 0;
+    copyBatchAudioReportButton.disabled = false;
+    scanBatchAudioButton.disabled = false;
+  }
+
+  async function applyBatchAudioRepair() {
+    if (!projectDirectory) {
+      batchAudioStatus.textContent = "Elige primero la carpeta del proyecto.";
+      batchAudioStatus.classList.add("is-error");
+      return;
+    }
+    if (!batchAudioPlan.length) {
+      batchAudioStatus.textContent = "Primero ejecuta Analizar lote.";
+      batchAudioStatus.classList.add("is-error");
+      return;
+    }
+    if (!window.confirm(
+      "¿Aplicar el recorte en serie a los audios existentes de palabras?\n"
+      + "Los archivos originales se conservarán en audio/backup/ cuando aún no tengan respaldo."
+    )) {
+      return;
+    }
+
+    applyBatchAudioButton.disabled = true;
+    scanBatchAudioButton.disabled = true;
+    copyBatchAudioReportButton.disabled = true;
+    batchAudioStatus.classList.remove("is-error");
+    const lines = [
+      latestBatchAudioReport,
+      "",
+      "[APPLY]"
+    ];
+    let applied = 0;
+    let skipped = 0;
+
+    for (let index = 0; index < batchAudioPlan.length; index += 1) {
+      const entry = batchAudioPlan[index];
+      batchAudioStatus.textContent =
+        `Reparando ${index + 1}/${batchAudioPlan.length}: ${entry.item.texto}`;
+      try {
+        const sourceFile = entry.restoreBackup ? entry.backupFile : entry.activeFile;
+        if (!sourceFile) {
+          throw new Error("No existe la fuente seleccionada.");
+        }
+        const beforeInfo = await decodeBatchAudioInfo(sourceFile);
+        const processed = await trimRecording(sourceFile);
+        const wavFile = new File(
+          [processed.blob],
+          entry.path.split("/").pop(),
+          { type: "audio/wav" }
+        );
+        const savedDirectly = await saveFile(entry.path, wavFile);
+        const afterInfo = await decodeBatchAudioInfo(wavFile);
+        lines.push(
+          `${entry.path}: ${entry.action}; before=${Math.round(beforeInfo.durationMs)}ms; after=${Math.round(afterInfo.durationMs)}ms; savedDirect=${savedDirectly}`
+        );
+        applied += 1;
+      } catch (error) {
+        lines.push(`${entry.path}: SKIPPED_ERROR ${describeError(error)}`);
+        skipped += 1;
+      }
+    }
+
+    lines.push(
+      `summary=APPLIED ${applied}; SKIPPED ${skipped}`,
+      "[END_REPORT]"
+    );
+    latestBatchAudioReport = lines.join("\n");
+    batchAudioReport.value = latestBatchAudioReport;
+    batchAudioStatus.classList.toggle("is-error", skipped > 0);
+    batchAudioStatus.textContent =
+      `Lote terminado: aplicados=${applied}; omitidos=${skipped}.`;
+    applyBatchAudioButton.disabled = false;
+    scanBatchAudioButton.disabled = false;
+    copyBatchAudioReportButton.disabled = false;
+  }
+
+  async function copyBatchAudioReport() {
+    if (!latestBatchAudioReport) {
+      batchAudioStatus.textContent = "Primero ejecuta Analizar lote.";
+      batchAudioStatus.classList.add("is-error");
+      return;
+    }
+    let copied = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(latestBatchAudioReport);
+        copied = true;
+      }
+    } catch (error) {
+      copied = false;
+    }
+    if (!copied) {
+      batchAudioReport.focus();
+      batchAudioReport.select();
+      batchAudioReport.setSelectionRange(0, batchAudioReport.value.length);
+      copied = document.execCommand("copy");
+    }
+    batchAudioStatus.classList.toggle("is-error", !copied);
+    batchAudioStatus.textContent = copied
+      ? "Informe del lote copiado."
+      : "No se pudo copiar automáticamente; mantén pulsado el informe y elige Copiar.";
+  }
+
+  function initializeBatchAudioRepair() {
+    if (!scanBatchAudioButton || !applyBatchAudioButton
+      || !copyBatchAudioReportButton || !batchAudioStatus || !batchAudioReport) {
+      return;
+    }
+    scanBatchAudioButton.addEventListener("click", scanBatchAudioRepair);
+    applyBatchAudioButton.addEventListener("click", applyBatchAudioRepair);
+    copyBatchAudioReportButton.addEventListener("click", copyBatchAudioReport);
   }
 
   function revokePreview(url) {
@@ -2405,6 +2711,11 @@
       await selectedDirectory.getDirectoryHandle("img");
       projectDirectory = selectedDirectory;
       folderStatus.textContent = "Carpeta del proyecto conectada; se guardará directamente.";
+      if (batchAudioStatus) {
+        batchAudioStatus.textContent =
+          "Carpeta conectada. Ejecuta Analizar lote antes de aplicar.";
+        batchAudioStatus.classList.remove("is-error");
+      }
       await checkCurrentFiles();
       await checkFeedbackFiles();
       await checkAsteroidFiles();
@@ -3027,6 +3338,7 @@ Verificación final:
     `${items.length} recursos · ${numberCount} números · imagen y pronunciación`;
   registerAdminServiceWorker();
   initializeAudioDiagnostic();
+  initializeBatchAudioRepair();
   initializeFeedback();
   renderRewardSettings();
   renderAsteroidSettings();
