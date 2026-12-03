@@ -12,7 +12,7 @@
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 3200;
   const numberUnlockTransitionDurationMs = 1800;
-  const pwaVersion = "1.3.18";
+  const pwaVersion = "1.3.20";
   const portuguese = Object.freeze({
     "Música": "Música",
     "Idioma": "Idioma",

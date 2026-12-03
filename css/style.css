@@ -6991,6 +6991,13 @@ body::before {
   display: none;
 }
 
+/*
+ * Contrato visual del dashboard en móvil/tablet:
+ * [música | selector de idioma] a la izquierda y [Pai/Mãe | minutos] a la derecha.
+ * Los laterales usan la misma columna y los cuatro controles principales tienen 44px
+ * de alto. El logo queda centrado; no convertir estos grupos a una fila horizontal
+ * sin una decisión de diseño nueva en este mismo bloque.
+ */
 @media (max-width: 900px) {
   body:not(.admin-page) .pwa-update-button {
     display: none !important;
@@ -6998,7 +7005,7 @@ body::before {
 
   body:not(.admin-page) .topbar {
     min-height: 150px;
-    grid-template-columns: clamp(66px, 14vw, 104px) minmax(0, 1fr) clamp(96px, 20vw, 130px);
+    grid-template-columns: clamp(96px, 20vw, 130px) minmax(0, 1fr) clamp(96px, 20vw, 130px);
     grid-template-rows: minmax(146px, auto);
     column-gap: clamp(6px, 2vw, 12px);
     align-items: center;
@@ -7014,12 +7021,38 @@ body::before {
   body:not(.admin-page) .topbar-left-controls {
     grid-column: 1;
     grid-row: 1;
-    justify-self: start;
+    justify-self: stretch;
+    width: 100%;
+    height: 96px;
     flex-direction: column;
-    align-items: flex-start;
-    align-self: start;
+    align-items: stretch;
+    justify-content: space-between;
+    align-self: center;
     gap: 6px;
-    padding-top: 6px;
+    padding-top: 0;
+  }
+
+  body:not(.admin-page) .topbar-left-controls .dashboard-music-toggle,
+  body:not(.admin-page) .topbar-left-controls .language-selector {
+    width: 100%;
+    min-width: 0;
+  }
+
+  body:not(.admin-page) .topbar-left-controls .dashboard-music-toggle {
+    height: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  body:not(.admin-page) .topbar-left-controls .language-selector {
+    height: 44px;
+  }
+
+  body:not(.admin-page) .topbar-left-controls .language-current {
+    width: 100%;
+    height: 44px;
+    min-width: 0;
+    min-height: 44px;
   }
 
   body:not(.admin-page) .back-button {
@@ -7064,10 +7097,10 @@ body::before {
     justify-self: end;
     align-self: center;
     width: 100%;
-    height: 44px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
+    height: 96px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
     gap: 6px;
   }
 
@@ -7089,7 +7122,7 @@ body::before {
 
   body:not(.admin-page) .topbar .parent-settings-trigger {
     order: 3;
-    width: calc(50% - 3px);
+    width: 100%;
     height: 44px;
     min-height: 44px;
     max-height: 44px;
@@ -7097,7 +7130,7 @@ body::before {
     box-sizing: border-box;
     padding: 5px 8px;
     border-radius: 999px;
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.08;
     white-space: nowrap;
     text-align: center;
@@ -7105,7 +7138,7 @@ body::before {
 
   body:not(.admin-page) .minutes-counter {
     order: 4;
-    width: calc(50% - 3px);
+    width: 100%;
     height: 44px;
     min-height: 42px;
     max-height: 44px;
@@ -7119,13 +7152,14 @@ body::before {
   }
 
   body:not(.admin-page) .topbar .dashboard-music-toggle {
-    width: 54px;
-    min-width: 54px;
-    min-height: 46px;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
   }
 
   body:not(.admin-page) .language-selector {
-    width: 66px;
+    width: 100%;
   }
 
   body:not(.admin-page) .language-current {
@@ -7159,13 +7193,14 @@ body::before {
   }
 
   body:not(.admin-page) .topbar .dashboard-music-toggle {
-    width: 50px;
-    min-width: 50px;
-    min-height: 42px;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
   }
 
   body:not(.admin-page) .language-selector {
-    width: 60px;
+    width: 100%;
   }
 
   body:not(.admin-page) .topbar .parent-settings-trigger,
