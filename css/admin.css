@@ -105,6 +105,42 @@
   font-size: 12px;
 }
 
+.diagnostic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diagnostic-actions .save-button,
+.diagnostic-actions .secondary-button {
+  min-width: 190px;
+}
+
+.diagnostic-output-label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.diagnostic-report {
+  width: 100%;
+  min-height: 300px;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid rgba(114, 240, 194, 0.18);
+  border-radius: 12px;
+  background: rgba(7, 10, 18, 0.82);
+  color: #dce1f0;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .feedback-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -881,6 +917,20 @@
 
   .reward-save {
     width: 100%;
+  }
+
+  .diagnostic-actions {
+    display: grid;
+  }
+
+  .diagnostic-actions .save-button,
+  .diagnostic-actions .secondary-button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .diagnostic-report {
+    min-height: 260px;
   }
 
   .admin-intro {

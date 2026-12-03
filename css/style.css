@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   color-scheme: dark;
   --background: #090b14;
   --panel: #121725;
@@ -121,10 +121,44 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 9px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   color: #dce1f0;
   font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.13em;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.brand-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.brand-name {
+  white-space: nowrap;
+}
+
+.brand-time {
+  min-width: 62px;
+  margin-top: 4px;
+  padding-top: 3px;
+  border-top: 1px solid rgba(114, 240, 194, 0.28);
+  color: #b8ffe6;
+  font-size: clamp(9px, 1.4vw, 11px);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .brand strong {
@@ -2565,6 +2599,85 @@ body.is-asteroid-fullscreen .asteroid-game-container {
   animation: trophy-in 600ms cubic-bezier(0.18, 0.85, 0.28, 1.2) both;
 }
 
+.parent-redeem-trigger {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 216, 111, 0.5);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(91, 67, 25, 0.78), rgba(39, 32, 21, 0.96));
+  color: #ffe8ad;
+  font-size: clamp(13px, 3.2vw, 15px);
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.parent-redeem-trigger:hover,
+.parent-redeem-trigger:focus-visible {
+  border-color: #ffe294;
+  color: #fff6d3;
+}
+
+.redeem-confirmation-label {
+  color: #dce1f0;
+  font-size: clamp(14px, 3.5vw, 16px);
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.redeem-form .repeat-button {
+  min-height: 52px;
+  border: 1px solid rgba(114, 240, 194, 0.64);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #1e8064, #155642);
+  color: #effff8;
+  font-size: clamp(18px, 5vw, 22px);
+  font-weight: 1000;
+  box-shadow: 0 10px 24px rgba(46, 213, 154, 0.18);
+}
+
+.minutes-redemption-animation {
+  grid-template-columns: 36px auto auto auto;
+}
+
+.minutes-redemption-countdown {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(255, 216, 111, 0.42);
+  border-radius: 50%;
+  background: rgba(255, 216, 111, 0.12);
+  color: #ffe294;
+  font-size: 20px;
+  font-weight: 1000;
+}
+
+.minutes-redemption-summary {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid rgba(114, 240, 194, 0.24);
+  border-radius: 16px;
+  background: rgba(114, 240, 194, 0.07);
+  text-align: center;
+}
+
+.minutes-redemption-summary strong {
+  color: var(--mint);
+  font-size: clamp(18px, 5vw, 22px);
+}
+
+.minutes-redemption-summary p {
+  margin: 0;
+  color: #dce1f0;
+  font-size: clamp(12px, 3.2vw, 14px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
 .result-close {
   position: absolute;
   top: 12px;
@@ -3531,6 +3644,70 @@ body.is-asteroid-fullscreen .asteroid-game-container {
 .topic-button.is-missing-prerequisite,
 .topic-button.is-practice-required.is-missing-prerequisite {
   animation: missing-prerequisite-shake 5.2s ease-in-out;
+}
+
+@media (max-width: 650px) {
+  html body .topbar {
+    grid-template-rows: 44px 40px;
+    row-gap: 2px;
+    min-height: 86px;
+  }
+
+  html body .topbar-tools {
+    min-height: 40px;
+  }
+
+  html body .topbar-tools .minutes-counter,
+  html body .topbar-tools .parent-settings-trigger {
+    min-height: 38px;
+  }
+
+  html body .brand-time {
+    min-width: 68px;
+    font-size: 10px;
+  }
+
+  html body .column-selector-copy strong {
+    font-size: clamp(32px, 10vw, 38px);
+  }
+
+  html body .topic-column .topic-practice-button .topic-label {
+    font-size: clamp(18px, 5.3vw, 21px);
+  }
+
+  html body .topic-column .topic-button:not(.topic-practice-button) .topic-label {
+    max-width: 100%;
+    font-size: clamp(14px, 4.2vw, 17px);
+  }
+
+  html body .asteroid-group .asteroid-launch-row > .topic-asteroid .topic-label,
+  html body .asteroid-group .topic-asteroid:not(.is-game-locked) .topic-label {
+    font-size: clamp(21px, 6vw, 25px);
+  }
+
+  html body .minutes-card {
+    max-height: calc(100dvh - 24px);
+    padding: 24px 18px;
+  }
+}
+
+@media (min-width: 651px) and (max-width: 900px) and (orientation: portrait) {
+  html body .column-selector-copy strong {
+    font-size: clamp(34px, 5.2vw, 40px);
+  }
+
+  html body .topic-column .topic-practice-button .topic-label {
+    font-size: clamp(18px, 2.6vw, 22px);
+  }
+
+  html body .topic-column .topic-button:not(.topic-practice-button) .topic-label {
+    max-width: 100%;
+    font-size: clamp(15px, 2.1vw, 18px);
+  }
+
+  html body .asteroid-group .topic-asteroid:not(.is-game-locked) .topic-label {
+    font-size: clamp(23px, 3.4vw, 28px);
+  }
 }
 
 /* Dashboard cleanup and reusable number practice controls */

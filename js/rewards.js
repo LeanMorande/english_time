@@ -4,6 +4,7 @@
   const parentSettingsStorageKey = "english-time-parent-settings-v1";
   const practiceStorageKey = "english-time-practice-v1";
   const practiceBackupStorageKey = `${practiceStorageKey}-session`;
+  const dashboardMuteStorageKey = "english-time-dashboard-muted-v1";
   const gameMinutesMigrationVersion = 7;
   const gameCatalog = window.EnglishTimeGameCatalog;
   const practiceSections = gameCatalog.topics.map((topic) => topic.id);
@@ -321,6 +322,23 @@
     return localState;
   }
 
+  function getPracticeStateSnapshot() {
+    return {
+      required: { ...practiceState.required },
+      progress: Object.fromEntries(
+        Object.entries(practiceState.progress).map(([section, itemIds]) => [
+          section,
+          [...itemIds]
+        ])
+      ),
+      completedPractices: [...practiceState.completedPractices],
+      completedGames: [...practiceState.completedGames],
+      practiceUnlockedGames: [...practiceState.practiceUnlockedGames],
+      retryRequiredGames: [...practiceState.retryRequiredGames],
+      updatedAt: practiceState.updatedAt
+    };
+  }
+
   function savePracticeState() {
     practiceState.updatedAt = Math.max(Date.now(), practiceState.updatedAt + 1);
     const serialized = JSON.stringify(practiceState);
@@ -588,6 +606,25 @@
     }
   }
 
+  function readDashboardMuteState() {
+    try {
+      return window.localStorage.getItem(dashboardMuteStorageKey) === "true";
+    } catch (error) {
+      reportStorageError(error, "leer el estado de silencio");
+      return false;
+    }
+  }
+
+  function saveDashboardMuteState(muted) {
+    try {
+      window.localStorage.setItem(dashboardMuteStorageKey, muted ? "true" : "false");
+      return true;
+    } catch (error) {
+      reportStorageError(error, "guardar el estado de silencio");
+      return false;
+    }
+  }
+
   function saveConfiguration(settings) {
     const config = normalizedSettings(settings);
     window.EnglishTimeRewardConfig = config;
@@ -807,6 +844,7 @@
     clearPracticeRequirement,
     isGamePracticeUnlocked,
     getPracticeProgress,
+    getPracticeStateSnapshot,
     recordPractice,
     isGameCompleted,
     markGameCompleted,
@@ -822,6 +860,8 @@
     award,
     offerRetry,
     spendMinutes,
-    resetAvailableMinutes
+    resetAvailableMinutes,
+    readDashboardMuteState,
+    saveDashboardMuteState
   });
 })();

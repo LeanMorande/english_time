@@ -1,4 +1,4 @@
-// Interfaz y navegación de English Time.
+﻿// Interfaz y navegación de English Time.
 (() => {
   const languageStorageKey = "english-time-language-v1";
   const shortcutStorageKey = "english-time-shortcut-ready-v1";
@@ -10,9 +10,9 @@
   const numberLevelTransitionDurationMs = 2600;
   const dashboardMusicVolume = 0.4;
   const asteroidMinutesExchangeDurationMs = 2500;
-  const parentRedemptionDurationMs = 5000;
+  const parentRedemptionDurationMs = 3200;
   const numberUnlockTransitionDurationMs = 2800;
-  const pwaVersion = "1.3.3";
+  const pwaVersion = "1.3.5";
   const portuguese = Object.freeze({
     "Música": "Música",
     "Idioma": "Idioma",
@@ -275,6 +275,16 @@
     "Ya puedes salir del navegador. Se recomienda abrir English Time desde el acceso directo creado en la pantalla de inicio.": "Já podes sair do navegador. Recomendamos abrir o English Time através do atalho criado no ecrã principal.",
     "No se pudo iniciar la instalación. Usa el menú del navegador para añadir English Time a la pantalla de inicio.": "Não foi possível iniciar a instalação. Usa o menu do navegador para adicionar o English Time ao ecrã principal.",
     "Pide a un adulto que confirme tus minutos.": "Pede a um adulto para confirmar os teus minutos.",
+    "Son los minutos negociables para acordar con Papá o Mamá un tiempo limitado de diversión.": "São os minutos negociáveis para combinar com o Pai ou a Mãe um tempo limitado de diversão.",
+    "Si eres Papá o Mamá, haz clic aquí": "Se és Pai ou Mãe, clica aqui",
+    "¿Confirmas el canje de todos los minutos disponibles?": "Confirmas a troca de todos os minutos disponíveis?",
+    "Sí": "Sim",
+    "Puntos canjeados: {points}": "Pontos trocados: {points}",
+    "Aplicación reiniciada: para volver a jugar Asteroids deberás completar nuevamente las prácticas y los minijuegos.": "Aplicação reiniciada: para voltar a jogar Asteroids, terás de concluir novamente as práticas e os minijogos.",
+    "Si quieres agregar o quitar temas, haz clic en el botón de Papá / Mamá para seleccionar los temas que prefieras que se estudien.": "Se quiseres adicionar ou remover temas, clica no botão Pai / Mãe para escolher os temas que preferires estudar.",
+    "Papá / Mamá: acuerden con el niño cuándo usará {minutes} min. Pulsa Sí para canjearlos y reiniciar las misiones.": "Pai / Mãe: combinem com a criança quando vai usar {minutes} min. Carrega em Sim para trocar e reiniciar as missões.",
+    "Restando {minutes} min…": "A descontar {minutes} min…",
+    "Canje completado.": "Troca concluída.",
     "Papá / Mamá: acuerden con el niño cuándo usará {minutes} min. Al confirmar, se descuentan y las misiones se reinician.": "Pai / Mãe: combinem com a criança quando vai usar {minutes} min. Ao confirmar, são descontados e as missões recomeçam.",
     "Escribe “sí” con papá o mamá para descontar todo el saldo.": "Escreve «sim» com o pai ou a mãe para descontar todo o saldo.",
     "Pide a papá o mamá que confirme.": "Pede ao pai ou à mãe para confirmar.",
@@ -550,11 +560,13 @@
   const fullscreenAction = document.getElementById("fullscreen-action");
   const redeemForm = document.getElementById("redeem-form");
   const parentRedeemTrigger = document.getElementById("parent-redeem-trigger");
-  const parentConfirmation = document.getElementById("parent-confirmation");
   const redeemButton = document.getElementById("redeem-minutes");
   const minutesRedemptionAnimation = document.getElementById("minutes-redemption-animation");
   const minutesRedemptionCost = document.getElementById("minutes-redemption-cost");
   const minutesRedemptionRemaining = document.getElementById("minutes-redemption-remaining");
+  const minutesRedemptionCountdown = document.getElementById("minutes-redemption-countdown");
+  const minutesRedemptionSummary = document.getElementById("minutes-redemption-summary");
+  const minutesRedeemedPoints = document.getElementById("minutes-redeemed-points");
   const resultTitle = document.getElementById("result-title");
   const resultMinutes = document.getElementById("result-minutes");
   const resultBalance = document.getElementById("result-balance");
@@ -965,10 +977,11 @@
   let introAutoCollapsed = false;
   let dashboardMusicAudio = null;
   let dashboardMusicPath = "";
-  let dashboardMusicMuted = false;
+  let dashboardMusicMuted = window.EnglishTimeRewards.readDashboardMuteState();
   let dashboardMusicNeedsGesture = false;
   let dashboardMusicPlayRequest = 0;
   let dashboardMusicFadeTimer = 0;
+  let pendingAudioGestureRetry = null;
   let screenWakeLock = null;
   let screenWakeLockDenied = false;
   let screenWakeLockRequestPending = false;
@@ -1087,6 +1100,13 @@
     return !homePage.hidden || (!sectionPage.hidden && detailOverlay.hidden);
   }
 
+  function isAudioPlaybackPolicyError(error) {
+    return Boolean(error && (
+      error.name === "NotAllowedError"
+      || error.name === "AbortError"
+    ));
+  }
+
   function updateDashboardMusicControl() {
     const available = Boolean(dashboardMusicAudio);
     dashboardMusicToggle.hidden = homePage.hidden;
@@ -1187,25 +1207,25 @@
         if (requestId !== dashboardMusicPlayRequest || audio !== dashboardMusicAudio) {
           return;
         }
-        dashboardMusicNeedsGesture = Boolean(error && error.name === "NotAllowedError");
-        setLocalizedText(
-          dashboardMusicStatus,
-          dashboardMusicNeedsGesture
-            ? "Pulsa Música para permitir la reproducción."
-            : "No se pudo reproducir la música. Comprueba el archivo configurado en Admin."
-        );
-        dashboardMusicStatus.hidden = false;
+        dashboardMusicNeedsGesture = isAudioPlaybackPolicyError(error);
+        dashboardMusicStatus.hidden = true;
         updateDashboardMusicControl();
-        if (!dashboardMusicNeedsGesture) {
+        if (!dashboardMusicNeedsGesture && error && error.name !== "AbortError") {
           console.error("No se pudo reproducir la música del dashboard.", error);
+        }
+        if (dashboardMusicNeedsGesture) {
+          pendingAudioGestureRetry = () => startDashboardMusic(restart);
         }
       });
     } catch (error) {
-      dashboardMusicNeedsGesture = false;
-      setLocalizedText(dashboardMusicStatus, "No se pudo reproducir la música. Comprueba el archivo configurado en Admin.");
-      dashboardMusicStatus.hidden = false;
+      dashboardMusicNeedsGesture = isAudioPlaybackPolicyError(error);
+      dashboardMusicStatus.hidden = true;
       updateDashboardMusicControl();
-      console.error("No se pudo reproducir la música del dashboard.", error);
+      if (!dashboardMusicNeedsGesture) {
+        console.error("No se pudo reproducir la música del dashboard.", error);
+      } else {
+        pendingAudioGestureRetry = () => startDashboardMusic(restart);
+      }
     }
   }
 
@@ -1277,16 +1297,28 @@
     }
     if (dashboardMusicMuted) {
       dashboardMusicMuted = false;
+      window.EnglishTimeRewards.saveDashboardMuteState(false);
       syncDashboardMusic();
+      if (pendingAudioGestureRetry) {
+        const retry = pendingAudioGestureRetry;
+        pendingAudioGestureRetry = null;
+        retry();
+      }
       return;
     }
     if (dashboardMusicNeedsGesture) {
       dashboardMusicNeedsGesture = false;
       startDashboardMusic(true);
       updateDashboardMusicControl();
+      if (pendingAudioGestureRetry) {
+        const retry = pendingAudioGestureRetry;
+        pendingAudioGestureRetry = null;
+        retry();
+      }
       return;
     }
     dashboardMusicMuted = true;
+    window.EnglishTimeRewards.saveDashboardMuteState(true);
     pauseDashboardMusic();
     updateDashboardMusicControl();
   });
@@ -1752,8 +1784,24 @@
     const directAudio = new Audio(directPath);
     activeAudio = directAudio;
 
-    const directFallback = () => {
+    const directFallback = (error) => {
       if (directFallbackUsed || thisPlayback !== playbackId) {
+        return;
+      }
+      if (isAudioPlaybackPolicyError(error)) {
+        pendingAudioGestureRetry = () => {
+          if (thisPlayback !== playbackId) {
+            return;
+          }
+          try {
+            const retryRequest = directAudio.play();
+            if (retryRequest && typeof retryRequest.then === "function") {
+              retryRequest.then(markStarted, directFallback);
+            }
+          } catch (retryError) {
+            directFallback(retryError);
+          }
+        };
         return;
       }
       directFallbackUsed = true;
@@ -2509,11 +2557,11 @@
       recordPracticeItem();
     };
     if (section === "alphabet") {
-      playLetter(item.texto, onComplete, recordPracticeItem);
+      playLetter(item.texto, onComplete, recordPracticeItem, { allowSpeechFallback: false });
     } else if (section === "numbers") {
-      playNumber(item.value, onComplete, recordPracticeItem);
+      playNumber(item.value, onComplete, recordPracticeItem, { allowSpeechFallback: false });
     } else {
-      playWord(item, onComplete, recordPracticeItem);
+      playWord(item, onComplete, recordPracticeItem, { allowSpeechFallback: false });
     }
   }
 
@@ -4732,17 +4780,16 @@
     const availableMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
     minutesBalance.textContent = `${availableMinutes} min`;
     const helpText = availableMinutes
-      ? "Pide a un adulto que confirme tus minutos."
+      ? "Son los minutos negociables para acordar con Papá o Mamá un tiempo limitado de diversión."
       : "Completa un juego para ganar minutos de diversión libre.";
     setLocalizedText(minutesHelp, helpText);
     minutesStatus.textContent = "";
-    parentConfirmation.value = "";
     redeemForm.hidden = true;
     parentRedeemTrigger.hidden = availableMinutes === 0;
     redeemButton.disabled = availableMinutes === 0;
-    parentConfirmation.disabled = availableMinutes === 0;
     closeMinutesButton.disabled = false;
     minutesRedemptionAnimation.hidden = true;
+    minutesRedemptionSummary.hidden = true;
     document.querySelector(".minutes-card").classList.remove("is-redeemed", "is-redeeming");
     minutesOverlay.hidden = false;
     if (availableMinutes) {
@@ -4764,12 +4811,6 @@
 
   redeemForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (!["si", "sí", "sim"].includes(parentConfirmation.value.trim().toLocaleLowerCase())) {
-      setLocalizedText(minutesStatus, "Pide a papá o mamá que confirme.");
-      parentConfirmation.focus();
-      return;
-    }
-
     const earnedMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
     if (!earnedMinutes) {
       setLocalizedText(minutesStatus, "No hay minutos para canjear.");
@@ -4785,7 +4826,6 @@
     updateMinutesCounter();
     minutesRedemptionPending = true;
     closeMinutesButton.disabled = true;
-    parentConfirmation.disabled = true;
     redeemButton.disabled = true;
     redeemForm.hidden = true;
     parentRedeemTrigger.hidden = true;
@@ -4795,6 +4835,7 @@
     minutesRedemptionAnimation.hidden = false;
     minutesRedemptionCost.textContent = "−0";
     minutesRedemptionRemaining.textContent = `${earnedMinutes} min`;
+    minutesRedemptionCountdown.textContent = "3";
     minutesBalance.textContent = `${earnedMinutes} min`;
     setLocalizedText(minutesHelp, "Restando {minutes} min…", {
       minutes: earnedMinutes
@@ -4806,6 +4847,13 @@
         return;
       }
       const progress = Math.min((timestamp - startedAt) / parentRedemptionDurationMs, 1);
+      const countdown = progress < 0.34
+        ? 3
+        : progress < 0.67
+          ? 2
+          : progress < 1
+            ? 1
+            : 0;
       const remaining = progress === 1
         ? 0
         : Math.max(0, Math.ceil(earnedMinutes * (1 - progress)));
@@ -4813,6 +4861,7 @@
       minutesBalance.textContent = `${remaining} min`;
       minutesRedemptionCost.textContent = `−${redeemed}`;
       minutesRedemptionRemaining.textContent = `${remaining} min`;
+      minutesRedemptionCountdown.textContent = String(countdown);
       if (progress < 1) {
         minutesRedemptionFrame = window.requestAnimationFrame(animateRedemption);
         return;
@@ -4822,9 +4871,11 @@
       closeMinutesButton.disabled = false;
       minutesCard.classList.remove("is-redeeming");
       minutesCard.classList.add("is-redeemed");
-      setLocalizedText(minutesHelp, "Canjeados {minutes} min. ¡A jugar!", {
-        minutes: earnedMinutes
+      setLocalizedText(minutesRedeemedPoints, "Puntos canjeados: {points}", {
+        points: earnedMinutes
       });
+      minutesRedemptionSummary.hidden = false;
+      setLocalizedText(minutesHelp, "Canje completado.");
       closeMinutesButton.focus();
     };
     minutesRedemptionFrame = window.requestAnimationFrame(animateRedemption);
@@ -4958,10 +5009,10 @@
     const availableMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
     setLocalizedText(
       minutesHelp,
-      "Papá / Mamá: acuerden con el niño cuándo usará {minutes} min. Al confirmar, se descuentan y las misiones se reinician.",
+      "Papá / Mamá: acuerden con el niño cuándo usará {minutes} min. Pulsa Sí para canjearlos y reiniciar las misiones.",
       { minutes: availableMinutes }
     );
-    parentConfirmation.focus();
+    redeemButton.focus();
   });
   asteroidGameButton.addEventListener("click", startAsteroidGame);
   document.getElementById("asteroid-spend-minute").addEventListener("click", () => {
@@ -5074,6 +5125,12 @@
   backButton.addEventListener("click", openHome);
   document.getElementById("close-detail").addEventListener("click", closeDetail);
   document.getElementById("repeat-button").addEventListener("click", () => {
+    if (pendingAudioGestureRetry) {
+      const retry = pendingAudioGestureRetry;
+      pendingAudioGestureRetry = null;
+      retry();
+      return;
+    }
     playPracticeItem(currentItems[currentIndex]);
   });
   numberKeypadGrid.querySelectorAll("[data-number-digit]").forEach((button) => {
@@ -5083,6 +5140,126 @@
   numberKeypadListen.addEventListener("click", listenToNumberKeypad);
   previousButton.addEventListener("click", () => moveDetail(-1));
   nextButton.addEventListener("click", () => moveDetail(1));
+
+  const brandAdminTrigger = document.getElementById("brand-admin-trigger");
+  let brandTapCount = 0;
+  let brandTapLastTime = 0;
+  let brandTapResetTimer = 0;
+
+  function resetBrandTapSequence() {
+    brandTapCount = 0;
+    brandTapLastTime = 0;
+    if (brandTapResetTimer) {
+      window.clearTimeout(brandTapResetTimer);
+      brandTapResetTimer = 0;
+    }
+  }
+
+  function captureMainLayoutSnapshot() {
+    const rectSnapshot = (element) => {
+      if (!element) {
+        return null;
+      }
+      const rect = element.getBoundingClientRect();
+      return {
+        left: Math.round(rect.left),
+        top: Math.round(rect.top),
+        right: Math.round(rect.right),
+        bottom: Math.round(rect.bottom),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        clientHeight: element.clientHeight,
+        scrollHeight: element.scrollHeight
+      };
+    };
+    const rectsOverlap = (left, right) => (
+      left
+      && right
+      && left.left < right.right
+      && left.right > right.left
+      && left.top < right.bottom
+      && left.bottom > right.top
+    );
+    const topbar = document.querySelector(".topbar");
+    const brand = document.querySelector(".brand");
+    const leftControls = document.querySelector(".topbar-left-controls");
+    const topbarTools = document.querySelector(".topbar-tools");
+    const homePageElement = document.getElementById("home-page");
+    const topicMenu = document.querySelector(".topic-menu");
+    const topicColumns = [...document.querySelectorAll(".topic-column")];
+    const asteroidGroup = document.querySelector(".asteroid-group");
+    const headerParts = [
+      ["controles izquierdos", rectSnapshot(leftControls)],
+      ["marca", rectSnapshot(brand)],
+      ["controles derechos", rectSnapshot(topbarTools)]
+    ].filter((entry) => entry[1]);
+    const headerOverlaps = [];
+    for (let index = 0; index < headerParts.length; index += 1) {
+      for (let compareIndex = index + 1; compareIndex < headerParts.length; compareIndex += 1) {
+        if (rectsOverlap(headerParts[index][1], headerParts[compareIndex][1])) {
+          headerOverlaps.push(`${headerParts[index][0]} con ${headerParts[compareIndex][0]}`);
+        }
+      }
+    }
+    const overflowElements = [
+      ["cabecera", topbar],
+      ["pagina principal", homePageElement],
+      ["menu de temas", topicMenu],
+      ["Asteroids", asteroidGroup],
+      ...topicColumns.map((column, index) => [`columna ${index + 1}`, column])
+    ].map(([label, element]) => ({
+      label,
+      rect: rectSnapshot(element),
+      horizontalOverflow: Boolean(element && element.scrollWidth > element.clientWidth + 1),
+      verticalOverflow: Boolean(element && element.scrollHeight > element.clientHeight + 1)
+    })).filter((entry) => entry.rect && (
+      entry.horizontalOverflow
+      || entry.rect.left < -1
+      || entry.rect.right > window.innerWidth + 1
+    ));
+    const snapshot = {
+      capturedAt: new Date().toISOString(),
+      innerWidth: window.innerWidth,
+      innerHeight: window.innerHeight,
+      devicePixelRatio: window.devicePixelRatio,
+      documentScrollWidth: document.documentElement.scrollWidth,
+      documentScrollHeight: document.documentElement.scrollHeight,
+      topbar: rectSnapshot(topbar),
+      headerOverlaps,
+      overflowElements
+    };
+    try {
+      window.sessionStorage.setItem("english-time-main-layout-v1", JSON.stringify(snapshot));
+    } catch (error) {
+      console.warn("No se pudo guardar la deteccion de interfaz antes de abrir Admin.", error);
+    }
+  }
+
+  function openAdminPage() {
+    captureMainLayoutSnapshot();
+    window.location.assign("admin.html");
+  }
+
+  if (brandAdminTrigger) {
+    brandAdminTrigger.addEventListener("click", () => {
+      const now = Date.now();
+      brandTapCount = brandTapLastTime && now - brandTapLastTime <= 1400
+        ? brandTapCount + 1
+        : 1;
+      brandTapLastTime = now;
+      if (brandTapResetTimer) {
+        window.clearTimeout(brandTapResetTimer);
+      }
+      brandTapResetTimer = window.setTimeout(resetBrandTapSequence, 1400);
+      if (brandTapCount >= 3) {
+        resetBrandTapSequence();
+        openAdminPage();
+      }
+    });
+  }
+
   document.addEventListener("keydown", (event) => {
     const target = event.target;
     const isTextEntry = target instanceof HTMLElement
@@ -5100,7 +5277,7 @@
       && asteroidChallengeOverlay.hidden
       && !homePage.hidden) {
       event.preventDefault();
-      window.location.href = "admin.html";
+      openAdminPage();
       return;
     }
 
