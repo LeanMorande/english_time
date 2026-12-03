@@ -1,22 +1,22 @@
 ﻿const CACHE_PREFIX = "english-time-static";
-const CACHE_NAME = `${CACHE_PREFIX}-1.3.12`;
+const CACHE_NAME = `${CACHE_PREFIX}-1.3.13`;
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/style.css?v=1.3.12",
-  "./css/admin.css?v=1.3.12",
-  "./js/data.js?v=1.3.12",
-  "./js/rewards-config.js?v=1.3.12",
-  "./js/rewards.js?v=1.3.12",
-  "./js/backpack-ball.js?v=1.3.12",
-  "./js/clock-scanner.js?v=1.3.12",
-  "./js/seasons-elevator.js?v=1.3.12",
-  "./js/missing-data.js?v=1.3.12",
-  "./js/alphabet-games.js?v=1.3.12",
-  "./js/admin.js?v=1.3.12",
+  "./css/style.css?v=1.3.13",
+  "./css/admin.css?v=1.3.13",
+  "./js/data.js?v=1.3.13",
+  "./js/rewards-config.js?v=1.3.13",
+  "./js/rewards.js?v=1.3.13",
+  "./js/backpack-ball.js?v=1.3.13",
+  "./js/clock-scanner.js?v=1.3.13",
+  "./js/seasons-elevator.js?v=1.3.13",
+  "./js/missing-data.js?v=1.3.13",
+  "./js/alphabet-games.js?v=1.3.13",
+  "./js/admin.js?v=1.3.13",
   "./js/asteroid-game.js?v=1.1.0",
-  "./js/app.js?v=1.3.12",
+  "./js/app.js?v=1.3.13",
   "./admin.html"
 ];
 
@@ -112,13 +112,24 @@ async function networkFirst(request) {
     const response = await fetch(request);
     if (isUsableResponse(request, response)) {
       const cache = await caches.open(CACHE_NAME);
-      await cache.put(request.url, response.clone());
+      if (request.destination !== "audio" || !request.headers.get("range")) {
+        await cache.put(request.url, response.clone());
+      }
+    } else if (request.destination === "audio") {
+      return new Response("", {
+        status: 404,
+        statusText: "Audio asset not found",
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
     }
     return response;
   } catch (error) {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request.url, { ignoreSearch: true });
     if (cached && isUsableResponse(request, cached)) {
+      if (request.destination === "audio") {
+        return applyRangeResponse(request, cached);
+      }
       return cached;
     }
     if (cached) {
@@ -175,8 +186,11 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(request));
     return;
   }
-  if (request.destination === "audio"
-    || request.destination === "image"
+  if (request.destination === "audio") {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+  if (request.destination === "image"
     || request.destination === "font") {
     event.respondWith(cacheFirst(request));
   }
