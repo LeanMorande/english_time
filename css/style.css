@@ -7064,11 +7064,11 @@ body::before {
     justify-self: end;
     align-self: center;
     width: 100%;
-    height: 104px;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: space-between;
-    gap: 8px;
+    height: 44px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
   }
 
   body:not(.admin-page) .pwa-update-button,
@@ -7089,6 +7089,7 @@ body::before {
 
   body:not(.admin-page) .topbar .parent-settings-trigger {
     order: 3;
+    width: calc(50% - 3px);
     height: 44px;
     min-height: 44px;
     max-height: 44px;
@@ -7096,7 +7097,7 @@ body::before {
     box-sizing: border-box;
     padding: 5px 8px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 9px;
     line-height: 1.08;
     white-space: nowrap;
     text-align: center;
@@ -7104,14 +7105,16 @@ body::before {
 
   body:not(.admin-page) .minutes-counter {
     order: 4;
+    width: calc(50% - 3px);
     height: 44px;
     min-height: 42px;
     max-height: 44px;
     box-sizing: border-box;
     justify-content: center;
-    padding: 5px 8px;
+    gap: 3px;
+    padding: 5px 4px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 10px;
     line-height: 1;
   }
 
