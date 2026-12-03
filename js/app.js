@@ -1,4 +1,4 @@
-﻿// Interfaz y navegación de English Time.
+// Interfaz y navegación de English Time.
 (() => {
   const languageStorageKey = "english-time-language-v1";
   const shortcutStorageKey = "english-time-shortcut-ready-v1";
@@ -12,7 +12,7 @@
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 3200;
   const numberUnlockTransitionDurationMs = 2800;
-  const pwaVersion = "1.3.5";
+  const pwaVersion = "1.3.6";
   const portuguese = Object.freeze({
     "Música": "Música",
     "Idioma": "Idioma",
@@ -977,7 +977,7 @@
   let introAutoCollapsed = false;
   let dashboardMusicAudio = null;
   let dashboardMusicPath = "";
-  let dashboardMusicMuted = window.EnglishTimeRewards.readDashboardMuteState();
+  let dashboardMusicMuted = false;
   let dashboardMusicNeedsGesture = false;
   let dashboardMusicPlayRequest = 0;
   let dashboardMusicFadeTimer = 0;
@@ -1297,7 +1297,6 @@
     }
     if (dashboardMusicMuted) {
       dashboardMusicMuted = false;
-      window.EnglishTimeRewards.saveDashboardMuteState(false);
       syncDashboardMusic();
       if (pendingAudioGestureRetry) {
         const retry = pendingAudioGestureRetry;
@@ -1318,7 +1317,6 @@
       return;
     }
     dashboardMusicMuted = true;
-    window.EnglishTimeRewards.saveDashboardMuteState(true);
     pauseDashboardMusic();
     updateDashboardMusicControl();
   });
@@ -5155,93 +5153,6 @@
     }
   }
 
-  function captureMainLayoutSnapshot() {
-    const rectSnapshot = (element) => {
-      if (!element) {
-        return null;
-      }
-      const rect = element.getBoundingClientRect();
-      return {
-        left: Math.round(rect.left),
-        top: Math.round(rect.top),
-        right: Math.round(rect.right),
-        bottom: Math.round(rect.bottom),
-        width: Math.round(rect.width),
-        height: Math.round(rect.height),
-        clientWidth: element.clientWidth,
-        scrollWidth: element.scrollWidth,
-        clientHeight: element.clientHeight,
-        scrollHeight: element.scrollHeight
-      };
-    };
-    const rectsOverlap = (left, right) => (
-      left
-      && right
-      && left.left < right.right
-      && left.right > right.left
-      && left.top < right.bottom
-      && left.bottom > right.top
-    );
-    const topbar = document.querySelector(".topbar");
-    const brand = document.querySelector(".brand");
-    const leftControls = document.querySelector(".topbar-left-controls");
-    const topbarTools = document.querySelector(".topbar-tools");
-    const homePageElement = document.getElementById("home-page");
-    const topicMenu = document.querySelector(".topic-menu");
-    const topicColumns = [...document.querySelectorAll(".topic-column")];
-    const asteroidGroup = document.querySelector(".asteroid-group");
-    const headerParts = [
-      ["controles izquierdos", rectSnapshot(leftControls)],
-      ["marca", rectSnapshot(brand)],
-      ["controles derechos", rectSnapshot(topbarTools)]
-    ].filter((entry) => entry[1]);
-    const headerOverlaps = [];
-    for (let index = 0; index < headerParts.length; index += 1) {
-      for (let compareIndex = index + 1; compareIndex < headerParts.length; compareIndex += 1) {
-        if (rectsOverlap(headerParts[index][1], headerParts[compareIndex][1])) {
-          headerOverlaps.push(`${headerParts[index][0]} con ${headerParts[compareIndex][0]}`);
-        }
-      }
-    }
-    const overflowElements = [
-      ["cabecera", topbar],
-      ["pagina principal", homePageElement],
-      ["menu de temas", topicMenu],
-      ["Asteroids", asteroidGroup],
-      ...topicColumns.map((column, index) => [`columna ${index + 1}`, column])
-    ].map(([label, element]) => ({
-      label,
-      rect: rectSnapshot(element),
-      horizontalOverflow: Boolean(element && element.scrollWidth > element.clientWidth + 1),
-      verticalOverflow: Boolean(element && element.scrollHeight > element.clientHeight + 1)
-    })).filter((entry) => entry.rect && (
-      entry.horizontalOverflow
-      || entry.rect.left < -1
-      || entry.rect.right > window.innerWidth + 1
-    ));
-    const snapshot = {
-      capturedAt: new Date().toISOString(),
-      innerWidth: window.innerWidth,
-      innerHeight: window.innerHeight,
-      devicePixelRatio: window.devicePixelRatio,
-      documentScrollWidth: document.documentElement.scrollWidth,
-      documentScrollHeight: document.documentElement.scrollHeight,
-      topbar: rectSnapshot(topbar),
-      headerOverlaps,
-      overflowElements
-    };
-    try {
-      window.sessionStorage.setItem("english-time-main-layout-v1", JSON.stringify(snapshot));
-    } catch (error) {
-      console.warn("No se pudo guardar la deteccion de interfaz antes de abrir Admin.", error);
-    }
-  }
-
-  function openAdminPage() {
-    captureMainLayoutSnapshot();
-    window.location.assign("admin.html");
-  }
-
   if (brandAdminTrigger) {
     brandAdminTrigger.addEventListener("click", () => {
       const now = Date.now();
@@ -5255,7 +5166,7 @@
       brandTapResetTimer = window.setTimeout(resetBrandTapSequence, 1400);
       if (brandTapCount >= 3) {
         resetBrandTapSequence();
-        openAdminPage();
+        window.location.assign("admin.html");
       }
     });
   }
@@ -5277,7 +5188,7 @@
       && asteroidChallengeOverlay.hidden
       && !homePage.hidden) {
       event.preventDefault();
-      openAdminPage();
+      window.location.assign("admin.html");
       return;
     }
 

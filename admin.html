@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#090b14">
   <title>Administrar recursos - English Time</title>
-  <link rel="stylesheet" href="css/style.css?v=1.3.5">
-  <link rel="stylesheet" href="css/admin.css?v=1.3.1">
+  <link rel="stylesheet" href="css/style.css?v=1.3.6">
+  <link rel="stylesheet" href="css/admin.css?v=1.3.2">
 </head>
 <body class="admin-page">
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -16,7 +16,10 @@
     <header class="topbar">
       <a class="brand admin-brand" href="index.html">
         <span class="brand-dot" aria-hidden="true"></span>
-        <span>ENGLISH <strong>TIME</strong></span>
+        <span class="brand-copy">
+          <span class="brand-name">ENGLISH</span>
+          <span class="brand-time">TIME</span>
+        </span>
       </a>
       <span class="admin-heading">ADMINISTRAR RECURSOS</span>
       <a class="admin-home-link" href="index.html">Volver a la app</a>
@@ -34,25 +37,6 @@
           <p id="folder-status" class="field-status" aria-live="polite">Sin carpeta elegida: los archivos se descargarán para que los muevas a su carpeta.</p>
         </div>
       </div>
-
-      <details class="admin-panel diagnostics-panel" open>
-        <summary class="admin-panel-summary">
-          <span>🩺 Diagnóstico del dispositivo</span>
-          <span class="panel-hint">Audio, caché, progreso y UI</span>
-        </summary>
-        <div class="admin-panel-content">
-          <p class="panel-description">Ejecuta una prueba real en este móvil, tablet o escritorio y genera un reporte plano listo para compartir.</p>
-          <div class="diagnostic-actions">
-            <button class="save-button" id="run-diagnostics" type="button">Ejecutar diagnóstico</button>
-            <button class="secondary-button" id="copy-diagnostic-report" type="button" disabled>Copiar reporte</button>
-          </div>
-          <p class="field-status" id="diagnostic-status" role="status" aria-live="polite">Aún no ejecutado</p>
-          <label class="diagnostic-output-label" for="diagnostic-report">
-            <span>Reporte en texto plano</span>
-            <textarea id="diagnostic-report" class="diagnostic-report" rows="18" readonly spellcheck="false" placeholder="El reporte aparecerá aquí después de ejecutar el diagnóstico."></textarea>
-          </label>
-        </div>
-      </details>
 
       <details class="admin-panel">
         <summary class="admin-panel-summary">
@@ -379,9 +363,9 @@
     </section>
   </main>
 
-  <script src="js/data.js?v=1.3.5"></script>
-  <script src="js/rewards-config.js?v=1.3.5"></script>
-  <script src="js/rewards.js?v=1.3.5"></script>
-  <script src="js/admin.js?v=1.3.5"></script>
+  <script src="js/data.js?v=1.3.6"></script>
+  <script src="js/rewards-config.js?v=1.3.6"></script>
+  <script src="js/rewards.js?v=1.3.6"></script>
+  <script src="js/admin.js?v=1.3.6"></script>
 </body>
 </html>
