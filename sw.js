@@ -1,21 +1,21 @@
 ﻿const CACHE_PREFIX = "english-time-static";
-const CACHE_NAME = `${CACHE_PREFIX}-1.3.6`;
+const CACHE_NAME = `${CACHE_PREFIX}-1.3.7`;
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/style.css?v=1.3.6",
+  "./css/style.css?v=1.3.7",
   "./css/admin.css",
-  "./js/data.js?v=1.3.6",
-  "./js/rewards-config.js?v=1.3.6",
-  "./js/rewards.js?v=1.3.6",
-  "./js/backpack-ball.js?v=1.3.6",
-  "./js/clock-scanner.js?v=1.3.6",
-  "./js/seasons-elevator.js?v=1.3.6",
-  "./js/missing-data.js?v=1.3.6",
-  "./js/alphabet-games.js?v=1.3.6",
+  "./js/data.js?v=1.3.7",
+  "./js/rewards-config.js?v=1.3.7",
+  "./js/rewards.js?v=1.3.7",
+  "./js/backpack-ball.js?v=1.3.7",
+  "./js/clock-scanner.js?v=1.3.7",
+  "./js/seasons-elevator.js?v=1.3.7",
+  "./js/missing-data.js?v=1.3.7",
+  "./js/alphabet-games.js?v=1.3.7",
   "./js/asteroid-game.js?v=1.1.0",
-  "./js/app.js?v=1.3.6",
+  "./js/app.js?v=1.3.7",
   "./admin.html"
 ];
 

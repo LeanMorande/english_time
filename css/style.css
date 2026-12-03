@@ -6862,6 +6862,169 @@ body::before {
   display: none;
 }
 
+@media (max-width: 900px) {
+  body:not(.admin-page) .topbar {
+    min-height: 116px;
+    grid-template-columns: clamp(66px, 14vw, 104px) minmax(0, 1fr) clamp(96px, 20vw, 130px);
+    grid-template-rows: minmax(112px, auto);
+    column-gap: clamp(6px, 2vw, 12px);
+    align-items: center;
+    padding-top: 4px;
+  }
+
+  body:not(.admin-page) .developer-signature {
+    top: 0;
+    font-size: clamp(6px, 1.2vw, 8px);
+    letter-spacing: 0.05em;
+  }
+
+  body:not(.admin-page) .topbar-left-controls {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: center;
+    gap: 8px;
+  }
+
+  body:not(.admin-page) .back-button {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  body:not(.admin-page) .brand {
+    grid-column: 2;
+    grid-row: 1;
+    gap: clamp(5px, 1.5vw, 10px);
+    align-self: center;
+    font-size: clamp(17px, 2.9vw, 26px);
+    letter-spacing: 0.13em;
+  }
+
+  body:not(.admin-page) .brand-name {
+    font-weight: 900;
+  }
+
+  body:not(.admin-page) .brand-time {
+    min-width: clamp(82px, 21vw, 136px);
+    margin-top: 5px;
+    padding-top: 4px;
+    font-size: clamp(10px, 1.8vw, 13px);
+    letter-spacing: 0.2em;
+  }
+
+  body:not(.admin-page) .brand-dot {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+  }
+
+  body:not(.admin-page) .topbar-tools {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  body:not(.admin-page) .pwa-update-button,
+  body:not(.admin-page) .mistakes-counter,
+  body:not(.admin-page) .minutes-counter,
+  body:not(.admin-page) .topbar .parent-settings-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
+  body:not(.admin-page) .pwa-update-button {
+    order: 1;
+  }
+
+  body:not(.admin-page) .mistakes-counter {
+    order: 2;
+  }
+
+  body:not(.admin-page) .topbar .parent-settings-trigger {
+    order: 3;
+    min-height: 44px;
+    max-width: none;
+    padding: 5px 7px;
+    font-size: 11px;
+    line-height: 1.08;
+    white-space: normal;
+  }
+
+  body:not(.admin-page) .minutes-counter {
+    order: 4;
+    min-height: 42px;
+    justify-content: center;
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+
+  body:not(.admin-page) .topbar .dashboard-music-toggle {
+    width: 54px;
+    min-width: 54px;
+    min-height: 46px;
+  }
+
+  body:not(.admin-page) .language-selector {
+    width: 66px;
+  }
+
+  body:not(.admin-page) .language-current {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  body:not(.admin-page) .topbar {
+    min-height: 108px;
+    grid-template-columns: 60px minmax(0, 1fr) 90px;
+    grid-template-rows: minmax(104px, auto);
+    column-gap: 4px;
+  }
+
+  body:not(.admin-page) .brand {
+    gap: 4px;
+    font-size: 15px;
+    letter-spacing: 0.1em;
+  }
+
+  body:not(.admin-page) .brand-time {
+    min-width: 72px;
+    font-size: 9px;
+  }
+
+  body:not(.admin-page) .brand-dot {
+    width: 8px;
+    height: 8px;
+    flex-basis: 8px;
+  }
+
+  body:not(.admin-page) .topbar .dashboard-music-toggle {
+    width: 50px;
+    min-width: 50px;
+    min-height: 42px;
+  }
+
+  body:not(.admin-page) .language-selector {
+    width: 60px;
+  }
+
+  body:not(.admin-page) .topbar .parent-settings-trigger,
+  body:not(.admin-page) .minutes-counter {
+    padding-right: 5px;
+    padding-left: 5px;
+    font-size: 10px;
+  }
+}
+
 .topic-column .topic-button.is-game-locked::after,
 .asteroid-group .topic-asteroid.is-game-locked::after {
   position: absolute;

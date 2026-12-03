@@ -12,7 +12,7 @@
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 3200;
   const numberUnlockTransitionDurationMs = 2800;
-  const pwaVersion = "1.3.6";
+  const pwaVersion = "1.3.7";
   const portuguese = Object.freeze({
     "Música": "Música",
     "Idioma": "Idioma",
@@ -1719,7 +1719,7 @@
         }
 
         const partValue = partValues[partIndex];
-        const partPath = `audio/numbers/${partValue}.webm`;
+        const partPath = `audio/numbers/${partValue}.wav`;
         const partAudio = new Audio(partPath);
         let partFallbackUsed = false;
         activeAudio = partAudio;
@@ -1778,7 +1778,7 @@
       playPart();
     };
 
-    const directPath = `audio/numbers/${safeValue}.webm`;
+    const directPath = `audio/numbers/${safeValue}.wav`;
     const directAudio = new Audio(directPath);
     activeAudio = directAudio;
 
@@ -1840,7 +1840,7 @@
     const audioPath = typeof item.audio === "string" && item.audio
       ? item.audio
       : typeof item.id === "string" && item.id
-        ? `audio/${item.id}.webm`
+        ? `audio/${item.id}.wav`
         : "";
     if (!audioPath) {
       if (onComplete) {
@@ -1923,7 +1923,7 @@
       ? audioMap[`letter${normalizedLetter}`]
       : dataLetter && typeof dataLetter.audio === "string"
         ? dataLetter.audio
-        : `audio/letters/${normalizedLetter.toLowerCase()}.webm`;
+        : `audio/letters/${normalizedLetter.toLowerCase()}.wav`;
     if (audio) {
       playWord({ texto: normalizedLetter, audio }, onComplete, onStarted, options);
       return;

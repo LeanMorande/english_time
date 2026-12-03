@@ -1,8 +1,8 @@
-﻿# English learning app
+# English learning app
 
 Coloca los archivos opcionales en las carpetas indicadas. Si falta un audio, la app pronuncia la palabra con la voz del navegador.
-El inicio muestra una sola columna entre Greetings, Days, Months, Alphabet y Numbers; usa el selector para cambiar de tema. **Papá / Mamá** abre controles independientes del Admin para habilitar temas y guarda esa selección en `localStorage`. El contador de temas se construye desde el catálogo compartido, así que nuevos temas pueden unirse al flujo sin duplicar reglas. También ofrece una guía rápida en ES/PT para explicar las prácticas, los juegos y cómo pactar o usar como repaso los minutos ganados. En tablet vertical y escritorio se puede desplazar la página. En navegadores compatibles, Wake Lock reduce el riesgo de que la pantalla se apague mientras la app está visible; se libera al ocultar o abandonar la página y se recupera al volver. La página temporal de administración (`admin.html`), accesible con la tecla **A** desde el inicio, graba audio en WebM y convierte las imágenes elegidas a PNG. Su bloque **Notas de Arquitectura / Mejoras de Prompts & Escalabilidad** resume el contrato para ampliar recursos.
-Elige allí la carpeta raíz del proyecto y permite el acceso al micrófono para guardar directamente en `audio/` e `img/`. El micrófono se mantiene disponible mientras el panel de grabación está abierto y las grabaciones WebM se recortan automáticamente antes de guardarlas. Si el navegador no permite acceso directo, descargará los archivos para moverlos manualmente. Sound Match está disponible como tarjeta propia en el dashboard.
+El inicio muestra una sola columna entre Greetings, Days, Months, Alphabet y Numbers; usa el selector para cambiar de tema. **Papá / Mamá** abre controles independientes del Admin para habilitar temas y guarda esa selección en `localStorage`. El contador de temas se construye desde el catálogo compartido, así que nuevos temas pueden unirse al flujo sin duplicar reglas. También ofrece una guía rápida en ES/PT para explicar las prácticas, los juegos y cómo pactar o usar como repaso los minutos ganados. En tablet vertical y escritorio se puede desplazar la página. En navegadores compatibles, Wake Lock reduce el riesgo de que la pantalla se apague mientras la app está visible; se libera al ocultar o abandonar la página y se recupera al volver. La página temporal de administración (`admin.html`), accesible con la tecla **A** o con tres toques rápidos en **ENGLISH TIME** desde el inicio, graba las voces finales en WAV y convierte las imágenes elegidas a PNG. Su bloque **Notas de Arquitectura / Mejoras de Prompts & Escalabilidad** resume el contrato para ampliar recursos.
+Elige allí la carpeta raíz del proyecto y permite el acceso al micrófono para guardar directamente en `audio/` e `img/`. El micrófono se mantiene disponible mientras el panel de grabación está abierto; Admin captura temporalmente WebM o MP4, recorta el silencio, procesa la voz y exporta un WAV compatible antes de guardarlo. Si el navegador no permite acceso directo, descargará los archivos para moverlos manualmente. Sound Match está disponible como tarjeta propia en el dashboard.
 En `js/data.js`, los días siguen el orden Sunday (1) a Saturday (7); los meses incluyen su posición y estación para el hemisferio norte. Las guías visuales usan iconos, colores y posiciones para mostrar saludos, semana y estaciones.
 La sección de días se presenta en una lista vertical; Greetings y Months usan tarjetas verticales 9:16 con imágenes ampliadas.
 En Cloudflare Pages, la URL oficial de producción es `https://englishtimeapp.pages.dev/`. `manifest.webmanifest` permite instalar English Time en la pantalla de inicio; el botón inicial muestra la instalación del navegador o una guía y ofrece pantalla completa. Tras instalar el atajo, la app indica que ya se puede salir del navegador y recomienda abrirla desde el acceso directo de la pantalla de inicio. La práctica se respalda en `sessionStorage` si `localStorage` no está disponible.
@@ -16,7 +16,7 @@ Cada juego ofrece niveles fáciles de reconocer con el reloj flotante visible: *
 Antes de jugar aparece una guía visual breve específica del minijuego. El título del juego permanece en inglés y la ayuda se muestra en ES/PT; las opciones Fácil, Normal y Difícil llevan un reloj flotante `⏱️` con su premio exacto (1×, 2× y 3× sobre la base del juego).
 El panel colapsado **Gran Juego: Asteroids** permite grabar o asignar sus cinco efectos de `audio/asteroid/` y las letras A–Z de `audio/letters/`; si falta una letra, se usa la voz inglesa del navegador. Los asteroides muestran una letra y la pronuncian al romperse. El joystick analógico unifica giro y propulsión; al arrastrarlo hacia abajo se usa marcha atrás, y WASD/flechas ofrecen el mismo control (S o Flecha abajo retrocede). Espacio dispara y el disparo tiene una barra de calor con enfriamiento breve. Asteroids intenta entrar en pantalla completa y elimina bordes decorativos para maximizar el área jugable. También permite elegir qué minijuegos se requieren para desbloquearlo; el tanque cuenta solo esos juegos y los temas requeridos configurados en **Papá / Mamá**. La carga final del tanque se reduce para quitar el candado con menos demora, sin eliminar la animación. Durante la partida, se pueden ganar vidas, tiempo o potenciadores superando minijuegos; al recoger una cápsula se elige al azar un tema habilitado en **Papá / Mamá** y se inicia su nivel más avanzado, devolviendo siempre el control a la nave al terminar. Para reanudar por tiempo o vida, 5 minutos acumulados se cambian por 1 minuto extra o 1 vida tras una animación de 2,5 segundos y el audio correcto. Los ajustes se exportan en `js/rewards-config.js`.
 La práctica del Abecedario recorre A–Z con una letra grande, audio de Admin (o voz inglesa de respaldo) y una asociación visual. **Listen & Find** comprueba reconocimiento auditivo; **Letter Blaster** pide disparar sobre la letra escuchada. Ambos juegos siguen el bloqueo por práctica, el límite de dos errores y las recompensas compartidas. Se puede incluir cada uno como requisito de desbloqueo de Asteroids desde Admin.
-La práctica base de **Numbers** registra 109 entradas: los números consecutivos del 1 al 100 más nueve slots especiales, 200, 300, 400, 500, 600, 700, 800, 900 y 1000. Conserva el estímulo inglés, ayudas ES/PT y rutas `audio/numbers/{n}.webm`. Por ahora solo está disponible como práctica: no añade minijuegos ni recompensas nuevas hasta crear los juegos específicos.
+La práctica base de **Numbers** registra 109 entradas: los números consecutivos del 1 al 100 más nueve slots especiales, 200, 300, 400, 500, 600, 700, 800, 900 y 1000. Conserva el estímulo inglés, ayudas ES/PT y rutas `audio/numbers/{n}.wav`. Por ahora solo está disponible como práctica: no añade minijuegos ni recompensas nuevas hasta crear los juegos específicos.
 Al ganar un minijuego, el aviso muestra los minutos obtenidos y el saldo disponible; **OK** vuelve directamente al dashboard. Asteroids cuenta las columnas que tienen completados todos los minijuegos requeridos en su ruta; los dos indicadores reflejan el progreso y Admin puede habilitar el acceso directo.
 Al entrar, la app abre directamente una práctica habilitada y resalta con una tarjeta amarilla “Toca aquí” el siguiente elemento. Las tarjetas se recorren en orden y el botón **Siguiente** se anima cuando el audio terminó; se puede volver al tablero con la flecha Home si se interrumpe la práctica. El progreso se registra al iniciar cada reproducción (o al completarse si el navegador no informa el inicio), cuenta cada ID una sola vez y **Next** espera a que termine el audio. Al pulsar **Next** en el último elemento, la app vuelve automáticamente al dashboard.
 ## Backpack or Ball
@@ -32,39 +32,39 @@ En modo normal, la pista se reproduce al entrar a cada escena; en difícil no se
 Escucha cada mes y arrástralo a Winter, Spring, Summer o Autumn. El calendario empieza sin colores y solo pinta los meses respondidos correctamente. Clasificar los 12 meses concede el logro y la recompensa configurada en `ascensor-de-las-estaciones`.
 
 ## Audio
-Los audios de Greetings conservan sus rutas originales y tienen recortados los silencios de borde. Sus copias intactas de respaldo están en `audio/backup/greetings/` y no participan en la lógica de reproducción. Al reemplazar cualquier recurso desde Admin, el archivo activo anterior se conserva una vez en `audio/backup/<categoría>/<nombre>`. Para Numbers, las nuevas grabaciones siguen `audio/numbers/{1..1000}.webm` y se respaldan bajo `audio/backup/numbers/`.
-La grabación WebM se recorta por detección de voz, conserva un colchón de aproximadamente 120 ms antes del inicio y 160 ms después del final, y aplica un paseo de limpieza moderado con pasa-altos, compresión limitada, nivelación por RMS/pico y microfundidos de entrada/salida de 12/16 ms. El objetivo evita arranques y cierres explosivos, elimina colas innecesarias y reduce diferencias de volumen sin borrar consonantes suaves.
+Los audios de Greetings conservan sus rutas originales y tienen recortados los silencios de borde. Sus copias intactas de respaldo están en `audio/backup/greetings/` y no participan en la lógica de reproducción. Al reemplazar cualquier recurso desde Admin, el archivo activo anterior se conserva una vez en `audio/backup/<categoría>/<nombre>`. Para Numbers, las nuevas grabaciones siguen `audio/numbers/{1..1000}.wav` y se respaldan bajo `audio/backup/numbers/`.
+Las voces PCM WAV se guardan en mono a 24 kHz para el catálogo existente y se validan con el mismo formato en cada navegador. La grabación de Admin se recorta por detección de voz, conserva un colchón de aproximadamente 120 ms antes del inicio y 160 ms después del final, mezcla a mono PCM de 16 bits y aplica un paseo de limpieza moderado con pasa-altos, compresión limitada, nivelación por RMS/pico y microfundidos de entrada/salida de 12/16 ms. El objetivo evita arranques y cierres explosivos, elimina colas innecesarias y reduce diferencias de volumen sin borrar consonantes suaves.
 
-audio/hello.webm
-audio/hi.webm
-audio/good-morning.webm
-audio/good-afternoon.webm
-audio/good-evening.webm
-audio/good-night.webm
-audio/goodbye.webm
-audio/bye.webm
-audio/see-you-later.webm
-audio/thank-you.webm
-audio/please.webm
-audio/monday.webm
-audio/tuesday.webm
-audio/wednesday.webm
-audio/thursday.webm
-audio/friday.webm
-audio/saturday.webm
-audio/sunday.webm
-audio/january.webm
-audio/february.webm
-audio/march.webm
-audio/april.webm
-audio/may.webm
-audio/june.webm
-audio/july.webm
-audio/august.webm
-audio/september.webm
-audio/october.webm
-audio/november.webm
-audio/december.webm
+audio/hello.wav
+audio/hi.wav
+audio/good-morning.wav
+audio/good-afternoon.wav
+audio/good-evening.wav
+audio/good-night.wav
+audio/goodbye.wav
+audio/bye.wav
+audio/see-you-later.wav
+audio/thank-you.wav
+audio/please.wav
+audio/monday.wav
+audio/tuesday.wav
+audio/wednesday.wav
+audio/thursday.wav
+audio/friday.wav
+audio/saturday.wav
+audio/sunday.wav
+audio/january.wav
+audio/february.wav
+audio/march.wav
+audio/april.wav
+audio/may.wav
+audio/june.wav
+audio/july.wav
+audio/august.wav
+audio/september.wav
+audio/october.wav
+audio/november.wav
+audio/december.wav
 
 ## Imágenes o GIF
 img/hello.png

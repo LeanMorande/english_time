@@ -101,12 +101,17 @@
         : new RegExp(`^audio/asteroid/${id}\\.(${audioExtensions.join("|")})$`, "i");
       const storedPath = storedAudioMap[id];
       const configuredPath = configuredAudioMap[id];
-      if (typeof storedPath === "string" && pathPattern.test(storedPath)) {
+      const legacyDefaultLetterPath = id.startsWith("letter")
+        ? `audio/letters/${id.slice(-1).toLowerCase()}.webm`
+        : "";
+      if (storedPath === legacyDefaultLetterPath && typeof configuredPath === "string") {
+        settings.asteroid.audioMap[id] = configuredPath;
+      } else if (typeof storedPath === "string" && pathPattern.test(storedPath)) {
         settings.asteroid.audioMap[id] = storedPath;
       } else if (typeof configuredPath === "string" && pathPattern.test(configuredPath)) {
         settings.asteroid.audioMap[id] = configuredPath;
       } else if (id.startsWith("letter")) {
-        settings.asteroid.audioMap[id] = `audio/letters/${id.slice(-1).toLowerCase()}.webm`;
+        settings.asteroid.audioMap[id] = `audio/letters/${id.slice(-1).toLowerCase()}.wav`;
       }
     });
     if (Array.isArray(asteroid.requiredGames)) {

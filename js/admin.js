@@ -247,8 +247,8 @@
     controls.indicator.hidden = !isRecording;
   }
 
-  function recordingFile(blob, mimeType) {
-    return new File([blob], "recording.webm", { type: mimeType });
+  function recordingFile(blob) {
+    return new File([blob], "recording.wav", { type: "audio/wav" });
   }
 
   function normalizeBuffer(buffer) {
@@ -371,38 +371,45 @@
     };
   }
 
-  async function encodeBuffer(context, buffer, mimeType) {
-    const destination = context.createMediaStreamDestination();
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.connect(destination);
-    await context.resume();
-    try {
-      return await new Promise((resolve, reject) => {
-        const recorder = new MediaRecorder(destination.stream, { mimeType });
-        const chunks = [];
-        recorder.addEventListener("dataavailable", (event) => {
-          if (event.data.size > 0) chunks.push(event.data);
-        });
-        recorder.addEventListener("error", (event) => {
-          reject(event.error || new Error("No se pudo codificar el audio procesado."));
-        }, { once: true });
-        recorder.addEventListener("stop", () => {
-          if (chunks.length) resolve(new Blob(chunks, { type: mimeType }));
-          else reject(new Error("No se pudo codificar el audio procesado."));
-        }, { once: true });
-        source.addEventListener("ended", () => {
-          if (recorder.state === "recording") recorder.stop();
-        }, { once: true });
-        recorder.start();
-        source.start();
-      });
-    } finally {
-      destination.stream.getTracks().forEach((track) => track.stop());
+  function encodeWav(buffer) {
+    const channelCount = 1;
+    const bytesPerSample = 2;
+    const dataSize = buffer.length * channelCount * bytesPerSample;
+    const output = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(output);
+    const writeText = (offset, text) => {
+      for (let index = 0; index < text.length; index += 1) {
+        view.setUint8(offset + index, text.charCodeAt(index));
+      }
+    };
+
+    writeText(0, "RIFF");
+    view.setUint32(4, 36 + dataSize, true);
+    writeText(8, "WAVE");
+    writeText(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, channelCount, true);
+    view.setUint32(24, buffer.sampleRate, true);
+    view.setUint32(28, buffer.sampleRate * channelCount * bytesPerSample, true);
+    view.setUint16(32, channelCount * bytesPerSample, true);
+    view.setUint16(34, bytesPerSample * 8, true);
+    writeText(36, "data");
+    view.setUint32(40, dataSize, true);
+
+    for (let sampleIndex = 0; sampleIndex < buffer.length; sampleIndex += 1) {
+      let sample = 0;
+      for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+        sample += buffer.getChannelData(channel)[sampleIndex];
+      }
+      sample = Math.max(-1, Math.min(1, sample / buffer.numberOfChannels));
+      const pcm = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+      view.setInt16(44 + sampleIndex * bytesPerSample, pcm, true);
     }
+    return new Blob([output], { type: "audio/wav" });
   }
 
-  async function trimRecording(blob, mimeType) {
+  async function trimRecording(blob) {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) {
       throw new Error("Este navegador no permite recortar el audio grabado.");
@@ -456,7 +463,7 @@
       }
       const result = await cleanRecording(trimmed);
       return {
-        blob: await encodeBuffer(context, result.buffer, mimeType),
+        blob: encodeWav(result.buffer),
         note: result.note
       };
     } finally {
@@ -489,12 +496,12 @@
       return;
     }
 
-    const mimeType = ["audio/webm;codecs=opus", "audio/webm"]
-      .find((type) => MediaRecorder.isTypeSupported(type));
-    if (!mimeType) {
-      showMessage("El navegador no puede grabar en WebM. Prueba con Chrome o Edge actualizado.", true);
-      return;
-    }
+    const mimeType = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/mp4;codecs=mp4a.40.2",
+      "audio/mp4"
+    ].find((type) => MediaRecorder.isTypeSupported(type));
 
     controls.recordButton.disabled = true;
     try {
@@ -503,7 +510,9 @@
         stopTracks();
         throw new Error("Mantén abierto el panel de grabación para usar el micrófono.");
       }
-      const recorder = new MediaRecorder(stream, { mimeType });
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
       mediaRecorder = recorder;
       activeRecordingControls = controls;
       const thisRecording = ++recordingId;
@@ -516,14 +525,14 @@
         mediaRecorder = null;
         activeRecordingControls = null;
         updateRecordingControls(false, controls);
-        const capture = new Blob(chunks, { type: mimeType });
+        const capture = new Blob(chunks, { type: recorder.mimeType || mimeType || "audio/webm" });
         if (capture.size === 0) {
           showMessage("La grabación quedó vacía. Inténtalo otra vez.", true);
           return;
         }
         try {
-          const processed = await trimRecording(capture, mimeType);
-          await onRecording(recordingFile(processed.blob, mimeType), processed.note);
+          const processed = await trimRecording(capture);
+          await onRecording(recordingFile(processed.blob), processed.note);
         } catch (error) {
           if (controls.status) {
             controls.status.textContent = error.message;
@@ -1671,7 +1680,7 @@
     if (item.topicId === "alphabet") {
       const letter = item.text.toLowerCase();
       const example = item.metadata.example || "";
-      return `- ${item.text} (id: ${item.id}; example: ${example}; audio: audio/letters/${letter}.webm; sin traducción propia ni imagen nueva)`;
+      return `- ${item.text} (id: ${item.id}; example: ${example}; audio: audio/letters/${letter}.wav; sin traducción propia ni imagen nueva)`;
     }
     if (item.topicId === "numbers") {
       return `- ${item.text} (id: ${item.id}; ES: ${item.es}; PT: ${item.pt}; image: sin imagen nueva; audio: ${item.audio})`;
