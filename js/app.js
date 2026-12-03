@@ -12,7 +12,7 @@
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 3200;
   const numberUnlockTransitionDurationMs = 2800;
-  const pwaVersion = "1.3.7";
+  const pwaVersion = "1.3.8";
   const portuguese = Object.freeze({
     "Música": "Música",
     "Idioma": "Idioma",
@@ -977,6 +977,8 @@
   let introAutoCollapsed = false;
   let dashboardMusicAudio = null;
   let dashboardMusicPath = "";
+  let dashboardMusicCandidates = [];
+  let dashboardMusicCandidateIndex = 0;
   let dashboardMusicMuted = false;
   let dashboardMusicNeedsGesture = false;
   let dashboardMusicPlayRequest = 0;
@@ -1105,6 +1107,14 @@
       error.name === "NotAllowedError"
       || error.name === "AbortError"
     ));
+  }
+
+  function getAudioCandidates(path) {
+    if (window.EnglishTimeRewards
+      && typeof window.EnglishTimeRewards.getAudioCandidates === "function") {
+      return window.EnglishTimeRewards.getAudioCandidates(path);
+    }
+    return typeof path === "string" && path ? [path] : [];
   }
 
   function updateDashboardMusicControl() {
@@ -1252,13 +1262,41 @@
     }, 40);
   }
 
+  function tryNextDashboardCandidate(failedAudio) {
+    if (!dashboardMusicCandidates.length || dashboardMusicAudio !== failedAudio) {
+      return;
+    }
+    dashboardMusicCandidateIndex += 1;
+    if (dashboardMusicCandidateIndex >= dashboardMusicCandidates.length) {
+      setLocalizedText(dashboardMusicStatus, "No se pudo cargar la música. Comprueba el archivo configurado en Admin.");
+      dashboardMusicStatus.hidden = false;
+      updateDashboardMusicControl();
+      console.error("No se pudo cargar la música del dashboard.", failedAudio.error);
+      return;
+    }
+    const nextAudio = new Audio(dashboardMusicCandidates[dashboardMusicCandidateIndex]);
+    nextAudio.loop = true;
+    nextAudio.volume = dashboardMusicVolume;
+    nextAudio.preload = "auto";
+    nextAudio.addEventListener("error", () => {
+      tryNextDashboardCandidate(nextAudio);
+    }, { once: true });
+    pauseDashboardMusic();
+    dashboardMusicAudio = nextAudio;
+    startDashboardMusic(true);
+  }
+
   function syncDashboardMusic(restart = false) {
     const settings = window.EnglishTimeRewards.readSettings();
     const path = settings.feedbackAudios["dashboard-music"] || "";
     if (path !== dashboardMusicPath) {
       pauseDashboardMusic();
       dashboardMusicPath = path;
-      dashboardMusicAudio = path ? new Audio(path) : null;
+      dashboardMusicCandidates = getAudioCandidates(path);
+      dashboardMusicCandidateIndex = 0;
+      dashboardMusicAudio = dashboardMusicCandidates.length
+        ? new Audio(dashboardMusicCandidates[0])
+        : null;
       dashboardMusicNeedsGesture = false;
       dashboardMusicStatus.hidden = true;
       if (dashboardMusicAudio) {
@@ -1267,14 +1305,8 @@
         dashboardMusicAudio.preload = "auto";
         const audio = dashboardMusicAudio;
         audio.addEventListener("error", () => {
-          if (dashboardMusicAudio !== audio) {
-            return;
-          }
-          setLocalizedText(dashboardMusicStatus, "No se pudo cargar la música. Comprueba el archivo configurado en Admin.");
-          dashboardMusicStatus.hidden = false;
-          updateDashboardMusicControl();
-          console.error("No se pudo cargar la música del dashboard.", audio.error);
-        });
+          tryNextDashboardCandidate(audio);
+        }, { once: true });
       }
     }
 
@@ -1320,6 +1352,15 @@
     pauseDashboardMusic();
     updateDashboardMusicControl();
   });
+
+  document.addEventListener("pointerdown", () => {
+    if (!pendingAudioGestureRetry) {
+      return;
+    }
+    const retry = pendingAudioGestureRetry;
+    pendingAudioGestureRetry = null;
+    retry();
+  }, { passive: true });
 
   // Mantiene el espacio de la imagen y muestra un marcador si el archivo no existe.
   function setImage(container, path) {
@@ -1720,9 +1761,10 @@
 
         const partValue = partValues[partIndex];
         const partPath = `audio/numbers/${partValue}.wav`;
-        const partAudio = new Audio(partPath);
+        const partCandidates = getAudioCandidates(partPath);
+        let partCandidateIndex = 0;
+        let partAudio = null;
         let partFallbackUsed = false;
-        activeAudio = partAudio;
 
         const partFallback = () => {
           if (partFallbackUsed || thisPlayback !== playbackId) {
@@ -1752,35 +1794,58 @@
           }, markStarted);
         };
 
-        partAudio.addEventListener("error", partFallback, { once: true });
-        partAudio.addEventListener("playing", markStarted, { once: true });
-        partAudio.addEventListener("ended", () => {
-          if (activeAudio === partAudio) {
-            activeAudio = null;
+        const tryPartCandidate = () => {
+          if (thisPlayback !== playbackId) {
+            return;
           }
-          partIndex += 1;
-          playbackGapTimer = window.setTimeout(() => {
-            playbackGapTimer = null;
-            playPart();
-          }, 35);
-        }, { once: true });
-        try {
-          const playRequest = partAudio.play();
-          if (playRequest && typeof playRequest.then === "function") {
-            playRequest.then(markStarted, partFallback);
+          if (partCandidateIndex >= partCandidates.length) {
+            partFallback();
+            return;
           }
-        } catch (error) {
-          console.error(`No se pudo reproducir el número ${partValue}.`, error);
-          partFallback();
-        }
+          const candidate = partCandidates[partCandidateIndex];
+          partCandidateIndex += 1;
+          partAudio = new Audio(candidate);
+          activeAudio = partAudio;
+          const audio = partAudio;
+          const tryNext = () => {
+            if (activeAudio === audio) {
+              activeAudio = null;
+            }
+            tryPartCandidate();
+          };
+          audio.addEventListener("error", tryNext, { once: true });
+          audio.addEventListener("playing", markStarted, { once: true });
+          audio.addEventListener("ended", () => {
+            if (activeAudio === audio) {
+              activeAudio = null;
+            }
+            partIndex += 1;
+            playbackGapTimer = window.setTimeout(() => {
+              playbackGapTimer = null;
+              playPart();
+            }, 35);
+          }, { once: true });
+          try {
+            const playRequest = audio.play();
+            if (playRequest && typeof playRequest.then === "function") {
+              playRequest.then(markStarted, tryNext);
+            }
+          } catch (error) {
+            console.error(`No se pudo reproducir el número ${partValue}.`, error);
+            tryNext();
+          }
+        };
+        tryPartCandidate();
       };
 
       playPart();
     };
 
     const directPath = `audio/numbers/${safeValue}.wav`;
-    const directAudio = new Audio(directPath);
-    activeAudio = directAudio;
+    const directCandidates = getAudioCandidates(directPath);
+    let directCandidateIndex = 0;
+    let directAudio = null;
+    let directLastError = null;
 
     const directFallback = (error) => {
       if (directFallbackUsed || thisPlayback !== playbackId) {
@@ -1792,7 +1857,7 @@
             return;
           }
           try {
-            const retryRequest = directAudio.play();
+            const retryRequest = directAudio && directAudio.play();
             if (retryRequest && typeof retryRequest.then === "function") {
               retryRequest.then(markStarted, directFallback);
             }
@@ -1814,23 +1879,51 @@
       speechFallback(numberAudioLabel(safeValue));
     };
 
-    directAudio.addEventListener("error", directFallback, { once: true });
-    directAudio.addEventListener("playing", markStarted, { once: true });
-    directAudio.addEventListener("ended", () => {
-      if (activeAudio === directAudio) {
-        activeAudio = null;
+    const tryDirectCandidate = () => {
+      if (thisPlayback !== playbackId) {
+        return;
       }
-      complete(true);
-    }, { once: true });
-    try {
-      const playRequest = directAudio.play();
-      if (playRequest && typeof playRequest.then === "function") {
-        playRequest.then(markStarted, directFallback);
+      if (directCandidateIndex >= directCandidates.length) {
+        directFallback(directLastError);
+        return;
       }
-    } catch (error) {
-      console.error(`No se pudo reproducir el número ${safeValue}.`, error);
-      directFallback();
-    }
+      const candidate = directCandidates[directCandidateIndex];
+      directCandidateIndex += 1;
+      directAudio = new Audio(candidate);
+      activeAudio = directAudio;
+      const audio = directAudio;
+      const tryNext = (error) => {
+        directLastError = error || null;
+        if (activeAudio === audio) {
+          activeAudio = null;
+        }
+        if (isAudioPlaybackPolicyError(error)) {
+          directFallback(error);
+          return;
+        }
+        tryDirectCandidate();
+      };
+      audio.addEventListener("error", () => {
+        tryNext(audio.error || new Error("Media could not be loaded"));
+      }, { once: true });
+      audio.addEventListener("playing", markStarted, { once: true });
+      audio.addEventListener("ended", () => {
+        if (activeAudio === audio) {
+          activeAudio = null;
+        }
+        complete(true);
+      }, { once: true });
+      try {
+        const playRequest = audio.play();
+        if (playRequest && typeof playRequest.then === "function") {
+          playRequest.then(markStarted, tryNext);
+        }
+      } catch (error) {
+        console.error(`No se pudo reproducir el número ${safeValue}.`, error);
+        tryNext(error);
+      }
+    };
+    tryDirectCandidate();
   }
 
   // Si no se solicita fallback, el juego informa que falta la grabación en vez de hablarla.
@@ -1848,11 +1941,12 @@
       }
       return;
     }
-    const audio = new Audio(audioPath);
     let fallbackUsed = false;
     let completed = false;
     let started = false;
-    activeAudio = audio;
+    const candidates = getAudioCandidates(audioPath);
+    let candidateIndex = 0;
+    let candidateAudio = null;
     const markStarted = () => {
       if (started || thisPlayback !== playbackId) {
         return;
@@ -1889,23 +1983,44 @@
       speakWord(item.texto, complete, markStarted);
     };
 
-    audio.addEventListener("error", useSpeechFallback, { once: true });
-    audio.addEventListener("playing", markStarted, { once: true });
-    audio.addEventListener("ended", () => {
-      if (activeAudio === audio) {
-        activeAudio = null;
+    const tryNextCandidate = () => {
+      if (thisPlayback !== playbackId) {
+        return;
       }
-      complete(true);
-    }, { once: true });
-    try {
-      const playRequest = audio.play();
-      if (playRequest && typeof playRequest.then === "function") {
-        playRequest.then(markStarted, useSpeechFallback);
+      if (candidateIndex >= candidates.length) {
+        useSpeechFallback();
+        return;
       }
-    } catch (error) {
-      console.error(`No se pudo reproducir el audio de ${item.texto}.`, error);
-      useSpeechFallback();
-    }
+      const candidate = candidates[candidateIndex];
+      candidateIndex += 1;
+      candidateAudio = new Audio(candidate);
+      activeAudio = candidateAudio;
+      const audio = candidateAudio;
+      const tryNext = () => {
+        if (activeAudio === audio) {
+          activeAudio = null;
+        }
+        tryNextCandidate();
+      };
+      audio.addEventListener("error", tryNext, { once: true });
+      audio.addEventListener("playing", markStarted, { once: true });
+      audio.addEventListener("ended", () => {
+        if (activeAudio === audio) {
+          activeAudio = null;
+        }
+        complete(true);
+      }, { once: true });
+      try {
+        const playRequest = audio.play();
+        if (playRequest && typeof playRequest.then === "function") {
+          playRequest.then(markStarted, tryNext);
+        }
+      } catch (error) {
+        console.error(`No se pudo reproducir el audio de ${item.texto}.`, error);
+        tryNext();
+      }
+    };
+    tryNextCandidate();
   }
 
   function playLetter(letter, onComplete, onStarted, options = {}) {

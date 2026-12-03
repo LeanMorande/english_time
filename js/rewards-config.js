@@ -14,20 +14,20 @@ window.EnglishTimeRewardConfig = {
     "numbers-match": 3
   },
   "feedbackAudios": {
-    "unlock": "audio/feedback/unlock.mp3",
-    "dashboard-music": "audio/feedback/dashboard-music.mp3",
-    "correct": "audio/feedback/correct.mp3",
-    "incorrect": "audio/feedback/incorrect.mp3",
-    "win": "audio/feedback/win.mp3",
-    "fail": "audio/feedback/fail.mp3"
+    "unlock": "audio/feedback/unlock.wav",
+    "dashboard-music": "audio/feedback/dashboard-music.wav",
+    "correct": "audio/feedback/correct.wav",
+    "incorrect": "audio/feedback/incorrect.wav",
+    "win": "audio/feedback/win.wav",
+    "fail": "audio/feedback/fail.wav"
   },
   "asteroid": {
     "audioMap": {
-      "laser": "audio/asteroid/laser.mp3",
-      "explosion": "audio/asteroid/explosion.mp3",
-      "thrust": "audio/asteroid/thrust.mp3",
-      "powerup": "audio/asteroid/powerup.mp3",
-      "gameOver": "audio/asteroid/gameOver.mp3",
+      "laser": "audio/asteroid/laser.wav",
+      "explosion": "audio/asteroid/explosion.wav",
+      "thrust": "audio/asteroid/thrust.wav",
+      "powerup": "audio/asteroid/powerup.wav",
+      "gameOver": "audio/asteroid/gameOver.wav",
       "letterA": "audio/letters/a.wav",
       "letterB": "audio/letters/b.wav",
       "letterC": "audio/letters/c.wav",

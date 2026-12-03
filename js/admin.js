@@ -409,6 +409,24 @@
     return new Blob([output], { type: "audio/wav" });
   }
 
+  async function audioFileAsWav(file) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) {
+      throw new Error("Este navegador no puede convertir el audio seleccionado a WAV.");
+    }
+    const context = new AudioContext();
+    try {
+      const decoded = await context.decodeAudioData(await file.arrayBuffer());
+      normalizeBuffer(decoded);
+      applyMicroFades(decoded);
+      const wav = encodeWav(decoded);
+      const baseName = file.name.replace(/\.[^.]+$/, "") || "audio";
+      return new File([wav], `${baseName}.wav`, { type: "audio/wav" });
+    } finally {
+      await context.close();
+    }
+  }
+
   async function trimRecording(blob) {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) {
@@ -1004,8 +1022,9 @@
       for (const [id, file] of selectedAsteroidAudio) {
         const definition = [...asteroidAudioDefinitions, ...alphabetAudioDefinitions]
           .find((item) => item.id === id);
-        const path = asteroidAudioPath(definition, file);
-        const savedDirectly = await saveFile(path, file);
+        const wavFile = await audioFileAsWav(file);
+        const path = asteroidAudioPath(definition, wavFile);
+        const savedDirectly = await saveFile(path, wavFile);
         asteroidAudioSavedDirectly = asteroidAudioSavedDirectly && savedDirectly;
         settings.asteroid.audioMap[id] = path;
       }
@@ -1078,13 +1097,14 @@
     const status = item.querySelector(".feedback-status");
     saveButton.disabled = true;
     try {
-      const path = `audio/feedback/${eventId}.${audioExtension(file)}`;
+      const wavFile = await audioFileAsWav(file);
+      const path = `audio/feedback/${eventId}.wav`;
       if (settings.feedbackAudios[eventId]
         && !window.confirm(`Ya hay un audio activo en ${settings.feedbackAudios[eventId]}. ¿Quieres reemplazarlo?`)) {
         saveButton.disabled = false;
         return;
       }
-      const savedDirectly = await saveFile(path, file);
+      const savedDirectly = await saveFile(path, wavFile);
       settings.feedbackAudios[eventId] = path;
       const configSavedDirectly = await saveRewardConfigFile();
 

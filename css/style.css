@@ -6863,6 +6863,10 @@ body::before {
 }
 
 @media (max-width: 900px) {
+  body:not(.admin-page) .pwa-update-button {
+    display: none !important;
+  }
+
   body:not(.admin-page) .topbar {
     min-height: 116px;
     grid-template-columns: clamp(66px, 14vw, 104px) minmax(0, 1fr) clamp(96px, 20vw, 130px);

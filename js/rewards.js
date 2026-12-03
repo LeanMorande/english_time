@@ -21,6 +21,7 @@
   const defaultAsteroidGames = gameCatalog.games.map((game) => game.id);
   const feedbackIds = ["correct", "incorrect", "win", "fail", "unlock", "dashboard-music"];
   const audioExtensions = ["webm", "ogg", "mp3", "m4a", "mp4", "wav", "aac"];
+  const canonicalAudioExtensions = Object.freeze(["wav", "mp3", "ogg", "m4a", "mp4", "aac", "webm"]);
   let activeFeedback = null;
   let answerFeedbackTimer = null;
   let answerFeedbackOptions = [];
@@ -31,7 +32,14 @@
       defaultMinutes: 2,
       gameMinutes: {},
       availableMinutes: 0,
-      feedbackAudios: { unlock: null, "dashboard-music": null },
+      feedbackAudios: {
+        correct: null,
+        incorrect: null,
+        win: null,
+        fail: null,
+        unlock: null,
+        "dashboard-music": null
+      },
       asteroid: {
         audioMap: {},
         requiredGames: defaultAsteroidGames.slice(),
@@ -53,6 +61,48 @@
       : gameId;
   }
 
+  function canonicalizeAudioPath(path) {
+    if (typeof path !== "string" || !path.trim()) {
+      return "";
+    }
+    const normalized = path.trim();
+    const feedbackMatch = normalized.match(/^audio\/feedback\/([a-z-]+)\.mp3$/i);
+    if (feedbackMatch) {
+      return `audio/feedback/${feedbackMatch[1].toLowerCase()}.wav`;
+    }
+    const asteroidMatch = normalized.match(/^audio\/asteroid\/([a-z]+)\.mp3$/i);
+    if (asteroidMatch) {
+      const asteroidId = asteroidMatch[1].toLowerCase();
+      const canonicalId = asteroidId === "gameover" ? "gameOver" : asteroidId;
+      return `audio/asteroid/${canonicalId}.wav`;
+    }
+    const letterMatch = normalized.match(/^audio\/letters\/([a-z])\.(?:mp3|ogg|m4a|mp4|wav|aac|webm)$/i);
+    if (letterMatch) {
+      return `audio/letters/${letterMatch[1].toLowerCase()}.wav`;
+    }
+    return normalized;
+  }
+
+  function getAudioCandidates(path) {
+    const canonical = canonicalizeAudioPath(path);
+    if (!canonical) {
+      return [];
+    }
+    const extensionMatch = canonical.match(/\.([a-z0-9]+)$/i);
+    if (!extensionMatch) {
+      return [canonical];
+    }
+    const basePath = canonical.slice(0, -(extensionMatch[1].length + 1));
+    const candidates = [canonical];
+    canonicalAudioExtensions.forEach((extension) => {
+      const candidate = `${basePath}.${extension}`;
+      if (!candidates.includes(candidate)) {
+        candidates.push(candidate);
+      }
+    });
+    return candidates;
+  }
+
   function normalizedSettings(source) {
     const settings = defaultSettings();
     const config = source && typeof source === "object" ? source : {};
@@ -69,17 +119,35 @@
       });
     }
 
-    if (config.feedbackAudios && typeof config.feedbackAudios === "object") {
-      feedbackIds.forEach((id) => {
-        const path = config.feedbackAudios[id];
-        if (path === null && (id === "unlock" || id === "dashboard-music")) {
-          settings.feedbackAudios[id] = null;
-        } else if (typeof path === "string"
-          && new RegExp(`^audio/feedback/${id}\\.(${audioExtensions.join("|")})$`, "i").test(path)) {
-          settings.feedbackAudios[id] = path;
+    const configuredFeedbackAudios = window.EnglishTimeRewardConfig
+      && window.EnglishTimeRewardConfig.feedbackAudios
+      && typeof window.EnglishTimeRewardConfig.feedbackAudios === "object"
+      ? window.EnglishTimeRewardConfig.feedbackAudios
+      : {};
+    const storedFeedbackAudios = config.feedbackAudios && typeof config.feedbackAudios === "object"
+      ? config.feedbackAudios
+      : null;
+    const legacyFeedbackStorage = Boolean(storedFeedbackAudios
+      && !["correct", "incorrect", "win", "fail"].some((id) => (
+        Object.prototype.hasOwnProperty.call(storedFeedbackAudios, id)
+      )));
+    feedbackIds.forEach((id) => {
+      const storedHasId = storedFeedbackAudios
+        && Object.prototype.hasOwnProperty.call(storedFeedbackAudios, id);
+      const path = legacyFeedbackStorage
+        ? configuredFeedbackAudios[id]
+        : storedHasId
+          ? config.feedbackAudios[id]
+          : configuredFeedbackAudios[id];
+      if (path === null && (id === "unlock" || id === "dashboard-music")) {
+        settings.feedbackAudios[id] = null;
+      } else if (typeof path === "string") {
+        const canonicalPath = canonicalizeAudioPath(path);
+        if (new RegExp(`^audio/feedback/${id}\\.(?:${audioExtensions.join("|")})$`, "i").test(canonicalPath)) {
+          settings.feedbackAudios[id] = canonicalPath;
         }
-      });
-    }
+      }
+    });
 
     const asteroid = config.asteroid && typeof config.asteroid === "object" ? config.asteroid : {};
     const storedAudioMap = asteroid.audioMap && typeof asteroid.audioMap === "object"
@@ -99,8 +167,8 @@
       const pathPattern = id.startsWith("letter")
         ? new RegExp(`^audio/letters/${id.slice(-1).toLowerCase()}\\.(${audioExtensions.join("|")})$`, "i")
         : new RegExp(`^audio/asteroid/${id}\\.(${audioExtensions.join("|")})$`, "i");
-      const storedPath = storedAudioMap[id];
-      const configuredPath = configuredAudioMap[id];
+      const storedPath = canonicalizeAudioPath(storedAudioMap[id]);
+      const configuredPath = canonicalizeAudioPath(configuredAudioMap[id]);
       const legacyDefaultLetterPath = id.startsWith("letter")
         ? `audio/letters/${id.slice(-1).toLowerCase()}.webm`
         : "";
@@ -550,6 +618,13 @@
       }
       settings.availableMinutes = nonNegativeInteger(parsed.availableMinutes, 0);
       let needsMigration = false;
+      if (parsed.feedbackAudios
+        && typeof parsed.feedbackAudios === "object"
+        && !["correct", "incorrect", "win", "fail"].some((id) => (
+          Object.prototype.hasOwnProperty.call(parsed.feedbackAudios, id)
+        ))) {
+        needsMigration = true;
+      }
       if (!parsed.gameMinutesConfigured) {
         const configuredGames = normalizedSettings(window.EnglishTimeRewardConfig).gameMinutes;
         Object.entries(configuredGames).forEach(([gameId, minutes]) => {
@@ -623,35 +698,61 @@
     }
 
     stopFeedback();
-    const audio = new Audio(path);
-    activeFeedback = audio;
-    audio.addEventListener("ended", () => {
-      if (activeFeedback === audio) {
-        activeFeedback = null;
-      }
-    }, { once: true });
-    audio.addEventListener("error", () => {
-      if (activeFeedback === audio) {
-        activeFeedback = null;
-      }
-    }, { once: true });
+    const candidates = getAudioCandidates(path);
+    if (!candidates.length) {
+      return Promise.resolve(false);
+    }
 
-    try {
-      return Promise.resolve(audio.play()).then(
-        () => true,
-        () => {
+    return new Promise((resolve) => {
+      let candidateIndex = 0;
+      const tryCandidate = () => {
+        if (candidateIndex >= candidates.length) {
+          if (activeFeedback) {
+            activeFeedback.pause();
+            activeFeedback = null;
+          }
+          resolve(false);
+          return;
+        }
+        const candidate = candidates[candidateIndex];
+        candidateIndex += 1;
+        const audio = new Audio(candidate);
+        activeFeedback = audio;
+        let finished = false;
+        const finish = (played) => {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          if (played) {
+            resolve(true);
+          } else {
+            tryCandidate();
+          }
+        };
+        audio.addEventListener("ended", () => {
           if (activeFeedback === audio) {
             activeFeedback = null;
           }
-          return false;
+          finish(true);
+        }, { once: true });
+        audio.addEventListener("error", () => {
+          if (activeFeedback === audio) {
+            activeFeedback = null;
+          }
+          finish(false);
+        }, { once: true });
+        try {
+          const playRequest = audio.play();
+          if (playRequest && typeof playRequest.then === "function") {
+            playRequest.then(() => finish(true), () => finish(false));
+          }
+        } catch (error) {
+          finish(false);
         }
-      );
-    } catch (error) {
-      if (activeFeedback === audio) {
-        activeFeedback = null;
-      }
-      return Promise.resolve(false);
-    }
+      };
+      tryCandidate();
+    });
   }
 
   function playFallbackBlockedTone() {
@@ -827,6 +928,8 @@
     award,
     offerRetry,
     spendMinutes,
-    resetAvailableMinutes
+    resetAvailableMinutes,
+    canonicalizeAudioPath,
+    getAudioCandidates
   });
 })();
