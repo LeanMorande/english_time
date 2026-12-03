@@ -989,8 +989,41 @@
     if (!("serviceWorker" in navigator) || window.location.protocol === "file:") {
       return;
     }
+    const adminReloadKey = "english-time-admin-pwa-reloaded-v1";
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      try {
+        if (!window.sessionStorage.getItem(adminReloadKey)) {
+          window.sessionStorage.setItem(adminReloadKey, "1");
+          window.location.reload();
+        }
+      } catch (error) {
+        window.location.reload();
+      }
+    });
     navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
-      .then((registration) => registration.update())
+      .then((registration) => {
+        const activateWaitingWorker = () => {
+          if (registration.waiting
+            && navigator.serviceWorker.controller
+            && typeof registration.waiting.postMessage === "function") {
+            registration.waiting.postMessage({ type: "SKIP_WAITING" });
+          }
+        };
+        activateWaitingWorker();
+        registration.addEventListener("updatefound", () => {
+          const installingWorker = registration.installing;
+          if (!installingWorker) {
+            return;
+          }
+          installingWorker.addEventListener("statechange", () => {
+            if (installingWorker.state === "installed"
+              && navigator.serviceWorker.controller) {
+              activateWaitingWorker();
+            }
+          });
+        });
+        return registration.update();
+      })
       .catch((error) => {
         showMessage(`No se pudo registrar el Service Worker para el test: ${describeError(error)}`, true);
       });
