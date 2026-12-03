@@ -1,22 +1,22 @@
 ﻿const CACHE_PREFIX = "english-time-static";
-const CACHE_NAME = `${CACHE_PREFIX}-1.3.13`;
+const CACHE_NAME = `${CACHE_PREFIX}-1.3.14`;
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/style.css?v=1.3.13",
-  "./css/admin.css?v=1.3.13",
-  "./js/data.js?v=1.3.13",
-  "./js/rewards-config.js?v=1.3.13",
-  "./js/rewards.js?v=1.3.13",
-  "./js/backpack-ball.js?v=1.3.13",
-  "./js/clock-scanner.js?v=1.3.13",
-  "./js/seasons-elevator.js?v=1.3.13",
-  "./js/missing-data.js?v=1.3.13",
-  "./js/alphabet-games.js?v=1.3.13",
-  "./js/admin.js?v=1.3.13",
+  "./css/style.css?v=1.3.14",
+  "./css/admin.css?v=1.3.14",
+  "./js/data.js?v=1.3.14",
+  "./js/rewards-config.js?v=1.3.14",
+  "./js/rewards.js?v=1.3.14",
+  "./js/backpack-ball.js?v=1.3.14",
+  "./js/clock-scanner.js?v=1.3.14",
+  "./js/seasons-elevator.js?v=1.3.14",
+  "./js/missing-data.js?v=1.3.14",
+  "./js/alphabet-games.js?v=1.3.14",
+  "./js/admin.js?v=1.3.14",
   "./js/asteroid-game.js?v=1.1.0",
-  "./js/app.js?v=1.3.13",
+  "./js/app.js?v=1.3.14",
   "./admin.html"
 ];
 
