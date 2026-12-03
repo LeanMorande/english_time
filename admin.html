@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#090b14">
   <title>Administrar recursos - English Time</title>
-  <link rel="stylesheet" href="css/style.css?v=1.3.9">
-  <link rel="stylesheet" href="css/admin.css?v=1.3.2">
+  <link rel="stylesheet" href="css/style.css?v=1.3.10">
+  <link rel="stylesheet" href="css/admin.css?v=1.3.10">
 </head>
 <body class="admin-page">
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -37,6 +37,25 @@
           <p id="folder-status" class="field-status" aria-live="polite">Sin carpeta elegida: los archivos se descargarán para que los muevas a su carpeta.</p>
         </div>
       </div>
+
+      <details class="admin-panel audio-diagnostic-panel" open>
+        <summary class="admin-panel-summary">
+          <span>🧪 Test rápido de audios</span>
+          <span class="panel-hint">Cloudflare · 1 toque</span>
+        </summary>
+        <div class="admin-panel-content">
+          <p class="panel-description">Prueba carga y reproducción real en móvil: saludos, días, meses, letras, números, feedback, efectos y música de fondo.</p>
+          <div class="audio-test-actions">
+            <button class="save-button" id="run-audio-test" type="button">▶ Ejecutar test rápido</button>
+            <button class="secondary-button" id="copy-audio-report" type="button" disabled>📋 Copiar reporte</button>
+          </div>
+          <p class="field-status" id="audio-test-status" role="status" aria-live="polite">Listo para probar desde esta página.</p>
+          <label class="audio-report-label" for="audio-test-report">
+            <span>Reporte para copiar</span>
+            <textarea id="audio-test-report" class="audio-test-report" rows="18" readonly spellcheck="false"></textarea>
+          </label>
+        </div>
+      </details>
 
       <details class="admin-panel">
         <summary class="admin-panel-summary">
@@ -363,9 +382,9 @@
     </section>
   </main>
 
-  <script src="js/data.js?v=1.3.9"></script>
-  <script src="js/rewards-config.js?v=1.3.9"></script>
-  <script src="js/rewards.js?v=1.3.9"></script>
-  <script src="js/admin.js?v=1.3.9"></script>
+  <script src="js/data.js?v=1.3.10"></script>
+  <script src="js/rewards-config.js?v=1.3.10"></script>
+  <script src="js/rewards.js?v=1.3.10"></script>
+  <script src="js/admin.js?v=1.3.10"></script>
 </body>
 </html>
