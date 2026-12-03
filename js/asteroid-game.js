@@ -1,5 +1,5 @@
 /*! ============================================================================
- *  ASTEROID GAME  ·  asteroid-game.js   (v1.0.0)
+ *  ASTEROID GAME  ·  asteroid-game.js   (v1.1.1)
  *  Arcade espacial VERTICAL para tablet · Canvas 2D · JavaScript puro (ES6+)
  *  Sin dependencias externas. Expone: window.AsteroidGame
  *
@@ -116,7 +116,7 @@
       hud: '#eaf6ff'
     },
     texts: {
-      title: 'ASTEROIDES',
+      title: 'Asteroid',
       subtitle: 'ENGLISH TIME! · MISIÓN ESPACIAL',
       tapToStart: 'TOCA PARA EMPEZAR',
       tapToRetry: 'TOCA PARA REINTENTAR',
@@ -134,7 +134,7 @@
       levelUp: '¡NIVEL {n}!',
       rotate: 'GIRO',
       thrust: 'TURBO',
-      fire: 'FUEGO',
+      fire: 'Fire!',
       combo: 'COMBO',
       cooling: 'ENFRIANDO',
       heat: 'CALOR',
@@ -1494,7 +1494,7 @@
     var R = clamp(Math.min(w * 0.112, h * 0.062), 28, 54);
     var pad = clamp(w * 0.038, 12, 26);
     var padB = clamp(h * 0.032, 14, 34);
-    var Rf = R * 1.05;
+    var Rf = R * 1.18;
     this.controls = {
       joystick: { x: pad + R * 1.15, y: h - padB - R * 1.15, r: R },
       fire: { x: w - pad - Rf, y: h - padB - Rf, r: Rf }
@@ -2508,15 +2508,24 @@
     ctx.translate(fire.x, fire.y);
     ctx.beginPath();
     ctx.arc(0, 0, fire.r, 0, TAU);
-    ctx.fillStyle = this.input.fire ? 'rgba(255,93,115,0.32)' : 'rgba(24,20,45,0.6)';
+    var fireGradient = ctx.createRadialGradient(-fire.r * 0.28, -fire.r * 0.32, fire.r * 0.08, 0, 0, fire.r);
+    fireGradient.addColorStop(0, this.input.fire ? '#ffd2dc' : '#ff9fba');
+    fireGradient.addColorStop(0.38, this.input.fire ? '#ff7189' : '#e85d87');
+    fireGradient.addColorStop(1, this.input.fire ? '#a91f46' : '#711a3a');
+    ctx.fillStyle = fireGradient;
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = this.input.fire ? '#ff5d73' : 'rgba(255,140,165,0.55)';
+    ctx.lineWidth = 3 * this.scale;
+    ctx.strokeStyle = this.input.fire ? '#fff1a8' : '#ffc4d3';
+    if (this.config.glow) {
+      ctx.shadowColor = this.input.fire ? '#ffeb91' : '#ff6f96';
+      ctx.shadowBlur = this.input.fire ? 18 * this.scale : 10 * this.scale;
+    }
     ctx.stroke();
+    ctx.shadowBlur = 0;
     ctx.fillStyle = '#ffdce4';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = this.font(8 * this.scale, '800');
+    ctx.font = this.font(11 * this.scale, '900');
     ctx.fillText(T.fire, 0, 0);
     ctx.restore();
 

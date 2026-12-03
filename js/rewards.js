@@ -494,10 +494,7 @@
     if (!practiceSections.includes(section)) {
       return false;
     }
-    if (practiceState.completedPractices.includes(section)) {
-      return true;
-    }
-    return !hasPracticeRequirement(section);
+    return practiceState.completedPractices.includes(section);
   }
 
   function hasGamePracticeRequirement(gameId) {

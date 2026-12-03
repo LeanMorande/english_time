@@ -2328,7 +2328,7 @@
         .filter((game) => requiredGames.includes(game.id))
         .map((game) => game.column))];
       if (!asteroidDirectAccess.checked && configuredColumns.length < 2) {
-        throw new Error("Selecciona minijuegos de al menos dos columnas para desbloquear Asteroids.");
+        throw new Error("Selecciona minijuegos de al menos dos columnas para desbloquear Asteroid.");
       }
       const currentAudioPaths = [...selectedAsteroidAudio.keys()]
         .map((id) => settings.asteroid.audioMap[id])
@@ -2363,14 +2363,14 @@
         ? "Ajustes guardados en el proyecto y en este navegador."
         : "Descarga rewards-config.js y mueve los audios descargados a audio/asteroid/ o audio/letters/ antes de desplegar.";
       showMessage(savedDirectly && asteroidAudioSavedDirectly
-        ? "Ajustes de Asteroids guardados."
+        ? "Ajustes de Asteroid guardados."
         : "Mueve rewards-config.js a js/, los efectos a audio/asteroid/ y las letras a audio/letters/; luego vuelve a desplegar.", false);
       renderAsteroidSettings();
       await checkAsteroidFiles();
     } catch (error) {
       asteroidSettingsStatus.textContent = `No se pudieron guardar los ajustes: ${error.message}`;
       asteroidSettingsStatus.classList.add("is-error");
-      showMessage(`No se pudieron guardar los ajustes de Asteroids: ${error.message}`, true);
+      showMessage(`No se pudieron guardar los ajustes de Asteroid: ${error.message}`, true);
     } finally {
       saveButton.disabled = false;
     }
