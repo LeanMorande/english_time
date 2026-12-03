@@ -32,39 +32,39 @@ En modo normal, la pista se reproduce al entrar a cada escena; en difícil no se
 Escucha cada mes y arrástralo a Winter, Spring, Summer o Autumn. El calendario empieza sin colores y solo pinta los meses respondidos correctamente. Clasificar los 12 meses concede el logro y la recompensa configurada en `ascensor-de-las-estaciones`.
 
 ## Audio
-Los audios de Greetings conservan sus rutas originales y tienen recortados los silencios de borde. Sus copias intactas de respaldo están en `audio/backup/greetings/` y no participan en la lógica de reproducción. Al reemplazar cualquier recurso desde Admin, el archivo activo anterior se conserva una vez en `audio/backup/<categoría>/<nombre>`. Para Numbers, las nuevas grabaciones siguen `audio/numbers/{1..1000}.wav` y se respaldan bajo `audio/backup/numbers/`.
+Los audios de Greetings, Days y Months se organizan por tema en `audio/greetings/`, `audio/days/` y `audio/months/`, con recortados los silencios de borde en los activos. Sus copias intactas de respaldo siguen en `audio/backup/greetings/`, `audio/backup/days/` y `audio/backup/months/`, y no participan en la lógica de reproducción. Al reemplazar cualquier recurso desde Admin, el archivo activo anterior se conserva una vez en `audio/backup/<categoría>/<nombre>`. Para Numbers, las nuevas grabaciones siguen `audio/numbers/{1..1000}.wav` y se respaldan bajo `audio/backup/numbers/`.
 Las voces PCM WAV se guardan en mono a 24 kHz para el catálogo existente y se validan con el mismo formato en cada navegador. La grabación de Admin se recorta por detección de voz, conserva un colchón de aproximadamente 120 ms antes del inicio y 160 ms después del final, mezcla a mono PCM de 16 bits y aplica un paseo de limpieza moderado con pasa-altos, compresión limitada, nivelación por RMS/pico y microfundidos de entrada/salida de 12/16 ms. El objetivo evita arranques y cierres explosivos, elimina colas innecesarias y reduce diferencias de volumen sin borrar consonantes suaves.
 
-audio/hello.wav
-audio/hi.wav
-audio/good-morning.wav
-audio/good-afternoon.wav
-audio/good-evening.wav
-audio/good-night.wav
-audio/goodbye.wav
-audio/bye.wav
-audio/see-you-later.wav
-audio/thank-you.wav
-audio/please.wav
-audio/monday.wav
-audio/tuesday.wav
-audio/wednesday.wav
-audio/thursday.wav
-audio/friday.wav
-audio/saturday.wav
-audio/sunday.wav
-audio/january.wav
-audio/february.wav
-audio/march.wav
-audio/april.wav
-audio/may.wav
-audio/june.wav
-audio/july.wav
-audio/august.wav
-audio/september.wav
-audio/october.wav
-audio/november.wav
-audio/december.wav
+audio/greetings/hello.wav
+audio/greetings/hi.wav
+audio/greetings/good-morning.wav
+audio/greetings/good-afternoon.wav
+audio/greetings/good-evening.wav
+audio/greetings/good-night.wav
+audio/greetings/goodbye.wav
+audio/greetings/bye.wav
+audio/greetings/see-you-later.wav
+audio/greetings/thank-you.wav
+audio/greetings/please.wav
+audio/days/monday.wav
+audio/days/tuesday.wav
+audio/days/wednesday.wav
+audio/days/thursday.wav
+audio/days/friday.wav
+audio/days/saturday.wav
+audio/days/sunday.wav
+audio/months/january.wav
+audio/months/february.wav
+audio/months/march.wav
+audio/months/april.wav
+audio/months/may.wav
+audio/months/june.wav
+audio/months/july.wav
+audio/months/august.wav
+audio/months/september.wav
+audio/months/october.wav
+audio/months/november.wav
+audio/months/december.wav
 
 ## Imágenes o GIF
 img/hello.png

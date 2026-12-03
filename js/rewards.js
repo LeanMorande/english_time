@@ -80,6 +80,16 @@
     if (letterMatch) {
       return `audio/letters/${letterMatch[1].toLowerCase()}.wav`;
     }
+    const legacyWordMatch = normalized.match(/^audio\/([a-z-]+)\.(?:mp3|ogg|m4a|mp4|wav|aac|webm)$/i);
+    if (legacyWordMatch && typeof WORDS === "object") {
+      const wordId = legacyWordMatch[1].toLowerCase();
+      for (const section of ["greetings", "days", "months"]) {
+        const item = WORDS[section].find((candidate) => candidate.id === wordId);
+        if (item && typeof item.audio === "string") {
+          return item.audio;
+        }
+      }
+    }
     return normalized;
   }
 

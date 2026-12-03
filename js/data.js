@@ -142,42 +142,42 @@ function numberPortugueseName(value) {
 const WORDS = {
   // cue y timeOfDay son opcionales y activan las ayudas visuales de Greetings.
   greetings: [
-    { id: "hello", texto: "Hello", es: "Hola", pt: "Olá", cue: "meet", imagen: "img/hello.png", audio: "audio/hello.wav" },
-    { id: "hi", texto: "Hi", es: "Hola", pt: "Olá", cue: "meet", imagen: "img/hi.png", audio: "audio/hi.wav" },
-    { id: "good-morning", texto: "Good morning", es: "Buenos días", pt: "Bom dia", timeOfDay: "morning", imagen: "img/good-morning.png", audio: "audio/good-morning.wav" },
-    { id: "good-afternoon", texto: "Good afternoon", es: "Buenas tardes", pt: "Boa tarde", timeOfDay: "afternoon", imagen: "img/good-afternoon.png", audio: "audio/good-afternoon.wav" },
-    { id: "good-evening", texto: "Good evening", es: "Buenas tardes / noches", pt: "Boa noite", timeOfDay: "evening", imagen: "img/good-evening.png", audio: "audio/good-evening.wav" },
-    { id: "good-night", texto: "Good night", es: "Buenas noches", pt: "Boa noite", timeOfDay: "night", imagen: "img/good-night.png", audio: "audio/good-night.wav" },
-    { id: "goodbye", texto: "Goodbye", es: "Adiós", pt: "Adeus", cue: "part", imagen: "img/goodbye.png", audio: "audio/goodbye.wav" },
-    { id: "bye", texto: "Bye", es: "Chao", pt: "Tchau", cue: "part", imagen: "img/bye.png", audio: "audio/bye.wav" },
-    { id: "see-you-later", texto: "See you later", es: "Hasta luego", pt: "Até logo", cue: "later", imagen: "img/see-you-later.png", audio: "audio/see-you-later.wav" },
-    { id: "thank-you", texto: "Thank you", es: "Gracias", pt: "Obrigado/a", imagen: "img/thank-you.png", audio: "audio/thank-you.wav" },
-    { id: "please", texto: "Please", es: "Por favor", pt: "Por favor", imagen: "img/please.png", audio: "audio/please.wav" }
+    { id: "hello", texto: "Hello", es: "Hola", pt: "Olá", cue: "meet", imagen: "img/hello.png", audio: "audio/greetings/hello.wav" },
+    { id: "hi", texto: "Hi", es: "Hola", pt: "Olá", cue: "meet", imagen: "img/hi.png", audio: "audio/greetings/hi.wav" },
+    { id: "good-morning", texto: "Good morning", es: "Buenos días", pt: "Bom dia", timeOfDay: "morning", imagen: "img/good-morning.png", audio: "audio/greetings/good-morning.wav" },
+    { id: "good-afternoon", texto: "Good afternoon", es: "Buenas tardes", pt: "Boa tarde", timeOfDay: "afternoon", imagen: "img/good-afternoon.png", audio: "audio/greetings/good-afternoon.wav" },
+    { id: "good-evening", texto: "Good evening", es: "Buenas tardes / noches", pt: "Boa noite", timeOfDay: "evening", imagen: "img/good-evening.png", audio: "audio/greetings/good-evening.wav" },
+    { id: "good-night", texto: "Good night", es: "Buenas noches", pt: "Boa noite", timeOfDay: "night", imagen: "img/good-night.png", audio: "audio/greetings/good-night.wav" },
+    { id: "goodbye", texto: "Goodbye", es: "Adiós", pt: "Adeus", cue: "part", imagen: "img/goodbye.png", audio: "audio/greetings/goodbye.wav" },
+    { id: "bye", texto: "Bye", es: "Chao", pt: "Tchau", cue: "part", imagen: "img/bye.png", audio: "audio/greetings/bye.wav" },
+    { id: "see-you-later", texto: "See you later", es: "Hasta luego", pt: "Até logo", cue: "later", imagen: "img/see-you-later.png", audio: "audio/greetings/see-you-later.wav" },
+    { id: "thank-you", texto: "Thank you", es: "Gracias", pt: "Obrigado/a", imagen: "img/thank-you.png", audio: "audio/greetings/thank-you.wav" },
+    { id: "please", texto: "Please", es: "Por favor", pt: "Por favor", imagen: "img/please.png", audio: "audio/greetings/please.wav" }
   ],
   // El orden comienza en domingo: Sunday es el día 1 y Saturday el día 7.
   days: [
-    { id: "sunday", texto: "Sunday", es: "Domingo", pt: "Domingo", position: 1, imagen: "img/sunday.png", audio: "audio/sunday.wav", weekend: true },
-    { id: "monday", texto: "Monday", es: "Lunes", pt: "Segunda-feira", position: 2, imagen: "img/monday.png", audio: "audio/monday.wav" },
-    { id: "tuesday", texto: "Tuesday", es: "Martes", pt: "Terça-feira", position: 3, imagen: "img/tuesday.png", audio: "audio/tuesday.wav" },
-    { id: "wednesday", texto: "Wednesday", es: "Miércoles", pt: "Quarta-feira", position: 4, imagen: "img/wednesday.png", audio: "audio/wednesday.wav" },
-    { id: "thursday", texto: "Thursday", es: "Jueves", pt: "Quinta-feira", position: 5, imagen: "img/thursday.png", audio: "audio/thursday.wav" },
-    { id: "friday", texto: "Friday", es: "Viernes", pt: "Sexta-feira", position: 6, imagen: "img/friday.png", audio: "audio/friday.wav" },
-    { id: "saturday", texto: "Saturday", es: "Sábado", pt: "Sábado", position: 7, imagen: "img/saturday.png", audio: "audio/saturday.wav", weekend: true }
+    { id: "sunday", texto: "Sunday", es: "Domingo", pt: "Domingo", position: 1, imagen: "img/sunday.png", audio: "audio/days/sunday.wav", weekend: true },
+    { id: "monday", texto: "Monday", es: "Lunes", pt: "Segunda-feira", position: 2, imagen: "img/monday.png", audio: "audio/days/monday.wav" },
+    { id: "tuesday", texto: "Tuesday", es: "Martes", pt: "Terça-feira", position: 3, imagen: "img/tuesday.png", audio: "audio/days/tuesday.wav" },
+    { id: "wednesday", texto: "Wednesday", es: "Miércoles", pt: "Quarta-feira", position: 4, imagen: "img/wednesday.png", audio: "audio/days/wednesday.wav" },
+    { id: "thursday", texto: "Thursday", es: "Jueves", pt: "Quinta-feira", position: 5, imagen: "img/thursday.png", audio: "audio/days/thursday.wav" },
+    { id: "friday", texto: "Friday", es: "Viernes", pt: "Sexta-feira", position: 6, imagen: "img/friday.png", audio: "audio/days/friday.wav" },
+    { id: "saturday", texto: "Saturday", es: "Sábado", pt: "Sábado", position: 7, imagen: "img/saturday.png", audio: "audio/days/saturday.wav", weekend: true }
   ],
   // Estaciones del hemisferio norte: invierno (dic-feb), primavera (mar-may), verano (jun-ago), otoño (sep-nov).
   months: [
-    { id: "january", texto: "January", es: "Enero", pt: "Janeiro", position: 1, season: "winter", imagen: "img/january.png", audio: "audio/january.wav" },
-    { id: "february", texto: "February", es: "Febrero", pt: "Fevereiro", position: 2, season: "winter", imagen: "img/february.png", audio: "audio/february.wav" },
-    { id: "march", texto: "March", es: "Marzo", pt: "Março", position: 3, season: "spring", imagen: "img/march.png", audio: "audio/march.wav" },
-    { id: "april", texto: "April", es: "Abril", pt: "Abril", position: 4, season: "spring", imagen: "img/april.png", audio: "audio/april.wav" },
-    { id: "may", texto: "May", es: "Mayo", pt: "Maio", position: 5, season: "spring", imagen: "img/may.png", audio: "audio/may.wav" },
-    { id: "june", texto: "June", es: "Junio", pt: "Junho", position: 6, season: "summer", imagen: "img/june.png", audio: "audio/june.wav" },
-    { id: "july", texto: "July", es: "Julio", pt: "Julho", position: 7, season: "summer", imagen: "img/july.png", audio: "audio/july.wav" },
-    { id: "august", texto: "August", es: "Agosto", pt: "Agosto", position: 8, season: "summer", imagen: "img/august.png", audio: "audio/august.wav" },
-    { id: "september", texto: "September", es: "Septiembre", pt: "Setembro", position: 9, season: "autumn", imagen: "img/september.png", audio: "audio/september.wav" },
-    { id: "october", texto: "October", es: "Octubre", pt: "Outubro", position: 10, season: "autumn", imagen: "img/october.png", audio: "audio/october.wav" },
-    { id: "november", texto: "November", es: "Noviembre", pt: "Novembro", position: 11, season: "autumn", imagen: "img/november.png", audio: "audio/november.wav" },
-    { id: "december", texto: "December", es: "Diciembre", pt: "Dezembro", position: 12, season: "winter", imagen: "img/december.png", audio: "audio/december.wav" }
+    { id: "january", texto: "January", es: "Enero", pt: "Janeiro", position: 1, season: "winter", imagen: "img/january.png", audio: "audio/months/january.wav" },
+    { id: "february", texto: "February", es: "Febrero", pt: "Fevereiro", position: 2, season: "winter", imagen: "img/february.png", audio: "audio/months/february.wav" },
+    { id: "march", texto: "March", es: "Marzo", pt: "Março", position: 3, season: "spring", imagen: "img/march.png", audio: "audio/months/march.wav" },
+    { id: "april", texto: "April", es: "Abril", pt: "Abril", position: 4, season: "spring", imagen: "img/april.png", audio: "audio/months/april.wav" },
+    { id: "may", texto: "May", es: "Mayo", pt: "Maio", position: 5, season: "spring", imagen: "img/may.png", audio: "audio/months/may.wav" },
+    { id: "june", texto: "June", es: "Junio", pt: "Junho", position: 6, season: "summer", imagen: "img/june.png", audio: "audio/months/june.wav" },
+    { id: "july", texto: "July", es: "Julio", pt: "Julho", position: 7, season: "summer", imagen: "img/july.png", audio: "audio/months/july.wav" },
+    { id: "august", texto: "August", es: "Agosto", pt: "Agosto", position: 8, season: "summer", imagen: "img/august.png", audio: "audio/months/august.wav" },
+    { id: "september", texto: "September", es: "Septiembre", pt: "Setembro", position: 9, season: "autumn", imagen: "img/september.png", audio: "audio/months/september.wav" },
+    { id: "october", texto: "October", es: "Octubre", pt: "Outubro", position: 10, season: "autumn", imagen: "img/october.png", audio: "audio/months/october.wav" },
+    { id: "november", texto: "November", es: "Noviembre", pt: "Novembro", position: 11, season: "autumn", imagen: "img/november.png", audio: "audio/months/november.wav" },
+    { id: "december", texto: "December", es: "Diciembre", pt: "Dezembro", position: 12, season: "winter", imagen: "img/december.png", audio: "audio/months/december.wav" }
   ],
   alphabet: [
     { id: "letter-a", texto: "A", example: "Apple", exampleIcon: "🍎", audio: "audio/letters/a.wav" },
