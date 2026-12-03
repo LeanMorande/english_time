@@ -1,22 +1,22 @@
 ﻿const CACHE_PREFIX = "english-time-static";
-const CACHE_NAME = `${CACHE_PREFIX}-1.3.10`;
+const CACHE_NAME = `${CACHE_PREFIX}-1.3.11`;
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/style.css?v=1.3.10",
-  "./css/admin.css?v=1.3.10",
-  "./js/data.js?v=1.3.10",
-  "./js/rewards-config.js?v=1.3.10",
-  "./js/rewards.js?v=1.3.10",
-  "./js/backpack-ball.js?v=1.3.10",
-  "./js/clock-scanner.js?v=1.3.10",
-  "./js/seasons-elevator.js?v=1.3.10",
-  "./js/missing-data.js?v=1.3.10",
-  "./js/alphabet-games.js?v=1.3.10",
-  "./js/admin.js?v=1.3.10",
+  "./css/style.css?v=1.3.11",
+  "./css/admin.css?v=1.3.11",
+  "./js/data.js?v=1.3.11",
+  "./js/rewards-config.js?v=1.3.11",
+  "./js/rewards.js?v=1.3.11",
+  "./js/backpack-ball.js?v=1.3.11",
+  "./js/clock-scanner.js?v=1.3.11",
+  "./js/seasons-elevator.js?v=1.3.11",
+  "./js/missing-data.js?v=1.3.11",
+  "./js/alphabet-games.js?v=1.3.11",
+  "./js/admin.js?v=1.3.11",
   "./js/asteroid-game.js?v=1.1.0",
-  "./js/app.js?v=1.3.10",
+  "./js/app.js?v=1.3.11",
   "./admin.html"
 ];
 
@@ -43,19 +43,86 @@ self.addEventListener("message", (event) => {
   }
 });
 
+function isUsableResponse(request, response) {
+  if (!response || !response.ok) {
+    return false;
+  }
+  const contentType = response.headers.get("content-type") || "";
+  if (request.destination === "audio"
+    || request.destination === "image"
+    || request.destination === "font"
+    || request.destination === "script"
+    || request.destination === "style"
+    || request.destination === "manifest") {
+    return !/text\/html/i.test(contentType);
+  }
+  return true;
+}
+
+async function applyRangeResponse(request, response) {
+  const range = request.headers.get("range");
+  if (!range || !/^bytes=/i.test(range) || response.status === 206) {
+    return response;
+  }
+  try {
+    const body = await response.arrayBuffer();
+    const match = range.match(/^bytes=(\d*)-(\d*)$/i);
+    if (!match) {
+      return new Response("", {
+        status: 416,
+        statusText: "Requested Range Not Satisfiable",
+        headers: { "Content-Range": `bytes */${body.byteLength}` }
+      });
+    }
+    let start;
+    let end;
+    if (!match[1] && match[2]) {
+      const suffixLength = Number(match[2]);
+      start = Math.max(body.byteLength - suffixLength, 0);
+      end = body.byteLength - 1;
+    } else {
+      start = match[1] ? Number(match[1]) : 0;
+      end = match[2] ? Number(match[2]) : body.byteLength - 1;
+    }
+    if (!Number.isInteger(start) || !Number.isInteger(end)
+      || start < 0 || end < start || start >= body.byteLength) {
+      return new Response("", {
+        status: 416,
+        statusText: "Requested Range Not Satisfiable",
+        headers: { "Content-Range": `bytes */${body.byteLength}` }
+      });
+    }
+    end = Math.min(end, body.byteLength - 1);
+    const headers = new Headers(response.headers);
+    headers.set("Accept-Ranges", "bytes");
+    headers.set("Content-Length", String(end - start + 1));
+    headers.set("Content-Range", `bytes ${start}-${end}/${body.byteLength}`);
+    return new Response(body.slice(start, end + 1), {
+      status: 206,
+      statusText: "Partial Content",
+      headers
+    });
+  } catch (error) {
+    return response;
+  }
+}
+
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
-    if (response.ok) {
+    if (isUsableResponse(request, response)) {
       const cache = await caches.open(CACHE_NAME);
-      await cache.put(request, response.clone());
+      await cache.put(request.url, response.clone());
     }
     return response;
   } catch (error) {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request, { ignoreSearch: true });
-    if (cached) {
+    const cached = await cache.match(request.url, { ignoreSearch: true });
+    if (cached && isUsableResponse(request, cached)) {
       return cached;
+    }
+    if (cached) {
+      await cache.delete(request.url, { ignoreSearch: true });
     }
     if (request.mode === "navigate") {
       return cache.match("./index.html");
@@ -66,14 +133,25 @@ async function networkFirst(request) {
 
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request, { ignoreSearch: true });
+  const cached = await cache.match(request.url, { ignoreSearch: true });
+  if (cached && isUsableResponse(request, cached)) {
+    return applyRangeResponse(request, cached);
+  }
   if (cached) {
-    return cached;
+    await cache.delete(request.url, { ignoreSearch: true });
   }
   try {
     const response = await fetch(request);
-    if (response.ok) {
-      await cache.put(request, response.clone());
+    if (isUsableResponse(request, response)) {
+      await cache.put(request.url, response.clone());
+      return applyRangeResponse(request, response);
+    }
+    if (request.destination === "audio") {
+      return new Response("", {
+        status: 404,
+        statusText: "Audio asset not found",
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
     }
     return response;
   } catch (error) {
