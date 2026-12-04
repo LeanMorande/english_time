@@ -4177,15 +4177,44 @@ body.is-asteroid-fullscreen .asteroid-game-container {
   font-size: clamp(20px, 4vw, 28px);
 }
 
+.number-keypad.is-three-digits .number-keypad-grid button {
+  border-color: rgba(255, 193, 217, 0.18);
+  background: linear-gradient(145deg, #302532, #211923);
+  color: rgba(255, 240, 247, 0.34);
+  filter: brightness(0.72) saturate(0.5);
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.number-keypad.is-three-digits .number-keypad-listen {
+  border-color: #fff2a8;
+  box-shadow: 0 0 0 6px rgba(255, 242, 168, 0.16),
+    0 0 26px rgba(183, 255, 219, 0.82),
+    0 12px 34px rgba(33, 169, 111, 0.42);
+  animation: number-listen-ready-aura 900ms ease-in-out infinite;
+}
+
+@keyframes number-listen-ready-aura {
+  0%, 100% {
+    filter: brightness(1);
+    box-shadow: 0 0 0 5px rgba(255, 242, 168, 0.12),
+      0 0 22px rgba(183, 255, 219, 0.72),
+      0 12px 34px rgba(33, 169, 111, 0.36);
+  }
+  50% {
+    filter: brightness(1.16);
+    box-shadow: 0 0 0 9px rgba(255, 242, 168, 0.22),
+      0 0 38px rgba(183, 255, 219, 0.96),
+      0 14px 42px rgba(33, 169, 111, 0.48);
+  }
+}
+
 .number-keypad-listen:disabled,
 .number-keypad-delete:disabled,
 .number-keypad-grid button:disabled {
   opacity: 0.58;
   cursor: not-allowed;
-}
-
-.number-keypad.is-four-digits .number-keypad-actions {
-  grid-template-columns: minmax(110px, 0.7fr) minmax(180px, 1.3fr);
 }
 
 @media (max-width: 650px), (orientation: portrait) and (max-width: 900px) {
@@ -4375,6 +4404,7 @@ body.is-asteroid-fullscreen .asteroid-game-container {
   .number-stage-transition.is-keypad-unlocked::before,
   .number-stage-transition.is-keypad-unlocked .number-stage-transition-icon,
   .number-keypad-achievement.is-unlocked,
+  .number-keypad.is-three-digits .number-keypad-listen,
   .game-mode-card.is-number-prerequisite-redirect,
   .game-mode-button.is-missing-prerequisite {
     animation: none !important;
@@ -5810,7 +5840,7 @@ body.is-asteroid-fullscreen .app-shell,
   border-color: #fff2b2;
   filter: none !important;
   box-shadow: 0 0 0 7px rgba(255, 221, 143, 0.18), 0 0 34px rgba(255, 221, 143, 0.58);
-  animation: number-marker-focus-lock 1.8s ease-in-out both;
+  animation: number-marker-focus-lock 2.8s ease-in-out both;
 }
 
 .number-keypad-unlock-lock {
@@ -5828,7 +5858,7 @@ body.is-asteroid-fullscreen .app-shell,
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), 0 0 24px rgba(255, 221, 143, 0.62);
   font-size: 24px;
   transform: translate(-50%, -50%);
-  animation: number-marker-lock-unlock 1.8s ease-in-out both;
+  animation: number-marker-lock-unlock 2.8s ease-in-out both;
 }
 
 .section-page.is-marker-unlock-focus .section-heading,

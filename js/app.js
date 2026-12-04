@@ -11,8 +11,8 @@
   const dashboardMusicVolume = 0.4;
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 3200;
-  const numberUnlockTransitionDurationMs = 1800;
-  const pwaVersion = "1.3.20";
+  const numberUnlockTransitionDurationMs = 2800;
+  const pwaVersion = "1.3.21";
   const portuguese = Object.freeze({
     "Música": "Música",
     "Idioma": "Idioma",
@@ -2803,8 +2803,11 @@
     }
     const numberLevelTwoLocked = game.practiceSection === "numbers"
       && !isNumberPracticeLevelCompleted(2);
+    const numberSecondGameLocked = numberLevelTwoLocked
+      && game.id === games.numbersMatch.id;
     randomGameModeButton.classList.toggle("is-number-level-lock", numberLevelTwoLocked);
     hardGameModeButton.classList.toggle("is-number-level-lock", numberLevelTwoLocked);
+    normalGameModeButton.classList.toggle("is-number-level-lock", numberSecondGameLocked);
     gameModeOverlay.hidden = false;
     normalGameModeButton.focus();
   }
@@ -2955,17 +2958,25 @@
           ].filter(Boolean)
         };
       }
-      if (numberIndex > 0 && !isNumberPracticeLevelCompleted(2)) {
-        return {
-          available: false,
-          reason: "numbers-level-2",
-          prerequisite: game,
-          needsPractice: true,
-          pendingSteps: [
-            document.querySelector('.topic-button[data-section="numbers"]'),
-            game.button
-          ].filter(Boolean)
-        };
+      if (numberIndex > 0) {
+        const previousNumberGame = chain[numberIndex - 1];
+        const level1Complete = isNumberPracticeLevelCompleted(1);
+        const easyBaseCompleted = window.EnglishTimeRewards.isGameCompletedInMode(
+          previousNumberGame.id,
+          "normal"
+        );
+        if (!level1Complete || !easyBaseCompleted) {
+          return {
+            available: false,
+            reason: "numbers-level-1",
+            prerequisite: level1Complete ? previousNumberGame : game,
+            needsPractice: !level1Complete,
+            pendingSteps: [
+              document.querySelector('.topic-button[data-section="numbers"]'),
+              level1Complete ? previousNumberGame.button : game.button
+            ].filter(Boolean)
+          };
+        }
       }
     }
 
@@ -3074,11 +3085,13 @@
       rewards.clearPracticeRequirement(baseGame.id);
     }
 
-    if (nextGame && isGameCompleted(baseGame) && !isGameCompleted(nextGame) && !level2Complete) {
-      if (!rewards.hasGamePracticeRequirement(nextGame.id)
-        && !rewards.isGamePracticeUnlocked(nextGame.id)) {
-        rewards.requirePractice(nextGame.id, nextGame.practiceSection);
-      }
+    if (nextGame
+      && level1Complete
+      && baseGame
+      && window.EnglishTimeRewards.isGameCompletedInMode(baseGame.id, "normal")
+      && rewards.hasGamePracticeRequirement(nextGame.id)
+      && !rewards.isPracticeRetryRequired(nextGame.id)) {
+      rewards.clearPracticeRequirement(nextGame.id);
     }
 
     if (nextGame
@@ -4122,10 +4135,13 @@
       return;
     }
     const numberModeRedirect = getNumberModeRedirectTarget(pendingGame, mode);
-    if (numberModeRedirect) {
+    if (numberModeRedirect !== null) {
       redirectNumberLevelRequirement(mode === "hard"
         ? hardGameModeButton
-        : randomGameModeButton);
+        : mode === "random"
+          ? randomGameModeButton
+          : normalGameModeButton,
+      numberModeRedirect);
       return;
     }
     startGame(pendingGame, mode);
@@ -4133,11 +4149,18 @@
 
   function getNumberModeRedirectTarget(game, mode) {
     if (game.practiceSection !== "numbers"
-      || !["random", "hard"].includes(mode)
       || isNumberPracticeLevelCompleted(2)) {
       return null;
     }
-    return isNumberPracticeLevelCompleted(1) ? 1 : 0;
+    const chain = getGameChain(game);
+    const numberIndex = chain ? chain.indexOf(game) : -1;
+    if (numberIndex > 0) {
+      return 1;
+    }
+    if (numberIndex === 0 && ["random", "hard"].includes(mode)) {
+      return isNumberPracticeLevelCompleted(1) ? 1 : 0;
+    }
+    return null;
   }
 
   function getNumberLossRedirectTarget(game, outcome) {
@@ -4145,17 +4168,24 @@
       return null;
     }
     const mode = outcome && outcome.mode ? outcome.mode : "normal";
-    if (mode === "normal") {
-      return 0;
+    const chain = getGameChain(game);
+    const numberIndex = chain ? chain.indexOf(game) : -1;
+    if (numberIndex > 0 && !isNumberPracticeLevelCompleted(2)) {
+      return 1;
     }
-    if (["random", "hard"].includes(mode)
-      && !isNumberPracticeLevelCompleted(2)) {
-      return isNumberPracticeLevelCompleted(1) ? 1 : 0;
+    if (numberIndex === 0) {
+      if (mode === "normal" && !isNumberPracticeLevelCompleted(1)) {
+        return 0;
+      }
+      if (["random", "hard"].includes(mode)
+        && !isNumberPracticeLevelCompleted(2)) {
+        return isNumberPracticeLevelCompleted(1) ? 1 : 0;
+      }
     }
     return null;
   }
 
-  function redirectNumberLevelRequirement(button) {
+  function redirectNumberLevelRequirement(button, targetStage) {
     if (numberDifficultyRedirectTimer) {
       window.clearTimeout(numberDifficultyRedirectTimer);
     }
@@ -4168,9 +4198,6 @@
     notifyBlocked([button]);
     const redirectStatus = document.getElementById("number-level-redirect-status");
     if (redirectStatus) {
-      const targetStage = pendingGame
-        ? getNumberModeRedirectTarget(pendingGame, "random")
-        : null;
       redirectStatus.textContent = translate(
         targetStage === 1 ? "Completando el Nivel 2…" : "Completando el Nivel 1…"
       );
@@ -4179,9 +4206,6 @@
 
     numberDifficultyRedirectTimer = window.setTimeout(() => {
       numberDifficultyRedirectTimer = null;
-      const targetStage = pendingGame
-        ? getNumberModeRedirectTarget(pendingGame, "random")
-        : null;
       card.classList.remove("is-number-prerequisite-redirect");
       button.classList.remove("is-missing-prerequisite");
       closeGameMode();
@@ -4502,11 +4526,13 @@
     }
     const digits = numberKeypadDigits.join("");
     numberKeypadDisplay.textContent = digits || "—";
-    const atFourDigits = numberKeypadDigits.length >= 4;
-    numberKeypadGrid.hidden = atFourDigits;
+    const atThreeDigits = numberKeypadDigits.length >= 3;
     numberKeypadDelete.hidden = numberKeypadDigits.length === 0;
     numberKeypadListen.hidden = numberKeypadDigits.length < 1;
-    numberKeypad.classList.toggle("is-four-digits", atFourDigits);
+    numberKeypad.classList.toggle("is-three-digits", atThreeDigits);
+    numberKeypadGrid.querySelectorAll("button").forEach((button) => {
+      button.disabled = atThreeDigits;
+    });
   }
 
   function renderNumberKeypadHistory() {
@@ -4601,13 +4627,14 @@
     numberKeypad.hidden = false;
     detailOverlay.hidden = false;
     updateNumberKeypad();
+    setNumberKeypadPlaybackEnabled(true);
     renderNumberKeypadHistory();
     fadeOutDashboardMusic();
     document.getElementById("close-detail").focus({ preventScroll: true });
   }
 
   function appendNumberKeypadDigit(digit) {
-    if (!numberKeypadActive || numberKeypadDigits.length >= 4) {
+    if (!numberKeypadActive || numberKeypadDigits.length >= 3) {
       return;
     }
     numberKeypadDigits.push(digit);
@@ -4626,8 +4653,9 @@
   function setNumberKeypadPlaybackEnabled(enabled) {
     numberKeypadListen.disabled = !enabled;
     numberKeypadDelete.disabled = !enabled;
+    const atThreeDigits = numberKeypadDigits.length >= 3;
     numberKeypadGrid.querySelectorAll("button").forEach((button) => {
-      button.disabled = !enabled;
+      button.disabled = !enabled || atThreeDigits;
     });
   }
 
@@ -4687,6 +4715,8 @@
     practiceAudioReady = false;
     numberKeypadActive = false;
     numberKeypadDigits = [];
+    updateNumberKeypad();
+    setNumberKeypadPlaybackEnabled(true);
     if (numberKeypad) {
       numberKeypad.hidden = true;
     }
@@ -4740,7 +4770,7 @@
         const unlocksAsteroids = asteroidProgress.completedTopics.length + 1 >= requiredTopics;
         startTopicCompletionSequence(outcome.minutes, unlocksAsteroids);
       }
-      const newlyCompleted = window.EnglishTimeRewards.markGameCompleted(game.id);
+      const newlyCompleted = window.EnglishTimeRewards.markGameCompleted(game.id, outcome.mode);
       updateGameProgression();
       if (newlyCompleted && !activeAsteroidChallenge) {
         topicCompleted = Boolean(completedChain && completedChain.every(isGameCompleted));

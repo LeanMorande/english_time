@@ -340,6 +340,7 @@
           progress: {},
           completedPractices: [],
           completedGames: [],
+          completedGameModes: {},
           practiceUnlockedGames: [],
           retryRequiredGames: [],
           updatedAt: nonNegativeInteger(parsed.updatedAt, 0)
@@ -369,6 +370,14 @@
             .filter((gameId) => typeof gameId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId))
             .map(canonicalGameId))];
         }
+        if (parsed.completedGameModes && typeof parsed.completedGameModes === "object") {
+          Object.entries(parsed.completedGameModes).forEach(([gameId, modes]) => {
+            if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId) && Array.isArray(modes)) {
+              state.completedGameModes[canonicalGameId(gameId)] = [...new Set(modes
+                .filter((mode) => ["normal", "random", "hard"].includes(mode)))];
+            }
+          });
+        }
         if (Array.isArray(parsed.practiceUnlockedGames)) {
           state.practiceUnlockedGames = [...new Set(parsed.practiceUnlockedGames
             .filter((gameId) => typeof gameId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId))
@@ -393,6 +402,7 @@
         progress: {},
         completedPractices: [],
         completedGames: [],
+        completedGameModes: {},
         practiceUnlockedGames: [],
         retryRequiredGames: [],
         updatedAt: 0
@@ -522,21 +532,43 @@
     return practiceState.completedGames.includes(gameId);
   }
 
-  function markGameCompleted(gameId) {
+  function isGameCompletedInMode(gameId, mode = "normal") {
+    if (!isGameCompleted(gameId)) {
+      return false;
+    }
+    const selectedMode = ["random", "hard"].includes(mode) ? mode : "normal";
+    const recordedModes = practiceState.completedGameModes[gameId];
+    if (Array.isArray(recordedModes)) {
+      return recordedModes.includes(selectedMode);
+    }
+    return selectedMode === "normal";
+  }
+
+  function markGameCompleted(gameId, mode = "normal") {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId)) {
       throw new TypeError("El ID del minijuego debe ser válido.");
     }
-    if (isGameCompleted(gameId)) {
-      return false;
+    const selectedMode = ["random", "hard"].includes(mode) ? mode : "normal";
+    const newlyCompleted = !isGameCompleted(gameId);
+    if (newlyCompleted) {
+      practiceState.completedGames.push(gameId);
     }
-    practiceState.completedGames.push(gameId);
+    const recordedModes = Array.isArray(practiceState.completedGameModes[gameId])
+      ? practiceState.completedGameModes[gameId]
+      : [];
+    const modeAdded = !recordedModes.includes(selectedMode);
+    if (modeAdded) {
+      practiceState.completedGameModes[gameId] = [...recordedModes, selectedMode];
+    }
     practiceState.practiceUnlockedGames = practiceState.practiceUnlockedGames.filter((id) => id !== gameId);
     practiceState.retryRequiredGames = practiceState.retryRequiredGames.filter((id) => id !== gameId);
-    savePracticeState();
-    window.dispatchEvent(new CustomEvent("english-time:game-progress-changed", {
-      detail: { gameId, completed: true }
-    }));
-    return true;
+    if (newlyCompleted || modeAdded) {
+      savePracticeState();
+      window.dispatchEvent(new CustomEvent("english-time:game-progress-changed", {
+        detail: { gameId, completed: newlyCompleted, mode: selectedMode }
+      }));
+    }
+    return newlyCompleted;
   }
 
   function resetGameProgress() {
@@ -544,6 +576,7 @@
     practiceState.progress = {};
     practiceState.completedPractices = [];
     practiceState.completedGames = [];
+    practiceState.completedGameModes = {};
     practiceState.practiceUnlockedGames = [];
     practiceState.retryRequiredGames = [];
     savePracticeState();
@@ -922,6 +955,7 @@
     getPracticeProgress,
     recordPractice,
     isGameCompleted,
+    isGameCompletedInMode,
     markGameCompleted,
     resetGameProgress,
     stopFeedback,
