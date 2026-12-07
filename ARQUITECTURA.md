@@ -12,7 +12,8 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 - `js/i18n.js`: idiomas, traducción de texto/atributos y nombres protegidos.
 - `js/rewards-config.js`: configuración portable generada por Admin.
 - `js/rewards.js`: ajustes, almacenamiento, progreso, sesiones y recompensas.
-- `js/app.js`: navegación, renderizado, audio, progresión, PWA y orquestación.
+- `js/audio.js`: reproducción, cola/cancelación, composición numérica, TTS y música.
+- `js/app.js`: navegación, renderizado, progresión, PWA y orquestación.
 - `js/*-game.js`, `js/missing-data.js` y `js/alphabet-games.js`: minijuegos.
 - `js/asteroid-game.js`: motor Canvas autónomo, pendiente de envolver, no reescribir.
 - `sw.js`: precarga del app shell, actualizaciones y caché online/offline.
@@ -37,7 +38,8 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 13. `js/asteroid-game.js`
 14. `js/games/cartridge-registry.js`
 15. `js/games/cartridge-host.js`
-16. `js/app.js`
+16. `js/audio.js`
+17. `js/app.js`
 
 `admin.html` usa los mismos cuatro archivos de datos y después carga
 `rewards-config.js`, `rewards.js` y `admin.js`; conservar ese orden o usar
@@ -78,8 +80,10 @@ en inglés aunque exista una clave accidental para ellos.
 ## Audio y catálogo
 
 `WORDS` guarda estímulos, traducciones y rutas. El catálogo numérico genera
-0–1000; `playNumber(...)`, `playWord(...)` y `playLetter(...)` prueban WAV/fragmentos
-y conservan voz de respaldo.
+0–1000. `js/audio.js` posee el estado de reproducción, prueba WAV/fragmentos,
+compone números, conserva la voz de respaldo y controla la música del dashboard.
+`EnglishTimeApp` mantiene `playNumber(...)`, `playWord(...)`, `playLetter(...)`,
+`playSpeech(...)` y `stopPlayback()` como aliases compatibles delegados.
 
 Los efectos de feedback, música y Asteroid se configuran mediante
 `EnglishTimeRewardConfig`. Admin usa el mismo catálogo, pero no debe considerarse
