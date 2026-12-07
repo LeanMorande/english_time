@@ -8,8 +8,10 @@
   if (!audio) {
     throw new Error("js/audio.js must load before js/app.js.");
   }
-  const shortcutStorageKey = "english-time-shortcut-ready-v1";
-  const numberLevelsStorageKey = "english-time-number-levels-v1";
+  const sessionNav = window.EnglishTimeSessionNav;
+  if (!sessionNav) {
+    throw new Error("js/session-nav.js must load before js/app.js.");
+  }
   const asteroidFuelRefillDurationMs = 4000;
   const asteroidFinalFuelRefillDurationMs = 1800;
   const topicCompletionPhaseDurationMs = 4000;
@@ -18,7 +20,7 @@
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 3200;
   const numberUnlockTransitionDurationMs = 2800;
-  const pwaVersion = "1.3.27";
+  const pwaVersion = "1.3.28";
   const gameCatalog = window.EnglishTimeGameCatalog;
   const translate = i18n.translate;
   let currentLanguage = i18n.getLanguage();
@@ -197,14 +199,7 @@
   }
 
   function getEnabledTopicSections(settings = window.EnglishTimeRewards.readParentSettings()) {
-    return settings.enabledSections.filter((section) => (
-      topicColumns.some((column) => column.dataset.topicColumn === section)
-        && settings.enabledActivities.some((activity) => (
-          activity === `practice:${section}`
-            || gameChains.some((chain) => chain[0].practiceSection === section
-              && chain.some((game) => game.id === activity))
-        ))
-    ));
+    return sessionProgress.getEnabledTopicSections(settings);
   }
 
   function updateTopicSelection(animate = false) {
@@ -237,10 +232,7 @@
   }
 
   function saveSelectedTopic(section) {
-    try {
-      window.localStorage.setItem("english-time-selected-topic-v1", section);
-    } catch (error) {
-      console.error("No se pudo guardar el tema seleccionado.", error);
+    if (!sessionProgress.saveSelectedTopic(section)) {
       setLocalizedText(homePracticeStatus, "No se pudo guardar el tema seleccionado.");
       homePracticeStatus.hidden = false;
     }
@@ -439,15 +431,11 @@
   let numberKeypadHistoryNewIndex = null;
   let numberKeypadHistoryTimer = null;
   let numberKeypadListenTimer = null;
-  let pwaUpdateWaitingWorker = null;
-  let pwaRegistration = null;
   let parentSettingsReturnFocus = null;
   let selectedTopic = "";
   let practiceAudioReady = false;
   let returnFocus = null;
   let minutesReturnFocus = null;
-  let deferredInstallPrompt = null;
-  let shortcutReady = false;
   let pendingGame = null;
   let asteroidGameApi = null;
   let activeAsteroidChallenge = null;
@@ -463,10 +451,6 @@
   let asteroidFuelAnimationTargetTopics = 0;
   let introCollapseTimer = 0;
   let introAutoCollapsed = false;
-  let screenWakeLock = null;
-  let screenWakeLockDenied = false;
-  let screenWakeLockRequestPending = false;
-  let screenWakeLockRequestId = 0;
   let asteroidCelebrationId = 0;
   let dashboardUnlockSoundSuspended = false;
   let asteroidMinutesExchangePending = false;
@@ -478,6 +462,132 @@
   const topicCompletionSequenceTimers = new Set();
   const pendingUnlockedGameButtons = new Set();
   const asteroidFuelQueue = [];
+
+  const sessionProgress = sessionNav.createProgressController({
+    numberPracticeStages,
+    findNumberItem: (value) => WORDS.numbers.find((item) => item.value === value),
+    topicColumns,
+    gameChains,
+    rewards: window.EnglishTimeRewards,
+    getSectionTitle: sectionDisplayTitle
+  });
+  const sessionState = {
+    get currentSection() { return currentSection; },
+    set currentSection(value) { currentSection = value; },
+    get currentItems() { return currentItems; },
+    set currentItems(value) { currentItems = value; },
+    get currentIndex() { return currentIndex; },
+    set currentIndex(value) { currentIndex = value; },
+    get guidedPracticeIndex() { return guidedPracticeIndex; },
+    set guidedPracticeIndex(value) { guidedPracticeIndex = value; },
+    get guidedPracticeActive() { return guidedPracticeActive; },
+    set guidedPracticeActive(value) { guidedPracticeActive = value; },
+    get numberPracticeStageIndex() { return numberPracticeStageIndex; },
+    set numberPracticeStageIndex(value) { numberPracticeStageIndex = value; },
+    get numberStageTransitionTimer() { return numberStageTransitionTimer; },
+    set numberStageTransitionTimer(value) { numberStageTransitionTimer = value; },
+    get numberDifficultyRedirectTimer() { return numberDifficultyRedirectTimer; },
+    set numberDifficultyRedirectTimer(value) { numberDifficultyRedirectTimer = value; },
+    get numberLevelTwoIntroShown() { return numberLevelTwoIntroShown; },
+    set numberLevelTwoIntroShown(value) { numberLevelTwoIntroShown = value; },
+    get numberKeypadActive() { return numberKeypadActive; },
+    set numberKeypadActive(value) { numberKeypadActive = value; },
+    get selectedTopic() { return selectedTopic; },
+    set selectedTopic(value) { selectedTopic = value; },
+    get practiceAudioReady() { return practiceAudioReady; },
+    set practiceAudioReady(value) { practiceAudioReady = value; }
+  };
+  const sessionNavigation = sessionNav.createNavigationController({
+    state: sessionState,
+    progress: sessionProgress,
+    gameHost,
+    rewards: window.EnglishTimeRewards,
+    elements: {
+      homePage,
+      sectionPage,
+      practiceStatus,
+      homePracticeStatus,
+      parentSettingsTrigger,
+      backpackGamePage,
+      clockScannerPage,
+      seasonsElevatorPage,
+      detectivePage,
+      alphabetGamePage,
+      asteroidGamePage,
+      asteroidChallengeOverlay,
+      asteroidResult,
+      gameModeOverlay,
+      mistakesCounter,
+      backButton,
+      sectionTitle,
+      sectionGuide,
+      wordList,
+      detailOverlay
+    },
+    hooks: {
+      cancelTopicCompletionSequence,
+      clearNumberDifficultyRedirect: () => {
+        if (numberDifficultyRedirectTimer) {
+          window.clearTimeout(numberDifficultyRedirectTimer);
+          numberDifficultyRedirectTimer = null;
+        }
+      },
+      clearNumberKeypadTimers: () => {
+        if (numberKeypadListenTimer) {
+          window.clearTimeout(numberKeypadListenTimer);
+          numberKeypadListenTimer = null;
+        }
+        if (numberKeypadHistoryTimer) {
+          window.clearTimeout(numberKeypadHistoryTimer);
+          numberKeypadHistoryTimer = null;
+        }
+      },
+      destroyActiveAsteroid: () => {
+        if (asteroidGameApi && (activeAsteroidChallenge || !asteroidGamePage.hidden)) {
+          activeAsteroidChallenge = null;
+          asteroidChallengeOverlay.hidden = true;
+          window.AsteroidGame.destroy();
+          asteroidGameApi = null;
+        }
+      },
+      fadeOutDashboardMusic,
+      isAsteroidChallengeActive: () => Boolean(activeAsteroidChallenge),
+      isTopicCompletionSequenceActive: () => topicCompletionSequenceActive,
+      leaveAsteroidCleanView,
+      notifyBlocked,
+      pauseAsteroidFuelAnimation,
+      pauseDashboardMusic,
+      renderSectionGuide,
+      renderWords,
+      resetPendingGame: () => { pendingGame = null; },
+      scheduleDashboardIntroCollapse,
+      setAsteroidChallengeView,
+      setLocalizedText,
+      showNumberLevelTwoIntroTransition,
+      stopPlayback,
+      syncDashboardMusic,
+      updateGameProgression,
+      updateGuidedPractice,
+      updatePracticeStatus
+    },
+    getGamePages: () => new Set(Object.values(games).map((item) => item.page)),
+    getItems: (section) => WORDS[section],
+    getSectionTitle: sectionDisplayTitle
+  });
+  const sessionPwa = sessionNav.createPwaController({
+    version: pwaVersion,
+    elements: {
+      updateButton: pwaUpdateButton,
+      installButton,
+      installOverlay,
+      installHelp,
+      installAction
+    },
+    translate,
+    setLocalizedText,
+    cancelTopicCompletionSequence,
+    isNativeFullscreenRestrictedDevice
+  });
 
   audio.configure({
     isDashboardMusicArea,
@@ -518,14 +628,7 @@
         ? '<path fill="#046a38" d="M0 0h10v16H0z"/><path fill="#da291c" d="M10 0h14v16H10z"/><circle cx="10" cy="8" r="3.1" fill="#ffcd00"/><circle cx="10" cy="8" r="2.1" fill="#fff"/>'
         : '<path fill="#aa151b" d="M0 0h24v16H0z"/><path fill="#f1bf00" d="M0 4h24v8H0z"/>';
     }
-    if (pwaUpdateButton) {
-      const label = pwaUpdateButton.querySelector("span:last-child");
-      if (label) {
-        label.textContent = pwaUpdateButton.disabled
-          ? translate("Actualizando…")
-          : translate("Actualizar");
-      }
-    }
+    sessionPwa.updateTranslations();
   }
 
   function closeLanguageMenu() {
@@ -1109,268 +1212,55 @@
   }
 
   function getNumberPracticeStageItems(stageIndex) {
-    const stage = numberPracticeStages[stageIndex];
-    if (!stage) {
-      return [];
-    }
-    return stage.values
-      .map((value) => WORDS.numbers.find((item) => item.value === value))
-      .filter(Boolean);
+    return sessionProgress.getNumberPracticeStageItems(stageIndex);
   }
 
   function getNumberPracticeItemIds() {
-    return [...new Set(numberPracticeStages.flatMap((stage) => (
-      stage.values
-        .map((value) => WORDS.numbers.find((item) => item.value === value))
-        .filter(Boolean)
-        .map((item) => item.id)
-    )))];
+    return sessionProgress.getNumberPracticeItemIds();
   }
 
   function getNumberPracticeStageItemIds(stageIndex) {
-    return getNumberPracticeStageItems(stageIndex).map((item) => item.id);
+    return sessionProgress.getNumberPracticeStageItemIds(stageIndex);
   }
 
   function loadNumberPracticeLevels() {
-    try {
-      const stored = JSON.parse(window.localStorage.getItem(numberLevelsStorageKey) || "{}");
-      return {
-        level1: stored.level1 === true,
-        level2: stored.level2 === true
-      };
-    } catch (error) {
-      console.error("No se pudo leer el progreso de niveles de Numbers.", error);
-      return { level1: false, level2: false };
-    }
+    return sessionProgress.loadNumberPracticeLevels();
   }
 
   function saveNumberPracticeLevels(levels) {
-    try {
-      window.localStorage.setItem(numberLevelsStorageKey, JSON.stringify({
-        level1: levels.level1 === true,
-        level2: levels.level2 === true
-      }));
-      return true;
-    } catch (error) {
-      console.error("No se pudo guardar el progreso de niveles de Numbers.", error);
-      return false;
-    }
+    return sessionProgress.saveNumberPracticeLevels(levels);
   }
 
   function isNumberPracticeLevelCompleted(level) {
-    const levels = loadNumberPracticeLevels();
-    return level === 1 ? levels.level1 : level === 2 ? levels.level2 : false;
+    return sessionProgress.isNumberPracticeLevelCompleted(level);
   }
 
   function completeNumberPracticeLevel(level) {
-    const levels = loadNumberPracticeLevels();
-    const alreadyCompleted = level === 1
-      ? levels.level1
-      : level === 2
-        ? levels.level2
-        : true;
-    if (alreadyCompleted) {
-      return false;
-    }
-    if (level === 1) {
-      levels.level1 = true;
-    } else if (level === 2) {
-      levels.level2 = true;
-    } else {
-      return false;
-    }
-    return saveNumberPracticeLevels(levels);
+    return sessionProgress.completeNumberPracticeLevel(level);
   }
 
   function resetNumberPracticeLevels() {
-    saveNumberPracticeLevels({ level1: false, level2: false });
+    sessionProgress.resetNumberPracticeLevels();
   }
 
   function isNumberPracticeStageUnlocked(stageIndex) {
-    if (stageIndex <= 0) {
-      return true;
-    }
-    return isNumberPracticeLevelCompleted(1);
+    return sessionProgress.isNumberPracticeStageUnlocked(stageIndex);
   }
 
   function isNumberPracticeStageCompleted(stageIndex) {
-    if (stageIndex === 0) {
-      return isNumberPracticeLevelCompleted(1);
-    }
-    if (stageIndex === 1) {
-      return isNumberPracticeLevelCompleted(2);
-    }
-    return false;
+    return sessionProgress.isNumberPracticeStageCompleted(stageIndex);
   }
 
   function setNumberPracticeStage(stageIndex) {
-    if (!isNumberPracticeStageUnlocked(stageIndex)) {
-      return;
-    }
-    if (numberStageTransitionTimer) {
-      window.clearTimeout(numberStageTransitionTimer);
-      numberStageTransitionTimer = null;
-    }
-    numberPracticeStageIndex = stageIndex;
-    document.getElementById("section-page").classList.add("is-numbers-section");
-    guidedPracticeIndex = 0;
-    guidedPracticeActive = !isNumberPracticeStageCompleted(stageIndex);
-    practiceAudioReady = false;
-    currentIndex = 0;
-    currentItems = getNumberPracticeStageItems(stageIndex);
-    renderSectionGuide("numbers");
-    renderWords("numbers");
-    updateGuidedPractice();
-    updatePracticeStatus("numbers");
-    if (stageIndex === 1 && !numberLevelTwoIntroShown) {
-      numberLevelTwoIntroShown = true;
-      showNumberLevelTwoIntroTransition();
-    }
-    if (window.requestAnimationFrame) {
-      window.requestAnimationFrame(() => {
-        const firstCard = wordList.querySelector(`.word-card[data-index="0"]`);
-        if (firstCard) {
-          firstCard.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
-          firstCard.focus({ preventScroll: true });
-        }
-      });
-    }
+    return sessionNavigation.setNumberPracticeStage(stageIndex);
   }
 
   function openSection(section, preferredNumberStageIndex = null) {
-    cancelTopicCompletionSequence();
-    leaveAsteroidCleanView();
-    if (numberStageTransitionTimer) {
-      window.clearTimeout(numberStageTransitionTimer);
-      numberStageTransitionTimer = null;
-    }
-    numberKeypadActive = false;
-    if (!window.EnglishTimeRewards.isParentSectionEnabled(section)
-      || !window.EnglishTimeRewards.isParentActivityEnabled(`practice:${section}`)) {
-      notifyBlocked([document.querySelector(`.topic-button[data-section="${section}"]`)]);
-      setLocalizedText(homePracticeStatus, "Mantén al menos un tema activo.");
-      homePracticeStatus.hidden = false;
-      return;
-    }
-    stopPlayback();
-    gameHost.stopAll("practice");
-    homePracticeStatus.hidden = true;
-    mistakesCounter.hidden = true;
-    practiceAudioReady = false;
-    currentSection = section;
-    document.getElementById("section-page").classList.toggle("is-numbers-section", section === "numbers");
-    selectedTopic = section;
-    guidedPracticeIndex = 0;
-    numberPracticeStageIndex = section === "numbers"
-      && preferredNumberStageIndex === 1
-      && isNumberPracticeStageUnlocked(1)
-      ? 1
-      : 0;
-    guidedPracticeActive = section === "numbers"
-      ? !isNumberPracticeStageCompleted(numberPracticeStageIndex)
-      : !window.EnglishTimeRewards.isPracticeCompleted(section);
-    numberLevelTwoIntroShown = numberPracticeStageIndex !== 1;
-    currentItems = section === "numbers"
-      ? getNumberPracticeStageItems(numberPracticeStageIndex)
-      : WORDS[section];
-    sectionTitle.textContent = sectionDisplayTitle(section);
-    updatePracticeStatus(section);
-    renderSectionGuide(section);
-    renderWords(section);
-    updateGuidedPractice();
-    pauseAsteroidFuelAnimation();
-    if (section === "numbers" && numberPracticeStageIndex === 1) {
-      numberLevelTwoIntroShown = true;
-      showNumberLevelTwoIntroTransition();
-    }
-    homePage.hidden = true;
-    parentSettingsTrigger.hidden = true;
-    backpackGamePage.hidden = true;
-    clockScannerPage.hidden = true;
-    seasonsElevatorPage.hidden = true;
-    detectivePage.hidden = true;
-    alphabetGamePage.hidden = true;
-    sectionPage.hidden = false;
-    syncDashboardMusic();
-    backButton.hidden = false;
-    backButton.disabled = false;
-    if (window.requestAnimationFrame) {
-      window.requestAnimationFrame(() => {
-        const firstCard = wordList.querySelector(`.word-card[data-index="${guidedPracticeIndex}"]`);
-        if (firstCard) {
-          firstCard.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
-          firstCard.focus({ preventScroll: true });
-        }
-      });
-    }
-    backButton.focus();
+    return sessionNavigation.openSection(section, preferredNumberStageIndex);
   }
 
   function openHome(options = {}) {
-    const preserveTopicCompletionSequence = options
-      && options.preserveTopicCompletionSequence === true;
-    if (numberStageTransitionTimer) {
-      window.clearTimeout(numberStageTransitionTimer);
-      numberStageTransitionTimer = null;
-    }
-    if (numberDifficultyRedirectTimer) {
-      window.clearTimeout(numberDifficultyRedirectTimer);
-      numberDifficultyRedirectTimer = null;
-    }
-    if (numberKeypadListenTimer) {
-      window.clearTimeout(numberKeypadListenTimer);
-      numberKeypadListenTimer = null;
-    }
-    if (numberKeypadHistoryTimer) {
-      window.clearTimeout(numberKeypadHistoryTimer);
-      numberKeypadHistoryTimer = null;
-    }
-    numberKeypadActive = false;
-    if (!preserveTopicCompletionSequence) {
-      cancelTopicCompletionSequence();
-    }
-    leaveAsteroidCleanView();
-    setAsteroidChallengeView(false);
-    if (asteroidGameApi && (activeAsteroidChallenge || !asteroidGamePage.hidden)) {
-      activeAsteroidChallenge = null;
-      asteroidChallengeOverlay.hidden = true;
-      window.AsteroidGame.destroy();
-      asteroidGameApi = null;
-    }
-    stopPlayback();
-    gameHost.stopAll("home");
-    gameModeOverlay.hidden = true;
-    pendingGame = null;
-    detailOverlay.hidden = true;
-    sectionPage.hidden = true;
-    practiceStatus.hidden = true;
-    mistakesCounter.hidden = true;
-    backpackGamePage.hidden = true;
-    clockScannerPage.hidden = true;
-    seasonsElevatorPage.hidden = true;
-    detectivePage.hidden = true;
-    alphabetGamePage.hidden = true;
-    asteroidGamePage.hidden = true;
-    asteroidChallengeOverlay.hidden = true;
-    asteroidResult.hidden = true;
-    homePage.hidden = false;
-    scheduleDashboardIntroCollapse();
-    backButton.hidden = true;
-    backButton.disabled = false;
-    currentSection = "";
-    currentItems = [];
-    guidedPracticeActive = false;
-    sectionGuide.replaceChildren();
-    updateGameProgression();
-    if (topicCompletionSequenceActive && preserveTopicCompletionSequence) {
-      pauseDashboardMusic();
-    } else {
-      syncDashboardMusic(true);
-    }
-    const activePracticeButton = document.querySelector(`.topic-button[data-section="${selectedTopic}"]`);
-    (activePracticeButton && !activePracticeButton.disabled
-      ? activePracticeButton
-      : parentSettingsTrigger).focus();
+    return sessionNavigation.openHome(options);
   }
 
   function updateGuidedPractice() {
@@ -1665,139 +1555,23 @@
   }
 
   function isGameCompleted(game) {
-    return window.EnglishTimeRewards.isGameCompleted(game.id);
+    return sessionProgress.isGameCompleted(game);
   }
 
   function getGameChain(game) {
-    return gameChains.find((items) => items.includes(game)) || null;
+    return sessionProgress.getGameChain(game);
   }
 
   function getGameBlockInfo(game) {
-    const rewards = window.EnglishTimeRewards;
-    if (!rewards.isParentActivityEnabled(game.id)
-      || !rewards.isParentSectionEnabled(game.practiceSection)) {
-      return {
-        available: false,
-        reason: "parent",
-        prerequisite: null,
-        needsPractice: false,
-        pendingSteps: [game.button]
-      };
-    }
-    if (isGameCompleted(game)) {
-      return {
-        available: true,
-        reason: "completed",
-        prerequisite: null,
-        needsPractice: false,
-        pendingSteps: []
-      };
-    }
-
-    const chain = getGameChain(game);
-    if (!chain) {
-      return {
-        available: false,
-        reason: "missing-chain",
-        prerequisite: game,
-        needsPractice: false,
-        pendingSteps: [game.button]
-      };
-    }
-
-    const requestedIndex = chain.indexOf(game);
-    const previousIncomplete = chain
-      .slice(0, requestedIndex)
-      .find((item) => !isGameCompleted(item));
-    if (previousIncomplete) {
-      const needsPractice = rewards.hasGamePracticeRequirement(previousIncomplete.id);
-      const pendingSteps = chain
-        .slice(0, requestedIndex)
-        .filter((item) => !isGameCompleted(item))
-        .flatMap((item) => [
-          rewards.hasGamePracticeRequirement(item.id)
-            ? document.querySelector(`.topic-button[data-section="${item.practiceSection}"]`)
-            : null,
-          item.button
-        ])
-        .filter(Boolean);
-      return {
-        available: false,
-        reason: "previous-game",
-        prerequisite: previousIncomplete,
-        needsPractice,
-        pendingSteps: [...new Set(pendingSteps)]
-      };
-    }
-
-    if (game.practiceSection === "numbers") {
-      const numberIndex = chain.indexOf(game);
-      if (numberIndex === 0 && !isNumberPracticeLevelCompleted(1)) {
-        return {
-          available: false,
-          reason: "numbers-level-1",
-          prerequisite: game,
-          needsPractice: true,
-          pendingSteps: [
-            document.querySelector('.topic-button[data-section="numbers"]'),
-            game.button
-          ].filter(Boolean)
-        };
-      }
-      if (numberIndex > 0) {
-        const previousNumberGame = chain[numberIndex - 1];
-        const level1Complete = isNumberPracticeLevelCompleted(1);
-        const easyBaseCompleted = window.EnglishTimeRewards.isGameCompletedInMode(
-          previousNumberGame.id,
-          "normal"
-        );
-        if (!level1Complete || !easyBaseCompleted) {
-          return {
-            available: false,
-            reason: "numbers-level-1",
-            prerequisite: level1Complete ? previousNumberGame : game,
-            needsPractice: !level1Complete,
-            pendingSteps: [
-              document.querySelector('.topic-button[data-section="numbers"]'),
-              level1Complete ? previousNumberGame.button : game.button
-            ].filter(Boolean)
-          };
-        }
-      }
-    }
-
-    if (rewards.hasGamePracticeRequirement(game.id)) {
-      return {
-        available: false,
-        reason: "practice",
-        prerequisite: game,
-        needsPractice: true,
-        pendingSteps: [
-          document.querySelector(`.topic-button[data-section="${game.practiceSection}"]`),
-          game.button
-        ].filter(Boolean)
-      };
-    }
-
-    return {
-      available: true,
-      reason: "ready",
-      prerequisite: null,
-      needsPractice: false,
-      pendingSteps: []
-    };
+    return sessionProgress.getGameBlockInfo(game);
   }
 
   function isGameAvailable(game) {
-    return getGameBlockInfo(game).available;
+    return sessionProgress.isGameAvailable(game);
   }
 
   function getNextUnlockableGame(game) {
-    const chain = getGameChain(game);
-    if (!chain) {
-      return null;
-    }
-    return chain.find((item) => !isGameCompleted(item) && isGameAvailable(item)) || null;
+    return sessionProgress.getNextUnlockableGame(game);
   }
 
   function addRewardBadge(game) {
@@ -2052,33 +1826,7 @@
   }
 
   function getAsteroidTopicProgress() {
-    const parentSettings = window.EnglishTimeRewards.readParentSettings();
-    const requiredGameIds = new Set(
-      window.EnglishTimeRewards.readSettings().asteroid.requiredGames
-    );
-    const enabledTopics = topicColumns
-      .filter((column) => parentSettings.enabledSections.includes(column.dataset.topicColumn))
-      .map((column) => {
-        const section = column.dataset.topicColumn;
-        const chain = (gameChains.find((items) => items[0].practiceSection === section) || [])
-          .filter((game) => requiredGameIds.has(game.id));
-        return {
-          section,
-          title: sectionDisplayTitle(section),
-          games: chain,
-          completed: chain.length > 0 && chain.every(isGameCompleted)
-        };
-      })
-      .filter((topic) => topic.games.length > 0);
-    const completedTopics = enabledTopics.filter((topic) => topic.completed);
-    const incompleteTopics = enabledTopics.filter((topic) => !topic.completed);
-    return {
-      completedTopics,
-      configuredTopicCount: topicColumns.length,
-      enabledTopicCount: enabledTopics.length,
-      enabledTopics,
-      incompleteTopics
-    };
+    return sessionProgress.getTopicProgress();
   }
 
   function setAsteroidFuelLevel(percent) {
@@ -2902,38 +2650,7 @@
   }
 
   function startGame(game, mode) {
-    cancelTopicCompletionSequence();
-    setAsteroidChallengeView(Boolean(activeAsteroidChallenge));
-    gameModeOverlay.hidden = true;
-    asteroidChallengeOverlay.hidden = true;
-    pendingGame = null;
-    stopPlayback();
-    currentSection = "";
-    currentItems = [];
-    sectionPage.hidden = true;
-    pauseAsteroidFuelAnimation();
-    homePage.hidden = true;
-    parentSettingsTrigger.hidden = true;
-    fadeOutDashboardMusic();
-    const gamePages = new Set(Object.values(games).map((item) => item.page));
-    gamePages.forEach((page) => { page.hidden = true; });
-    asteroidGamePage.hidden = true;
-    game.page.hidden = false;
-    backButton.hidden = false;
-    mistakesCounter.hidden = false;
-    gameHost.start({
-      gameId: game.id,
-      root: game.page,
-      topic: game.practiceSection,
-      dataset: WORDS[game.practiceSection],
-      mode,
-      variant: game.variant,
-      services: {
-        app: window.EnglishTimeApp,
-        rewards: window.EnglishTimeRewards
-      }
-    });
-    game.focusTarget.focus();
+    return sessionNavigation.startGame(game, mode);
   }
 
   function closeGameMode() {
@@ -3703,163 +3420,47 @@
   }
 
   function isInstalled() {
-    return navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    return sessionPwa.isInstalled();
   }
 
   function isShortcutSaved() {
-    try {
-      return window.localStorage.getItem(shortcutStorageKey) === "true";
-    } catch (error) {
-      console.warn("No se pudo comprobar el acceso directo guardado.", error);
-      return false;
-    }
+    return sessionPwa.isShortcutSaved();
   }
 
   function updateInstallButton() {
-    const installed = shortcutReady || isInstalled() || isShortcutSaved();
-    installButton.hidden = installed;
-    installButton.disabled = installed;
-    if (!installed) {
-      setLocalizedText(installButton, "＋ Guardar acceso directo");
-    }
+    return sessionPwa.updateInstallButton();
   }
 
   function showPwaUpdateAvailable(worker) {
-    pwaUpdateWaitingWorker = worker || null;
-    if (!pwaUpdateButton) {
-      return;
-    }
-    pwaUpdateButton.hidden = false;
-    pwaUpdateButton.disabled = false;
-    pwaUpdateButton.querySelector("span:last-child").textContent = translate("Actualizar");
+    return sessionPwa.showPwaUpdateAvailable(worker);
   }
 
   function activatePwaUpdate() {
-    const waiting = pwaUpdateWaitingWorker
-      || (pwaRegistration && pwaRegistration.waiting);
-    if (!waiting) {
-      if (pwaRegistration) {
-        pwaRegistration.update().catch((error) => {
-          console.warn("No se pudo comprobar una actualización.", error);
-        });
-      }
-      return;
-    }
-    pwaUpdateButton.disabled = true;
-    pwaUpdateButton.querySelector("span:last-child").textContent = translate("Actualizando…");
-    waiting.postMessage({ type: "SKIP_WAITING" });
+    return sessionPwa.activatePwaUpdate();
   }
 
   async function requestScreenWakeLock() {
-    if (!navigator.wakeLock
-      || document.visibilityState !== "visible"
-      || screenWakeLock
-      || screenWakeLockDenied
-      || screenWakeLockRequestPending) {
-      return;
-    }
-
-    const requestId = ++screenWakeLockRequestId;
-    screenWakeLockRequestPending = true;
-    try {
-      const wakeLock = await navigator.wakeLock.request("screen");
-      if (requestId !== screenWakeLockRequestId || document.visibilityState !== "visible") {
-        if (requestId === screenWakeLockRequestId) {
-          screenWakeLockRequestPending = false;
-        }
-        await wakeLock.release();
-        return;
-      }
-      screenWakeLockRequestPending = false;
-      screenWakeLock = wakeLock;
-      wakeLock.addEventListener("release", () => {
-        if (screenWakeLock !== wakeLock) {
-          return;
-        }
-        screenWakeLock = null;
-        if (document.visibilityState === "visible") {
-          requestScreenWakeLock();
-        }
-      });
-    } catch (error) {
-      if (requestId === screenWakeLockRequestId) {
-        screenWakeLockRequestPending = false;
-        screenWakeLockDenied = true;
-        console.warn("No se pudo mantener activa la pantalla con Wake Lock.", error);
-      }
-    }
+    return sessionPwa.requestScreenWakeLock();
   }
 
   async function releaseScreenWakeLock() {
-    screenWakeLockRequestId += 1;
-    if (document.visibilityState !== "visible") {
-      screenWakeLockDenied = false;
-    }
-    screenWakeLockRequestPending = false;
-    const wakeLock = screenWakeLock;
-    screenWakeLock = null;
-    if (!wakeLock || wakeLock.released) {
-      return;
-    }
-    try {
-      await wakeLock.release();
-    } catch (error) {
-      console.warn("No se pudo liberar Wake Lock.", error);
-    }
+    return sessionPwa.releaseScreenWakeLock();
   }
 
   function showInstallGuide() {
-    cancelTopicCompletionSequence();
-    if (isInstalled() || isShortcutSaved()) {
-      installOverlay.hidden = true;
-      updateInstallButton();
-      return;
-    }
-    const helpText = isInstalled()
-      ? "Ya puedes salir del navegador. Se recomienda abrir English Time desde el acceso directo creado en la pantalla de inicio."
-      : "En Cloudflare Pages, abre el menú del navegador y elige «Añadir a pantalla de inicio» o «Instalar aplicación».";
-    setLocalizedText(installHelp, helpText);
-    installAction.hidden = !deferredInstallPrompt;
-    installOverlay.hidden = false;
-    document.getElementById("close-install").focus();
+    return sessionPwa.showInstallGuide();
   }
 
   function showShortcutReadyMessage() {
-    shortcutReady = true;
-    try {
-      window.localStorage.setItem(shortcutStorageKey, "true");
-    } catch (error) {
-      console.warn("No se pudo guardar el estado del acceso directo.", error);
-    }
-    updateInstallButton();
-    installOverlay.hidden = true;
+    return sessionPwa.showShortcutReadyMessage();
   }
 
   async function triggerInstall() {
-    if (!deferredInstallPrompt) {
-      showInstallGuide();
-      return;
-    }
-    const promptEvent = deferredInstallPrompt;
-    deferredInstallPrompt = null;
-    try {
-      await promptEvent.prompt();
-      const choice = await promptEvent.userChoice;
-      if (choice.outcome === "accepted") {
-        showShortcutReadyMessage();
-      } else {
-        showInstallGuide();
-      }
-    } catch (error) {
-      console.error("No se pudo iniciar la instalación de English Time.", error);
-      setLocalizedText(installHelp, "No se pudo iniciar la instalación. Usa el menú del navegador para añadir English Time a la pantalla de inicio.");
-      installOverlay.hidden = false;
-    }
+    return sessionPwa.triggerInstall();
   }
 
   function closeInstallGuide() {
-    installOverlay.hidden = true;
-    (installButton.hidden ? document.querySelector(".topic-button") : installButton).focus();
+    return sessionPwa.closeInstallGuide();
   }
 
   function openMinutes() {
@@ -4035,11 +3636,7 @@
   parentSettingsForm.addEventListener("submit", saveParentSettings);
   previousTopicButton.addEventListener("click", () => moveSelectedTopic(-1));
   nextTopicButton.addEventListener("click", () => moveSelectedTopic(1));
-  window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    installAction.hidden = false;
-  });
+  window.addEventListener("beforeinstallprompt", (event) => sessionPwa.captureInstallPrompt(event));
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       requestScreenWakeLock();
@@ -4058,40 +3655,14 @@
     releaseScreenWakeLock();
   });
   window.addEventListener("pageshow", requestScreenWakeLock);
-  window.addEventListener("appinstalled", () => {
-    deferredInstallPrompt = null;
-    showShortcutReadyMessage();
-  });
+  window.addEventListener("appinstalled", () => sessionPwa.handleAppInstalled());
   window.addEventListener("resize", updatePracticeConnections);
   homePage.addEventListener("scroll", updatePracticeConnections);
   document.getElementById("close-result-button").addEventListener("click", closeGameOutcome);
   document.getElementById("minutes-counter").addEventListener("click", openMinutes);
   installButton.addEventListener("click", triggerInstall);
   installAction.addEventListener("click", triggerInstall);
-  fullscreenAction.addEventListener("click", async () => {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-      return;
-    }
-    if (isNativeFullscreenRestrictedDevice()) {
-      setLocalizedText(
-        installHelp,
-        "En móviles y pantallas táctiles estrechas, English Time usa el modo limpio dentro del navegador."
-      );
-      return;
-    }
-    if (!document.documentElement.requestFullscreen) {
-      setLocalizedText(installHelp, "Este navegador no permite activar pantalla completa. Usa la opción de instalación del menú.");
-      return;
-    }
-    try {
-      await document.documentElement.requestFullscreen();
-      installOverlay.hidden = true;
-    } catch (error) {
-      console.error("No se pudo activar la pantalla completa.", error);
-      setLocalizedText(installHelp, "No se pudo activar la pantalla completa. Usa el menú del navegador para añadir la app.");
-    }
-  });
+  fullscreenAction.addEventListener("click", () => sessionPwa.toggleFullscreen());
   document.getElementById("close-install").addEventListener("click", closeInstallGuide);
   closeMinutesButton.addEventListener("click", closeMinutes);
   parentRedeemTrigger.addEventListener("click", () => {
@@ -4344,13 +3915,7 @@
     }
   });
 
-  try {
-    const storedTopic = window.localStorage.getItem("english-time-selected-topic-v1");
-    selectedTopic = Object.prototype.hasOwnProperty.call(sectionTitles, storedTopic) ? storedTopic : "greetings";
-  } catch (error) {
-    selectedTopic = "greetings";
-    console.error("No se pudo leer el tema seleccionado.", error);
-  }
+  selectedTopic = sessionProgress.loadSelectedTopic(sectionTitles, "greetings");
   updateStaticTranslations();
   updateMinutesCounter();
   updateInstallButton();
@@ -4359,44 +3924,7 @@
   syncDashboardMusic();
   requestScreenWakeLock();
   scheduleDashboardIntroCollapse();
-  if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
-    const pwaReloadKey = `english-time-pwa-reloaded-${pwaVersion}`;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      try {
-        if (!window.sessionStorage.getItem(pwaReloadKey)) {
-          window.sessionStorage.setItem(pwaReloadKey, "1");
-          window.location.reload();
-        }
-      } catch (error) {
-        console.warn("No se pudo recargar la PWA después de una actualización.", error);
-      }
-    });
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
-        .then((registration) => {
-          pwaRegistration = registration;
-          if (registration.waiting && navigator.serviceWorker.controller) {
-            showPwaUpdateAvailable(registration.waiting);
-          }
-          registration.addEventListener("updatefound", () => {
-            const installingWorker = registration.installing;
-            if (!installingWorker) {
-              return;
-            }
-            installingWorker.addEventListener("statechange", () => {
-              if (installingWorker.state === "installed"
-                && navigator.serviceWorker.controller) {
-                showPwaUpdateAvailable(registration.waiting || installingWorker);
-              }
-            });
-          });
-          return registration.update();
-        })
-        .catch((error) => {
-          console.error("No se pudo registrar el Service Worker.", error);
-        });
-    });
-  }
+  sessionPwa.registerServiceWorker();
   window.EnglishTimeApp = Object.freeze({
     playWord,
     playNumber,

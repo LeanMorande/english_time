@@ -13,7 +13,8 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 - `js/rewards-config.js`: configuración portable generada por Admin.
 - `js/rewards.js`: ajustes, almacenamiento, progreso, sesiones y recompensas.
 - `js/audio.js`: reproducción, cola/cancelación, composición numérica, TTS y música.
-- `js/app.js`: navegación, renderizado, progresión, PWA y orquestación.
+- `js/session-nav.js`: progreso local, reglas de desbloqueo, navegación de vistas y ciclo PWA.
+- `js/app.js` (~3940 líneas): renderizado y orquestación de práctica, recompensas y juegos.
 - `js/*-game.js`, `js/missing-data.js` y `js/alphabet-games.js`: minijuegos.
 - `js/asteroid-game.js`: motor Canvas autónomo, pendiente de envolver, no reescribir.
 - `sw.js`: precarga del app shell, actualizaciones y caché online/offline.
@@ -39,7 +40,8 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 14. `js/games/cartridge-registry.js`
 15. `js/games/cartridge-host.js`
 16. `js/audio.js`
-17. `js/app.js`
+17. `js/session-nav.js`
+18. `js/app.js`
 
 `admin.html` usa los mismos cuatro archivos de datos y después carga
 `rewards-config.js`, `rewards.js` y `admin.js`; conservar ese orden o usar
@@ -50,6 +52,13 @@ adaptador. No carga `i18n.js` mientras su interfaz siga siendo monolingüe.
 `js/rewards.js` es la fuente compartida para configuración, progreso de práctica,
 juegos completados, requisitos de repetición, saldo y ajustes familiares. Usa
 `localStorage` y, para respaldo de práctica, `sessionStorage`.
+
+`js/session-nav.js` conserva el tema activo y el progreso serializado de los
+niveles numéricos, calcula los desbloqueos de juegos/temas y las transiciones
+entre dashboard, práctica y juegos. El ciclo de instalación, actualización del
+Service Worker y Wake Lock también vive allí.
+`js/app.js` mantiene delegados con las firmas históricas y conserva la
+orquestación visual, los eventos de recompensas y la integración con el host.
 
 Los minijuegos comparten `EnglishTimeRewards.createGameSession()`: dos errores,
 control de audio oído y eventos `english-time:mistakes-changed`. Al terminar,
@@ -108,7 +117,8 @@ Asteroid se integrará después mediante adaptador, sin reescribir su motor.
 Al agregar JS/CSS ejecutable, actualizar HTML, `APP_SHELL` y `CACHE_NAME` juntos.
 
 Los JS de `js/data/` y `js/games/` deben coincidir entre HTML y `APP_SHELL`;
-los README siguen fuera del runtime.
+`js/session-nav.js` se carga después de audio y antes de `js/app.js`. Los README
+siguen fuera del runtime.
 
 ## Reglas antes de cada commit
 1. Preservar los cambios locales de línea base y evitar cambios ajenos al objetivo.
