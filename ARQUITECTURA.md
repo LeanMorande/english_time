@@ -15,7 +15,8 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 - `js/rewards.js`: ajustes, almacenamiento, progreso, sesiones y recompensas.
 - `js/audio.js`: reproducción, cola/cancelación, composición numérica, TTS y música.
 - `js/session-nav.js`: progreso local, reglas de desbloqueo, navegación de vistas y ciclo PWA.
-- `js/app.js` (~3120 líneas): renderizado y coordinación de práctica, vistas y contratos de compatibilidad de la app.
+- `js/practice-views.js`: renderizado de tarjetas y guías, flujo de práctica, marcador numérico y estados visuales de progresión del dashboard.
+- `js/app.js` (~1880 líneas): composición de servicios, orquestación general y delegados compatibles de la app.
 - `js/*-game.js`, `js/missing-data.js` y `js/alphabet-games.js`: minijuegos.
 - `js/asteroid-game.js`: motor Canvas autónomo, pendiente de envolver, no reescribir.
 - `sw.js`: precarga del app shell, actualizaciones y caché online/offline.
@@ -43,7 +44,8 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 16. `js/games/cartridge-host.js`
 17. `js/audio.js`
 18. `js/session-nav.js`
-19. `js/app.js`
+19. `js/practice-views.js`
+20. `js/app.js`
 
 `admin.html` usa los mismos cuatro archivos de datos y después carga
 `rewards-config.js`, `rewards.js` y `admin.js`; conservar ese orden o usar
@@ -59,8 +61,10 @@ juegos completados, requisitos de repetición, saldo y ajustes familiares. Usa
 niveles numéricos, calcula los desbloqueos de juegos/temas y las transiciones
 entre dashboard, práctica y juegos. El ciclo de instalación, actualización del
 Service Worker y Wake Lock también vive allí.
-`js/app.js` mantiene delegados con las firmas históricas y conserva la
-orquestación visual, los eventos de recompensas y la integración con el host.
+`js/practice-views.js` conserva el estado visual de práctica, las tarjetas y
+guías de temas, el detalle, los niveles/marcador de `Numbers` y la representación
+de bloqueos/desbloqueos del dashboard. `js/app.js` mantiene delegados con las
+firmas históricas y conecta este controlador con audio, progreso y navegación.
 
 Los minijuegos comparten `EnglishTimeRewards.createGameSession()`: dos errores,
 control de audio oído y eventos `english-time:mistakes-changed`. Al terminar,
@@ -123,7 +127,8 @@ Al agregar JS/CSS ejecutable, actualizar HTML, `APP_SHELL` y `CACHE_NAME` juntos
 
 Los JS de `js/data/` y `js/games/` deben coincidir entre HTML y `APP_SHELL`;
 `js/game-orchestrator.js` se carga antes de `rewards.js`, y `js/session-nav.js`
-después de audio y antes de `js/app.js`. Los README siguen fuera del runtime.
+después de audio; `js/practice-views.js` carga después de navegación y antes de
+`js/app.js`. Los README siguen fuera del runtime.
 
 ## Reglas antes de cada commit
 1. Preservar los cambios locales de línea base y evitar cambios ajenos al objetivo.
