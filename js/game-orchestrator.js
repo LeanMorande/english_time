@@ -498,6 +498,7 @@
       elements.asteroidSpendMinuteButton.disabled = availableMinutes < 5;
       elements.asteroidSkipBoostButton.hidden = kind !== "boost";
       elements.asteroidChallengeOverlay.hidden = false;
+      elements.backButton.hidden = true;
       const firstOption = elements.asteroidChallengeOptions.querySelector("button");
       if (firstOption) {
         firstOption.focus();
@@ -658,7 +659,7 @@
       hooks.setAsteroidChallengeView(false);
       elements.asteroidChallengeOverlay.hidden = true;
       elements.asteroidGamePage.hidden = false;
-      elements.backButton.hidden = false;
+      elements.backButton.hidden = true;
       setLocalizedText(elements.asteroidResultTitle, "Fin del vuelo");
       setLocalizedText(
         elements.asteroidResultSummary,
@@ -739,11 +740,13 @@
         return false;
       }
       elements.asteroidChallengeOverlay.hidden = true;
+      elements.backButton.hidden = false;
       return true;
     }
 
     function retryAsteroidGame() {
       elements.asteroidResult.hidden = true;
+      elements.backButton.hidden = false;
       asteroidGameApi.start();
     }
 
@@ -882,6 +885,7 @@
         { minutes: outcome.availableMinutes }
       );
       elements.gameResult.hidden = false;
+      elements.backButton.hidden = true;
       document.getElementById("close-result-button").focus();
     }
 

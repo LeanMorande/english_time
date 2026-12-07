@@ -24,7 +24,7 @@
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 3200;
   const numberUnlockTransitionDurationMs = 2800;
-  const pwaVersion = "1.3.29";
+  const pwaVersion = "1.3.30";
   const gameCatalog = window.EnglishTimeGameCatalog;
   const translate = i18n.translate;
   let currentLanguage = i18n.getLanguage();
@@ -1520,6 +1520,13 @@
       cue.setAttribute("aria-hidden", "true");
       button.append(cue);
     }
+    cue.dataset.state = className === "is-game-completed"
+      ? "complete"
+      : className === "is-game-locked"
+        ? "locked"
+        : className === "is-practice-required"
+          ? "practice"
+          : "ready";
     cue.textContent = label;
   }
 
@@ -1747,7 +1754,11 @@
         && rewards.hasGamePracticeRequirement(firstIncomplete.id));
       if (practiceButton) {
         if (practiceRequired) {
-          setButtonCue(practiceButton, "is-practice-required", translate("⬅ Practice"));
+          setButtonCue(
+            practiceButton,
+            "is-practice-required",
+            `← ${translate("Práctica")}`
+          );
         } else {
           practiceButton.classList.remove("is-practice-required");
           const cue = practiceButton.querySelector(".game-state-cue");
@@ -2349,6 +2360,7 @@
     returnFocus = focusTarget || document.activeElement;
     updateDetail();
     detailOverlay.hidden = false;
+    backButton.hidden = true;
     fadeOutDashboardMusic();
     document.getElementById("close-detail").focus();
     playPracticeItem(currentItems[currentIndex]);
@@ -2734,6 +2746,7 @@
     detailOverlay.classList.add("is-number-keypad");
     numberKeypad.hidden = false;
     detailOverlay.hidden = false;
+    backButton.hidden = true;
     updateNumberKeypad();
     setNumberKeypadPlaybackEnabled(true);
     renderNumberKeypadHistory();
@@ -2833,6 +2846,7 @@
     }
     nextButton.classList.remove("is-guided-next");
     detailOverlay.hidden = true;
+    backButton.hidden = !homePage.hidden;
     if (resumeDashboardMusic) {
       syncDashboardMusic();
     }

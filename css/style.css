@@ -1142,6 +1142,10 @@ body.is-asteroid-fullscreen .asteroid-game-container {
   box-shadow: none;
 }
 
+body.is-asteroid-fullscreen #asteroid-result {
+  z-index: 140;
+}
+
 .asteroid-challenge-options {
   display: grid;
   gap: 8px;
@@ -3657,23 +3661,242 @@ body.is-asteroid-fullscreen .asteroid-game-container {
   animation: missing-prerequisite-shake 5.2s ease-in-out;
 }
 
+/* State clarity and navigation polish */
+@media (min-width: 901px) {
+  body:not(.admin-page):not(.is-asteroid-fullscreen) .topbar {
+    min-height: 64px;
+  }
+
+  body:not(.admin-page):not(.is-asteroid-fullscreen) .developer-signature {
+    top: 1px;
+  }
+}
+
+html body .topic-column .game-state-cue {
+  min-height: 22px;
+  max-width: calc(100% - 10px);
+  padding: 4px 8px;
+  border-width: 1px;
+  font-size: clamp(10px, 1.25vw, 12px);
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  white-space: normal;
+  backdrop-filter: blur(8px);
+}
+
+html body .topic-column .topic-practice-button {
+  border-color: rgba(114, 240, 194, 0.72) !important;
+  border-style: dashed !important;
+  background: linear-gradient(145deg, #315f55, #183a35 58%, #142b2f) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    0 7px 0 rgba(6, 34, 28, 0.64),
+    0 12px 22px rgba(0, 0, 0, 0.28) !important;
+}
+
+html body .topic-column .topic-practice-button.is-practice-required {
+  border-color: #7ff4c7 !important;
+  box-shadow: 0 0 0 4px rgba(114, 240, 194, 0.18),
+    0 0 28px rgba(114, 240, 194, 0.3),
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    0 7px 0 rgba(6, 34, 28, 0.64) !important;
+  animation: practice-next-breathe 3.2s ease-in-out infinite;
+}
+
+html body .topic-column .topic-practice-button .game-state-cue[data-state="practice"] {
+  border-color: rgba(223, 255, 244, 0.82);
+  background: linear-gradient(145deg, #d9fff1, #7ff1c7);
+  color: #123a2e;
+  box-shadow: 0 4px 12px rgba(27, 126, 92, 0.3), inset 0 1px 0 #fff;
+}
+
+html body .topic-column .topic-button.is-game-unlocked:not(.is-game-completed) {
+  border-color: rgba(145, 205, 255, 0.86);
+  background: linear-gradient(145deg, #344966, #1d2a42 60%, #151d31) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    0 7px 0 rgba(8, 18, 35, 0.7),
+    0 12px 24px rgba(55, 145, 224, 0.18);
+}
+
+html body .topic-column .topic-button.is-game-unlocked .game-state-cue[data-state="ready"] {
+  border-color: rgba(190, 224, 255, 0.72);
+  background: linear-gradient(145deg, rgba(55, 105, 153, 0.97), rgba(27, 54, 88, 0.98));
+  color: #e8f5ff;
+  box-shadow: 0 4px 12px rgba(4, 22, 43, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html body .topic-column .topic-button.is-game-completed {
+  border: 2px solid rgba(130, 255, 190, 0.96) !important;
+  background:
+    radial-gradient(circle at 82% 16%, rgba(190, 255, 220, 0.24), transparent 38%),
+    linear-gradient(145deg, #28775d, #184c40 58%, #11322e) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(203, 255, 229, 0.16),
+    0 7px 0 rgba(5, 50, 34, 0.78),
+    0 13px 30px rgba(53, 226, 145, 0.26) !important;
+  animation: none;
+  filter: none;
+}
+
+html body .topic-column .topic-button.is-game-completed::before {
+  border-color: rgba(213, 255, 234, 0.14);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), transparent 44%);
+}
+
+html body .topic-column .topic-button.is-game-completed .topic-emoji,
+html body .topic-column .topic-button.is-game-completed .topic-label {
+  color: #f5fff9;
+  filter: none;
+  opacity: 1;
+}
+
+html body .topic-column .topic-button.is-game-completed .game-state-cue[data-state="complete"] {
+  right: 5px;
+  left: auto;
+  border-color: rgba(244, 255, 248, 0.96);
+  background: linear-gradient(145deg, #effff6, #8af1b9);
+  color: #0d4934;
+  text-shadow: none;
+  box-shadow: 0 5px 14px rgba(5, 61, 41, 0.42), inset 0 1px 0 #fff;
+}
+
+html body .topic-column .topic-button.is-game-locked {
+  border: 2px dashed rgba(143, 155, 181, 0.58) !important;
+  background: linear-gradient(145deg, #292f40, #1d2230 60%, #161b27) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 5px 0 rgba(4, 7, 14, 0.62),
+    0 9px 16px rgba(0, 0, 0, 0.2) !important;
+  opacity: 1;
+  filter: saturate(0.56) brightness(0.78);
+  animation: none;
+}
+
+html body .topic-column .topic-button.is-game-locked:hover,
+html body .topic-column .topic-button.is-game-locked:focus-visible,
+html body .topic-column .topic-button.is-game-locked:active {
+  transform: none;
+  filter: saturate(0.62) brightness(0.82);
+}
+
+html body .topic-column .topic-button.is-game-locked .topic-emoji,
+html body .topic-column .topic-button.is-game-locked .topic-label {
+  filter: none;
+  opacity: 0.82;
+}
+
+html body .topic-column .topic-button.is-game-locked .game-state-cue[data-state="locked"] {
+  right: auto;
+  left: 5px;
+  max-width: calc(100% - 45px);
+  border-color: rgba(255, 223, 143, 0.56);
+  background: linear-gradient(145deg, rgba(91, 66, 25, 0.98), rgba(53, 41, 24, 0.98));
+  color: #fff0bd;
+  box-shadow: 0 4px 12px rgba(22, 15, 4, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html body .topic-column .topic-button.is-game-locked .game-lock-overlay {
+  border-color: rgba(255, 216, 111, 0.46);
+  background: linear-gradient(145deg, rgba(65, 61, 55, 0.97), rgba(28, 29, 35, 0.98));
+  opacity: 0.96;
+  filter: none;
+}
+
+html body .topic-column .topic-button.is-game-locked .lock-padlock {
+  opacity: 0.82;
+  animation: locked-state-breathe 3.4s ease-in-out infinite;
+}
+
+html body .topic-column .topic-button.is-parent-disabled,
+html body .topic-column .topic-button:disabled {
+  cursor: not-allowed;
+}
+
+html body .topic-column .game-reward-badge {
+  min-height: 23px;
+  right: 6px;
+  bottom: 5px;
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 225, 145, 0.68);
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(105, 75, 23, 0.98), rgba(54, 40, 16, 0.98));
+  color: #fff0b8;
+  font-size: clamp(10px, 1.15vw, 12px);
+  letter-spacing: 0.015em;
+  line-height: 1;
+  box-shadow: 0 4px 11px rgba(15, 10, 2, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: opacity 180ms ease, filter 180ms ease, border-color 180ms ease;
+}
+
+html body .topic-column .topic-button.is-game-completed .game-reward-badge {
+  border-color: rgba(255, 228, 151, 0.88);
+  background: linear-gradient(145deg, #80621f, #4e3912);
+  color: #fff5cf;
+  box-shadow: 0 5px 13px rgba(20, 48, 27, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+html body .topic-column .topic-button.is-game-locked .game-reward-badge {
+  border-color: rgba(174, 181, 196, 0.34);
+  background: linear-gradient(145deg, rgba(62, 66, 78, 0.96), rgba(35, 38, 47, 0.96));
+  color: #cdd2dc;
+  box-shadow: none;
+  filter: saturate(0.42);
+  opacity: 0.68;
+}
+
+html body .game-mode-card .mode-reward-float {
+  gap: 4px;
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 226, 148, 0.5);
+  border-radius: 999px;
+  background: rgba(52, 40, 17, 0.9);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: none;
+}
+
+html body .game-mode-card .mode-reward-float strong {
+  color: #fff0b8;
+}
+
+@keyframes practice-next-breathe {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(114, 240, 194, 0.12),
+      0 0 20px rgba(114, 240, 194, 0.2),
+      inset 0 2px 0 rgba(255, 255, 255, 0.18),
+      0 7px 0 rgba(6, 34, 28, 0.64);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(114, 240, 194, 0.2),
+      0 0 30px rgba(114, 240, 194, 0.34),
+      inset 0 2px 0 rgba(255, 255, 255, 0.2),
+      0 7px 0 rgba(6, 34, 28, 0.64);
+  }
+}
+
+@keyframes locked-state-breathe {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 0.94; }
+}
+
 @media (max-width: 650px) {
   html body.is-asteroid-challenge .back-button,
   html body.is-asteroid-fullscreen .back-button {
     position: absolute;
     z-index: 130;
-    top: max(6px, env(safe-area-inset-top));
+    top: max(44px, calc(env(safe-area-inset-top) + 36px));
     bottom: auto;
-    left: clamp(6px, 2vw, 12px);
-    min-width: 0;
-    min-height: 30px;
-    height: 30px;
+    left: max(8px, env(safe-area-inset-left));
+    display: inline-flex;
+    width: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
     justify-self: start;
-    gap: 2px;
+    gap: 0;
     margin: 0;
-    padding: 3px 7px;
+    padding: 4px;
     border: 1px solid rgba(150, 200, 255, 0.18);
-    border-radius: 10px;
+    border-radius: 50%;
     background: rgba(4, 8, 22, 0.72);
     color: #dcecff;
     font-size: 11px;
@@ -3685,11 +3908,16 @@ body.is-asteroid-fullscreen .asteroid-game-container {
     transition: opacity 160ms ease;
   }
 
-  html body.is-asteroid-challenge .back-button span,
-  html body.is-asteroid-fullscreen .back-button span {
-    margin-right: 3px;
+  html body.is-asteroid-challenge .back-button .back-button-label,
+  html body.is-asteroid-fullscreen .back-button .back-button-label {
+    display: none;
+  }
+
+  html body.is-asteroid-challenge .back-button > span:first-child,
+  html body.is-asteroid-fullscreen .back-button > span:first-child {
+    margin: 0;
     color: var(--mint);
-    font-size: 15px;
+    font-size: 18px;
     line-height: 1;
     vertical-align: 0;
   }
