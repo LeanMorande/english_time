@@ -9,6 +9,7 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 - `css/style.css`: estilos de toda la app; `css/admin.css` amplía el administrador.
 - `js/data/*.js`: vocabulario/rutas, niveles numéricos y catálogo de juegos.
 - `js/data.js`: punto de compatibilidad con los globals históricos.
+- `js/i18n.js`: idiomas, traducción de texto/atributos y nombres protegidos.
 - `js/rewards-config.js`: configuración portable generada por Admin.
 - `js/rewards.js`: ajustes, almacenamiento, progreso, sesiones y recompensas.
 - `js/app.js`: navegación, renderizado, audio, progresión, PWA y orquestación.
@@ -25,20 +26,22 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 2. `js/data/number-levels.js`
 3. `js/data/game-catalog.js`
 4. `js/data.js`
-5. `js/rewards-config.js`
-6. `js/rewards.js`
-7. `js/backpack-ball.js`
-8. `js/clock-scanner.js`
-9. `js/seasons-elevator.js`
-10. `js/missing-data.js`
-11. `js/alphabet-games.js`
-12. `js/asteroid-game.js`
-13. `js/games/cartridge-registry.js`
-14. `js/games/cartridge-host.js`
-15. `js/app.js`
+5. `js/i18n.js`
+6. `js/rewards-config.js`
+7. `js/rewards.js`
+8. `js/backpack-ball.js`
+9. `js/clock-scanner.js`
+10. `js/seasons-elevator.js`
+11. `js/missing-data.js`
+12. `js/alphabet-games.js`
+13. `js/asteroid-game.js`
+14. `js/games/cartridge-registry.js`
+15. `js/games/cartridge-host.js`
+16. `js/app.js`
 
 `admin.html` usa los mismos cuatro archivos de datos y después carga
-`rewards-config.js`, `rewards.js` y `admin.js`; conservar ese orden o usar adaptador.
+`rewards-config.js`, `rewards.js` y `admin.js`; conservar ese orden o usar
+adaptador. No carga `i18n.js` mientras su interfaz siga siendo monolingüe.
 
 ## Estado, progreso y navegación
 
@@ -57,6 +60,20 @@ cadena; `startGame(...)` delega inicio/limpieza en `EnglishTimeGameHost`.
 Los módulos de `js/data/` exponen datos puros; `js/data.js` conserva `WORDS`,
 catálogos, temas y juegos históricos para consumidores existentes. El registro
 visual y varias reglas especiales todavía viven en `js/app.js`.
+
+## Internacionalización
+
+`js/i18n.js` concentra los diccionarios, el idioma persistido, la interpolación
+y la traducción de `data-i18n`/`data-i18n-aria-label`. `EnglishTimeApp.translate`
+sigue siendo el alias compatible que usan minijuegos y cartuchos.
+
+Los títulos exactos de temas se obtienen de `EnglishTimeGameCatalog.topics` y,
+junto con `Asteroid`, se validan antes de consultar cualquier diccionario.
+Así, un tema futuro queda protegido automáticamente en ES, PT y otros idiomas.
+Para agregar francés u otro idioma, basta registrar un diccionario y su
+definición de idioma en `js/i18n.js` y añadir su control visual cuando corresponda;
+las traducciones se crean de forma explícita y los nombres protegidos permanecen
+en inglés aunque exista una clave accidental para ellos.
 
 ## Audio y catálogo
 
