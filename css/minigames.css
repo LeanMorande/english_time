@@ -1,0 +1,616 @@
+
+.detective-reference-guide {
+  display: grid;
+  width: min(100%, 760px);
+  gap: 6px;
+}
+
+.detective-reference-guide.is-days {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.detective-reference-guide.is-months {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.detective-reference-step {
+  display: grid;
+  grid-template-rows: auto auto;
+  min-height: 42px;
+  place-items: center;
+  gap: 1px;
+  padding: 3px 4px;
+  border: 1px solid rgba(201, 187, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(169, 145, 255, 0.055);
+  color: #cabbff;
+  font-weight: 800;
+  text-align: center;
+}
+
+.detective-reference-number {
+  font-size: clamp(9px, 1.2vw, 12px);
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.detective-reference-label {
+  max-width: 100%;
+  font-size: clamp(9px, 1.25vw, 13px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.detective-reference-guide.hide-numbers .detective-reference-step {
+  grid-template-rows: 1fr;
+}
+
+.detective-reference-step.is-correct {
+  border-color: var(--mint);
+  background: rgba(114, 240, 194, 0.16);
+  color: #b8ffe6;
+  animation: day-reveal 600ms cubic-bezier(0.18, 0.85, 0.28, 1.2) both;
+}
+
+.detective-clue {
+  display: grid;
+  width: min(100%, 540px);
+  min-height: clamp(100px, 20vh, 175px);
+  place-items: center;
+  padding: 18px;
+  border: 1px solid rgba(169, 145, 255, 0.28);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(55, 45, 91, 0.78), rgba(24, 27, 44, 0.92));
+  color: #e8e0ff;
+  font-size: clamp(24px, 5vw, 40px);
+  font-weight: 900;
+  text-align: center;
+}
+
+.detective-clue.is-audio-clue {
+  width: clamp(72px, 12vh, 96px);
+  min-height: clamp(72px, 12vh, 96px);
+  padding: 8px;
+  border-color: rgba(114, 240, 194, 0.4);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(114, 240, 194, 0.2), rgba(24, 27, 44, 0.92));
+  color: var(--mint);
+  font-size: clamp(30px, 6vh, 44px);
+  animation: minutes-pulse 2.4s ease-in-out infinite;
+}
+
+.detective-clue.is-visual-cue {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.detective-clue.is-visual-cue .time-arc {
+  width: min(60vw, 260px);
+}
+
+.detective-clue.is-visual-cue .greeting-cue {
+  width: min(42vw, 120px);
+  height: auto;
+}
+
+.detective-prompt {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(18px, 3vw, 25px);
+  font-weight: 900;
+  text-align: center;
+}
+
+.detective-audio {
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1px solid rgba(114, 240, 194, 0.35);
+  border-radius: 14px;
+  background: rgba(114, 240, 194, 0.1);
+  color: var(--mint);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.detective-audio:disabled {
+  opacity: 0.55;
+}
+
+.detective-options {
+  display: grid;
+  width: min(100%, 760px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detective-options.is-number-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.detective-choice {
+  min-height: clamp(70px, 13vh, 112px);
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 18px;
+  background: rgba(26, 32, 48, 0.95);
+  color: var(--text);
+  font-size: clamp(17px, 2.5vw, 23px);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.detective-choice:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.detective-choice.is-correct {
+  border-color: #69f0a8;
+  box-shadow: 0 0 0 3px rgba(105, 240, 168, 0.28);
+}
+
+.detective-choice.is-word-revealed {
+  border-color: var(--mint);
+  background: linear-gradient(145deg, rgba(45, 114, 94, 0.9), rgba(23, 55, 53, 0.95));
+  color: #d7fff1;
+  animation: day-reveal 600ms cubic-bezier(0.18, 0.85, 0.28, 1.2) both;
+}
+
+.detective-choice.is-incorrect {
+  border-color: #ff6f7d;
+  box-shadow: 0 0 0 3px rgba(255, 111, 125, 0.25);
+}
+
+.detective-clue.is-number-clue {
+  max-width: 620px;
+  color: #ffe3f0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 145, 189, 0.16), transparent 58%),
+    linear-gradient(155deg, rgba(91, 52, 74, 0.96), rgba(45, 29, 40, 0.96));
+  border-color: rgba(255, 145, 189, 0.32);
+  font-size: clamp(18px, 3vw, 24px);
+}
+
+.detective-clue.is-number-clue.is-audio-clue {
+  width: min(100%, 620px);
+  min-height: 58px;
+  height: auto;
+  padding: 8px 12px;
+  border-radius: 18px;
+  font-size: clamp(15px, 2.4vw, 20px);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.detective-stage-badge {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 193, 217, 0.38);
+  border-radius: 999px;
+  background: rgba(255, 145, 189, 0.12);
+  color: #fff0f7;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: normal;
+}
+
+.detective-clue.is-number-word {
+  min-height: clamp(110px, 18vh, 170px);
+  padding: 14px 18px;
+  color: #fff2f7;
+  border-color: rgba(255, 145, 189, 0.36);
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 145, 189, 0.18), transparent 58%),
+    linear-gradient(155deg, rgba(88, 49, 70, 0.96), rgba(44, 28, 38, 0.96));
+  font-size: clamp(20px, 3.6vw, 30px);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.detective-options.is-number-grid[data-variant="numbers-place"],
+.detective-options.is-number-grid[data-variant="numbers-match"] {
+  width: min(100%, 620px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.detective-options.is-number-grid[data-variant="numbers-place"] .detective-choice,
+.detective-options.is-number-grid[data-variant="numbers-match"] .detective-choice {
+  min-height: clamp(84px, 14vh, 116px);
+  color: #fff2f7;
+  border-color: rgba(255, 145, 189, 0.28);
+  background: radial-gradient(ellipse at 20% 0%, rgba(255, 193, 217, 0.12), transparent 52%),
+    linear-gradient(145deg, rgba(91, 52, 74, 0.96), rgba(45, 29, 40, 0.96));
+  font-size: clamp(20px, 3.2vw, 30px);
+  font-weight: 1000;
+}
+
+.seasons-elevator-page .section-heading {
+  margin-bottom: 8px;
+}
+
+.seasons-elevator-instructions,
+.seasons-elevator-progress {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: clamp(14px, 2vw, 18px);
+  font-weight: 700;
+}
+
+.seasons-elevator-progress {
+  color: var(--mint);
+  font-weight: 900;
+}
+
+.seasons-elevator-board {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 12px;
+  min-height: 0;
+}
+
+.seasons-calendar {
+  display: grid;
+  width: min(100%, 620px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  align-self: center;
+  margin: 0 auto 4px;
+}
+
+.seasons-calendar-month {
+  display: grid;
+  min-height: 26px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #8d96aa;
+  font-size: 11px;
+  font-weight: 900;
+  transition: background 250ms ease, color 250ms ease, transform 250ms ease;
+}
+
+.seasons-calendar-month.is-current {
+  border-color: rgba(255, 255, 255, 0.65);
+  color: var(--text);
+  transform: scale(1.05);
+}
+
+.seasons-calendar-month.is-complete.season-winter {
+  background: #347b9b;
+  color: #e0f6ff;
+}
+
+.seasons-calendar-month.is-complete.season-spring {
+  background: #ad5c8f;
+  color: #fff0f8;
+}
+
+.seasons-calendar-month.is-complete.season-summer {
+  background: #b88932;
+  color: #fff6d8;
+}
+
+.seasons-calendar-month.is-complete.season-autumn {
+  background: #a45b39;
+  color: #ffede2;
+}
+
+.seasons-month-card {
+  display: flex;
+  width: min(78%, 390px);
+  min-height: clamp(150px, 24vh, 220px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 2px solid rgba(255, 255, 255, 0.13);
+  border-radius: 26px;
+  background: linear-gradient(145deg, #272c43, #171b2c);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.seasons-month-card:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.seasons-month-card.is-dragging {
+  border-color: var(--mint);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+  cursor: grabbing;
+  z-index: 2;
+}
+
+.seasons-month-calendar {
+  font-size: clamp(36px, 6vh, 52px);
+  line-height: 1;
+}
+
+.seasons-month-number {
+  color: var(--yellow);
+  font-size: clamp(16px, 2.5vh, 22px);
+  font-weight: 900;
+}
+
+.seasons-month-name {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 900;
+}
+
+.seasons-month-audio {
+  color: var(--muted);
+  font-size: clamp(12px, 1.8vh, 15px);
+  font-weight: 700;
+}
+
+.seasons-drop-zones {
+  display: grid;
+  width: min(100%, 760px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 16px);
+}
+
+.seasons-drop-zone {
+  display: flex;
+  min-height: clamp(100px, 16vh, 145px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.seasons-drop-zone:active {
+  transform: scale(0.97);
+}
+
+.seasons-drop-zone:hover,
+.seasons-drop-zone:focus-visible {
+  border-color: var(--mint);
+}
+
+.seasons-drop-zone:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.seasons-drop-zone span {
+  font-size: clamp(34px, 7vh, 54px);
+  line-height: 1.1;
+}
+
+.seasons-drop-zone strong {
+  font-size: clamp(18px, 3vw, 26px);
+  font-weight: 900;
+}
+
+.seasons-drop-zone small {
+  color: var(--muted);
+  font-size: clamp(12px, 1.8vw, 15px);
+  font-weight: 700;
+}
+
+.season-winter {
+  background: linear-gradient(145deg, #2a4050, #182630);
+  color: #b6e7ff;
+}
+
+.season-spring {
+  background: linear-gradient(145deg, #4a354d, #2b1f30);
+  color: #ffc0e4;
+}
+
+.season-summer {
+  background: linear-gradient(145deg, #514326, #302819);
+  color: #ffe294;
+}
+
+.season-autumn {
+  background: linear-gradient(145deg, #503a2e, #30231c);
+  color: #ffc49b;
+}
+
+.backpack-game-page .section-heading {
+  margin-bottom: 8px;
+}
+
+.backpack-game-instructions,
+.backpack-game-progress {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: clamp(14px, 2vw, 18px);
+  font-weight: 700;
+}
+
+.backpack-game-progress {
+  color: var(--mint);
+  font-weight: 900;
+}
+
+.backpack-day-order {
+  display: grid;
+  width: min(100%, 620px);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  align-self: center;
+}
+
+.backpack-day-step {
+  display: grid;
+  min-height: 28px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #8d96aa;
+  font-size: clamp(9px, 1.5vw, 12px);
+  font-weight: 900;
+  transition: background 250ms ease, color 250ms ease, transform 250ms ease;
+}
+
+.backpack-day-step.is-current {
+  border-color: rgba(255, 255, 255, 0.65);
+  color: var(--text);
+  transform: scale(1.05);
+}
+
+.backpack-day-step.is-school {
+  border-color: rgba(114, 240, 194, 0.35);
+  background: #205849;
+  color: #c4ffe8;
+}
+
+.backpack-day-step.is-weekend {
+  border-color: rgba(169, 145, 255, 0.4);
+  background: #352b58;
+  color: #e1d8ff;
+}
+
+.backpack-game-board {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 18px;
+  min-height: 0;
+}
+
+.backpack-day-card {
+  display: flex;
+  width: min(76%, 390px);
+  min-height: clamp(150px, 24vh, 220px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.13);
+  border-radius: 26px;
+  background: linear-gradient(145deg, #272c43, #171b2c);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.backpack-day-card:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.backpack-day-card.is-dragging {
+  border-color: var(--mint);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+  cursor: grabbing;
+  z-index: 2;
+}
+
+.backpack-day-calendar {
+  font-size: clamp(42px, 8vh, 64px);
+  line-height: 1;
+}
+
+.backpack-day-name {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 900;
+}
+
+.backpack-day-audio {
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.backpack-drop-zones {
+  display: grid;
+  width: min(100%, 760px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 3vw, 24px);
+}
+
+.backpack-drop-zone {
+  display: flex;
+  min-height: clamp(120px, 19vh, 175px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 2px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.045);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.backpack-drop-zone:active {
+  transform: scale(0.97);
+}
+
+.backpack-drop-zone:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.clock-scanner-choice.is-correct:disabled,
+.clock-scanner-choice.is-incorrect:disabled,
+.seasons-drop-zone.is-correct:disabled,
+.seasons-drop-zone.is-incorrect:disabled,
+.backpack-drop-zone.is-correct:disabled,
+.backpack-drop-zone.is-incorrect:disabled {
+  opacity: 1;
+}
+
+.backpack-drop-zone > span {
+  font-size: clamp(42px, 8vh, 62px);
+  line-height: 1;
+}
+
+.backpack-drop-zone strong {
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 900;
+}
+
+.backpack-drop-zone small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.backpack-school-zone {
+  color: #a5f8d7;
+}
+
+.backpack-weekend-zone {
+  color: #cabbff;
+}
+
+.backpack-school-zone:hover,
+.backpack-school-zone:focus-visible {
+  border-color: var(--mint);
+  background: rgba(114, 240, 194, 0.1);
+}
+
+.backpack-weekend-zone:hover,
+.backpack-weekend-zone:focus-visible {
+  border-color: var(--purple);
+  background: rgba(169, 145, 255, 0.1);
+}

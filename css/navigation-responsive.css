@@ -1,0 +1,520 @@
+
+.topbar-left-controls {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  z-index: 10;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.topbar .dashboard-music-toggle {
+  display: inline-flex;
+  min-width: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid rgba(164, 211, 255, 0.3);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(42, 63, 101, 0.92), rgba(20, 29, 49, 0.96));
+  color: #e8f4ff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+
+.topbar .dashboard-music-toggle[hidden] {
+  display: none;
+}
+
+.language-selector {
+  position: relative;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid rgba(164, 211, 255, 0.22);
+  border-radius: 14px;
+  background: rgba(15, 22, 38, 0.9);
+}
+
+.language-selector[hidden] {
+  display: none;
+}
+
+.language-current {
+  display: inline-flex;
+  min-width: 54px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border: 1px solid rgba(114, 240, 194, 0.42);
+  border-radius: 10px;
+  background: rgba(114, 240, 194, 0.12);
+  color: #c8ffeb;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.language-current svg {
+  width: 20px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.language-current-chevron {
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 160ms ease;
+}
+
+.language-selector.is-open .language-current-chevron {
+  transform: rotate(180deg);
+}
+
+.language-options {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  min-width: 72px;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid rgba(164, 211, 255, 0.32);
+  border-radius: 12px;
+  background: rgba(15, 22, 38, 0.98);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.language-options[hidden] {
+  display: none;
+}
+
+.language-button {
+  display: inline-flex;
+  min-width: 60px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #c2ccdc;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.language-button svg {
+  width: 20px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.language-button[aria-pressed="true"] {
+  border-color: rgba(114, 240, 194, 0.55);
+  background: rgba(114, 240, 194, 0.14);
+  color: #c8ffeb;
+}
+
+.language-option[hidden] {
+  display: none;
+}
+
+.language-current:focus-visible,
+.language-button:focus-visible {
+  outline: 3px solid #fff0a8;
+  outline-offset: 2px;
+}
+
+.language-current:active,
+.language-button:active {
+  transform: scale(0.96);
+}
+
+.dashboard-music-toggle:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 650px) {
+  .topbar-left-controls {
+    gap: 2px;
+  }
+
+  .topbar .dashboard-music-toggle {
+    min-width: 38px;
+    min-height: 38px;
+    gap: 3px;
+    padding: 5px;
+    font-size: 10px;
+  }
+
+  .language-selector {
+    gap: 1px;
+    padding: 1px;
+  }
+
+  .language-current {
+    min-width: 46px;
+    min-height: 36px;
+    gap: 2px;
+    padding: 3px;
+    font-size: 9px;
+  }
+
+  .language-current svg {
+    width: 15px;
+    height: 11px;
+  }
+
+  .language-options {
+    min-width: 62px;
+  }
+
+  .language-button {
+    min-width: 32px;
+    min-height: 36px;
+    gap: 1px;
+    padding: 3px;
+    font-size: 9px;
+  }
+
+  .language-button svg {
+    width: 15px;
+    height: 11px;
+  }
+
+  .pwa-update-button {
+    min-width: 38px;
+    min-height: 38px;
+    gap: 0;
+    padding: 5px;
+  }
+
+  .pwa-update-button span:last-child {
+    display: none;
+  }
+
+  .detail-navigation {
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar .dashboard-music-toggle {
+    min-width: 32px;
+    min-height: 36px;
+    padding: 4px;
+  }
+
+  .language-button {
+    min-width: 28px;
+    flex-direction: row;
+    gap: 1px;
+    font-size: 8px;
+  }
+
+  .language-current {
+    min-width: 42px;
+  }
+
+  .language-current svg {
+    width: 13px;
+    height: 9px;
+  }
+
+  .language-button svg {
+    width: 13px;
+    height: 9px;
+  }
+}
+
+.dashboard-music-toggle:focus-visible {
+  outline: 3px solid #fff0a8;
+  outline-offset: 3px;
+}
+
+.dashboard-music-toggle.is-muted {
+  border-color: rgba(192, 202, 220, 0.2);
+  color: #c2ccdc;
+}
+
+.dashboard-music-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.dashboard-music-status {
+  margin: 0 0 9px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 157, 191, 0.32);
+  border-radius: 12px;
+  background: rgba(67, 25, 45, 0.55);
+  color: #ffd5e1;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.dashboard-music-status[hidden] {
+  display: none;
+}
+
+/*
+ * Contrato visual del dashboard en móvil/tablet:
+ * [música | selector de idioma] a la izquierda y [Pai/Mãe | minutos] a la derecha.
+ * Los laterales usan la misma columna y los cuatro controles principales tienen 44px
+ * de alto. El logo queda centrado; no convertir estos grupos a una fila horizontal
+ * sin una decisión de diseño nueva en este mismo bloque.
+ */
+@media (max-width: 900px) {
+  body:not(.admin-page) .pwa-update-button {
+    display: none !important;
+  }
+
+  body:not(.admin-page) .topbar {
+    min-height: 150px;
+    grid-template-columns: clamp(96px, 20vw, 130px) minmax(0, 1fr) clamp(96px, 20vw, 130px);
+    grid-template-rows: minmax(146px, auto);
+    column-gap: clamp(6px, 2vw, 12px);
+    align-items: center;
+    padding-top: 4px;
+  }
+
+  body:not(.admin-page) .developer-signature {
+    top: 0;
+    font-size: clamp(6px, 1.2vw, 8px);
+    letter-spacing: 0.05em;
+  }
+
+  body:not(.admin-page) .topbar-left-controls {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: stretch;
+    width: 100%;
+    height: 96px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    align-self: center;
+    gap: 6px;
+    padding-top: 0;
+  }
+
+  body:not(.admin-page) .topbar-left-controls .dashboard-music-toggle,
+  body:not(.admin-page) .topbar-left-controls .language-selector {
+    width: 100%;
+    min-width: 0;
+  }
+
+  body:not(.admin-page) .topbar-left-controls .dashboard-music-toggle {
+    height: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  body:not(.admin-page) .topbar-left-controls .language-selector {
+    height: 44px;
+  }
+
+  body:not(.admin-page) .topbar-left-controls .language-current {
+    width: 100%;
+    height: 44px;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  body:not(.admin-page) .back-button {
+    position: absolute;
+    z-index: 12;
+    left: clamp(6px, 2vw, 12px);
+    bottom: 6px;
+    min-height: 44px;
+    justify-self: start;
+  }
+
+  body:not(.admin-page) .brand {
+    grid-column: 2;
+    grid-row: 1;
+    gap: clamp(5px, 1.5vw, 10px);
+    align-self: center;
+    font-size: clamp(17px, 2.9vw, 26px);
+    letter-spacing: 0.13em;
+  }
+
+  body:not(.admin-page) .brand-name {
+    font-weight: 900;
+  }
+
+  body:not(.admin-page) .brand-time {
+    min-width: clamp(82px, 21vw, 136px);
+    margin-top: 5px;
+    padding-top: 4px;
+    font-size: clamp(10px, 1.8vw, 13px);
+    letter-spacing: 0.2em;
+  }
+
+  body:not(.admin-page) .brand-dot {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+  }
+
+  body:not(.admin-page) .topbar-tools {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+    width: 100%;
+    height: 96px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  body:not(.admin-page) .pwa-update-button,
+  body:not(.admin-page) .mistakes-counter,
+  body:not(.admin-page) .minutes-counter,
+  body:not(.admin-page) .topbar .parent-settings-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
+  body:not(.admin-page) .pwa-update-button {
+    order: 1;
+  }
+
+  body:not(.admin-page) .mistakes-counter {
+    order: 2;
+  }
+
+  body:not(.admin-page) .topbar .parent-settings-trigger {
+    order: 3;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    max-width: none;
+    box-sizing: border-box;
+    padding: 5px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1.08;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  body:not(.admin-page) .minutes-counter {
+    order: 4;
+    width: 100%;
+    height: 44px;
+    min-height: 42px;
+    max-height: 44px;
+    box-sizing: border-box;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 4px;
+    border-radius: 999px;
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  body:not(.admin-page) .topbar .dashboard-music-toggle {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+  }
+
+  body:not(.admin-page) .language-selector {
+    width: 100%;
+  }
+
+  body:not(.admin-page) .language-current {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  body:not(.admin-page) .topbar {
+    min-height: 150px;
+    grid-template-columns: 60px minmax(0, 1fr) 90px;
+    grid-template-rows: minmax(104px, auto);
+    column-gap: 4px;
+  }
+
+  body:not(.admin-page) .brand {
+    gap: 4px;
+    font-size: 15px;
+    letter-spacing: 0.1em;
+  }
+
+  body:not(.admin-page) .brand-time {
+    min-width: 72px;
+    font-size: 9px;
+  }
+
+  body:not(.admin-page) .brand-dot {
+    width: 8px;
+    height: 8px;
+    flex-basis: 8px;
+  }
+
+  body:not(.admin-page) .topbar .dashboard-music-toggle {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+  }
+
+  body:not(.admin-page) .language-selector {
+    width: 100%;
+  }
+
+  body:not(.admin-page) .topbar .parent-settings-trigger,
+  body:not(.admin-page) .minutes-counter {
+    padding-right: 5px;
+    padding-left: 5px;
+    font-size: 10px;
+  }
+}
+
+.topic-column .topic-button.is-game-locked::after,
+.asteroid-group .topic-asteroid.is-game-locked::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, 0.5);
+  content: "";
+  pointer-events: none;
+}
+
+.topic-column .topic-button.is-game-locked .topic-emoji,
+.topic-column .topic-button.is-game-locked .topic-label,
+.topic-column .topic-button.is-game-locked .practice-column-note,
+.asteroid-group .topic-asteroid.is-game-locked .topic-emoji,
+.asteroid-group .topic-asteroid.is-game-locked .topic-label {
+  z-index: 3;
+}

@@ -1,0 +1,353 @@
+
+.topic-menu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vh, 18px);
+}
+
+.practice-links {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.practice-link {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 7 9;
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: practice-link-flow 1.8s linear infinite, practice-link-pulse 2.4s ease-in-out infinite alternate;
+}
+
+.practice-link-arrow {
+  filter: drop-shadow(0 0 3px currentColor);
+}
+
+.practice-link-greetings {
+  stroke: #72f0c2;
+  color: #72f0c2;
+}
+
+.practice-link-arrow-greetings {
+  fill: #72f0c2;
+}
+
+.practice-link-days {
+  stroke: #cabbff;
+  color: #cabbff;
+}
+
+.practice-link-arrow-days {
+  fill: #cabbff;
+}
+
+.practice-link-months {
+  stroke: #ffe294;
+  color: #ffe294;
+}
+
+.practice-link-arrow-months {
+  fill: #ffe294;
+}
+
+.topic-group {
+  position: relative;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.practice-group {
+  border-color: rgba(114, 240, 194, 0.15);
+  background: linear-gradient(120deg, rgba(114, 240, 194, 0.055), rgba(255, 255, 255, 0.025));
+}
+
+.games-group {
+  border-color: rgba(169, 145, 255, 0.18);
+  background: linear-gradient(120deg, rgba(169, 145, 255, 0.06), rgba(255, 255, 255, 0.025));
+}
+
+.topic-group-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 9px 5px;
+  color: #dce1f0;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.topic-group-title span {
+  font-size: 16px;
+}
+
+.topic-group-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.topic-button {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  min-height: clamp(126px, 22vh, 190px);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(18px, 3vw, 28px);
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 26px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -18px 34px rgba(5, 9, 20, 0.22),
+    0 12px 25px rgba(0, 0, 0, 0.2);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 220ms ease, border-color 220ms ease, filter 220ms ease, opacity 240ms ease, box-shadow 220ms ease;
+}
+
+.topic-button::before {
+  position: absolute;
+  z-index: 0;
+  inset: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.13), transparent 38%, rgba(3, 7, 18, 0.16));
+  content: "";
+  pointer-events: none;
+}
+
+.topic-emoji,
+.topic-label {
+  position: relative;
+  z-index: 1;
+  transition: filter 240ms ease, opacity 240ms ease;
+}
+
+.topic-button:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -18px 34px rgba(5, 9, 20, 0.16),
+    0 17px 32px rgba(0, 0, 0, 0.3);
+}
+
+.topic-button:active,
+.word-card:active,
+.repeat-button:active,
+.nav-word-button:active {
+  transform: scale(0.97);
+}
+
+.topic-greetings {
+  background: radial-gradient(ellipse at 18% 0%, rgba(129, 255, 209, 0.22), transparent 48%),
+    linear-gradient(145deg, #28534a, #142b28);
+  color: #a5f8d7;
+}
+
+.topic-days {
+  background: radial-gradient(ellipse at 18% 0%, rgba(204, 183, 255, 0.22), transparent 48%),
+    linear-gradient(145deg, #493d67, #251f3d);
+  color: #cabbff;
+}
+
+.topic-months {
+  background: radial-gradient(ellipse at 18% 0%, rgba(255, 222, 148, 0.2), transparent 48%),
+    linear-gradient(145deg, #554322, #302514);
+  color: #ffe294;
+}
+
+.topic-asteroid {
+  grid-column: 1 / -1;
+  min-height: clamp(82px, 13vh, 110px);
+  flex-direction: row;
+  align-items: center;
+  background: radial-gradient(ellipse at 12% 0%, rgba(139, 195, 255, 0.2), transparent 46%),
+    linear-gradient(120deg, #293d66, #18213c);
+  color: #b7d4ff;
+}
+
+.topic-asteroid .topic-label {
+  max-width: calc(100% - 58px);
+  margin-right: 52px;
+}
+
+.topic-emoji {
+  font-size: clamp(32px, 5vw, 46px);
+  line-height: 1;
+}
+
+.topic-label {
+  max-width: 85%;
+  color: var(--text);
+  font-size: clamp(16px, 2.2vw, 21px);
+  font-weight: 900;
+}
+
+.home-tip {
+  margin: 23px 0 0;
+  color: #8992a8;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.home-motivation {
+  margin: 8px 0 0;
+  color: #b8ffe6;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.home-tip span {
+  margin-right: 5px;
+  color: var(--yellow);
+}
+
+.practice-required-status,
+.practice-status {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 216, 111, 0.22);
+  border-radius: 14px;
+  background: rgba(255, 216, 111, 0.06);
+  color: #ffe294;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.practice-status {
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px auto 0;
+}
+
+.practice-status.is-unlocked {
+  border-color: rgba(105, 240, 168, 0.6);
+  background: rgba(105, 240, 168, 0.1);
+  color: #b8ffd6;
+  animation: game-unlocked 720ms ease-out 3;
+}
+
+.topic-button.is-practice-required {
+  border: 2px solid #ff6f7d;
+  box-shadow: 0 0 0 4px rgba(255, 111, 125, 0.18), 0 0 28px rgba(255, 111, 125, 0.35);
+  animation: practice-target-pulse 1.2s ease-in-out infinite;
+}
+
+.game-state-cue {
+  position: absolute;
+  z-index: 7;
+  top: 8px;
+  right: 8px;
+  max-width: calc(100% - 16px);
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7d354a, #482433);
+  color: #ffe2e5;
+  font-size: 10px;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.game-reward-badge {
+  position: absolute;
+  z-index: 8;
+  right: 9px;
+  bottom: 8px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 216, 111, 0.35);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(63, 48, 19, 0.96), rgba(27, 24, 20, 0.96));
+  color: #ffe294;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.topic-button.is-practice-required .game-state-cue {
+  background: #6b2635;
+  border-color: #ff6f7d;
+}
+
+.game-lock-overlay {
+  position: absolute;
+  z-index: 6;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(190, 201, 255, 0.42);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(45, 50, 79, 0.96), rgba(18, 22, 38, 0.97));
+  box-shadow: 0 5px 13px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.game-lock-overlay.is-unlocking {
+  animation: lock-disappear 460ms ease-out forwards;
+}
+
+.game-lock-overlay::after {
+  position: absolute;
+  inset: -5px;
+  border: 2px solid rgba(198, 218, 255, 0.8);
+  border-radius: 50%;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+.game-lock-overlay.is-unlocking::after {
+  animation: lock-burst 460ms ease-out forwards;
+}
+
+.lock-padlock {
+  font-size: 18px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+  animation: lock-bounce 1.8s ease-in-out infinite;
+}
+
+.topic-button.is-game-unlocked {
+  animation: game-unlocked 720ms ease-out;
+}
+
+.topic-button.is-game-completed {
+  border-color: rgba(105, 240, 168, 0.58);
+  box-shadow: inset 0 0 0 1px rgba(105, 240, 168, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 24px rgba(14, 86, 59, 0.18);
+}
+
+.topic-button.is-game-completed .game-state-cue {
+  border-color: rgba(105, 240, 168, 0.5);
+  background: #174b3a;
+  color: #b8ffd6;
+}
+
+.topic-button.is-missing-prerequisite,
+.topic-button.is-practice-required.is-missing-prerequisite {
+  animation: missing-prerequisite-shake 560ms ease-in-out;
+}
+
+.games-group .topic-group-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

@@ -1,0 +1,170 @@
+
+.asteroid-game-page {
+  gap: 8px;
+  padding: 8px 0 12px;
+}
+
+.asteroid-game-page .section-heading {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.asteroid-game-page .section-heading h1 {
+  margin-bottom: 0;
+  font-size: clamp(25px, 4vh, 38px);
+}
+
+.asteroid-game-status {
+  margin: 5px 0 0;
+  color: #b8ffd6;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.asteroid-game-container {
+  display: flex;
+  width: min(100%, 56.25vh, 650px);
+  flex: 1;
+  align-self: center;
+  overflow: hidden;
+  min-height: 0;
+  background: #04040e;
+}
+
+.asteroid-game-container > .asteroid-game-root {
+  width: 100%;
+  height: 100%;
+}
+
+body.is-asteroid-fullscreen {
+  overflow: hidden;
+  background: #04040e;
+}
+
+body.is-asteroid-fullscreen .ambient {
+  display: none;
+}
+
+body.is-asteroid-fullscreen .app-shell {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background: #04040e;
+}
+
+body.is-asteroid-fullscreen .developer-signature {
+  display: none;
+}
+
+body.is-asteroid-fullscreen .topbar {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: max(4px, env(safe-area-inset-top)) 10px 4px;
+  pointer-events: none;
+}
+
+body.is-asteroid-fullscreen .topbar-left-controls,
+body.is-asteroid-fullscreen .brand,
+body.is-asteroid-fullscreen .topbar-tools {
+  display: none;
+}
+
+body.is-asteroid-fullscreen .back-button {
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid rgba(150, 200, 255, 0.22);
+  border-radius: 12px;
+  background: rgba(4, 8, 22, 0.72);
+  color: #dcecff;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+}
+
+body.is-asteroid-fullscreen .asteroid-game-page {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 100dvh;
+  gap: 0;
+  padding: 0;
+  background: #04040e;
+}
+
+body.is-asteroid-fullscreen .asteroid-game-page .section-heading {
+  display: none;
+}
+
+body.is-asteroid-fullscreen .asteroid-game-container {
+  position: absolute;
+  z-index: 51;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  flex: none;
+  align-self: stretch;
+  border: 0;
+  border-radius: 0;
+  background: #04040e;
+  box-shadow: none;
+}
+
+body.is-asteroid-fullscreen #asteroid-result {
+  z-index: 140;
+}
+
+.asteroid-challenge-options {
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.asteroid-challenge-game {
+  min-height: 54px;
+}
+
+.asteroid-challenge-game strong {
+  font-size: 15px;
+}
+
+.asteroid-no-challenges {
+  margin: 0;
+  color: var(--muted);
+}
+
+.asteroid-spend-minute {
+  border-color: rgba(114, 240, 194, 0.32);
+  color: var(--mint);
+}
+
+.asteroid-spend-minute:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.asteroid-skip-boost {
+  min-height: 48px;
+}
+
+.asteroid-end-run {
+  align-self: center;
+}
+
+.asteroid-result-card {
+  border-color: rgba(124, 201, 255, 0.36);
+}

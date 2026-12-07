@@ -1,0 +1,238 @@
+
+.section-page {
+  padding: clamp(20px, 5vh, 42px) 0 12px;
+}
+
+.backpack-game-page {
+  padding: clamp(20px, 5vh, 42px) 0 12px;
+}
+
+.clock-scanner-page {
+  padding: clamp(16px, 4vh, 32px) 0 12px;
+}
+
+.clock-scanner-page .section-heading {
+  margin-bottom: 8px;
+}
+
+.clock-scanner-instructions,
+.clock-scanner-progress {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: clamp(14px, 2vw, 18px);
+  font-weight: 700;
+}
+
+.clock-scanner-progress {
+  color: var(--mint);
+  font-weight: 900;
+}
+
+.clock-scanner-board {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 12px;
+  min-height: 0;
+}
+
+.clock-scanner-scene {
+  display: flex;
+  width: min(100%, 620px);
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px;
+  padding: clamp(12px, 2vh, 20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #272c43, #171b2c);
+}
+
+.clock-scanner-cue,
+.clock-scanner-direction {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.clock-scanner-period-emoji,
+.clock-scanner-person {
+  font-size: clamp(44px, 8vh, 68px);
+  line-height: 1.1;
+}
+
+.clock-scanner-people {
+  display: flex;
+  width: min(100%, 270px);
+  min-height: clamp(52px, 9vh, 74px);
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.clock-scanner-direction .clock-scanner-person {
+  display: inline-block;
+  font-size: clamp(38px, 7vh, 58px);
+  will-change: transform;
+}
+
+.clock-scanner-arrow {
+  min-width: 22px;
+  color: var(--yellow);
+  font-size: clamp(18px, 3vw, 26px);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.is-approaching .clock-scanner-arrow-left::before {
+  content: "\2192";
+}
+
+.is-approaching .clock-scanner-arrow-right::before {
+  content: "\2190";
+}
+
+.is-leaving .clock-scanner-arrow-left::before {
+  content: "\2190";
+}
+
+.is-leaving .clock-scanner-arrow-right::before {
+  content: "\2192";
+}
+
+.is-approaching .clock-scanner-person:first-child {
+  animation: person-approaches 2.5s ease-in-out infinite alternate;
+}
+
+.is-approaching .clock-scanner-person:last-child {
+  animation: person-approaches-reverse 2.5s ease-in-out infinite alternate;
+}
+
+.is-leaving .clock-scanner-person:first-child {
+  animation: person-leaves 2.5s ease-in-out infinite alternate;
+}
+
+.is-leaving .clock-scanner-person:last-child {
+  animation: person-leaves-reverse 2.5s ease-in-out infinite alternate;
+}
+
+.clock-scanner-cue strong,
+.clock-scanner-direction strong {
+  font-size: clamp(16px, 2.5vw, 22px);
+  font-weight: 900;
+}
+
+.clock-scanner-choices {
+  display: grid;
+  width: min(100%, 760px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 18px);
+}
+
+.clock-scanner-audio {
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1px solid rgba(114, 240, 194, 0.35);
+  border-radius: 14px;
+  background: rgba(114, 240, 194, 0.09);
+  color: var(--mint);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.clock-scanner-audio:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.clock-scanner-choice {
+  min-height: clamp(76px, 13vh, 120px);
+  padding: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #253b3a, #172624);
+  color: #a5f8d7;
+  font-size: clamp(20px, 3.2vw, 30px);
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.clock-scanner-choice:active {
+  transform: scale(0.97);
+}
+
+.clock-scanner-choice:hover,
+.clock-scanner-choice:focus-visible {
+  border-color: var(--mint);
+}
+
+.clock-scanner-choice:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.clock-scanner-choice.is-correct,
+.seasons-drop-zone.is-correct,
+.backpack-drop-zone.is-correct {
+  border-color: #69f0a8 !important;
+  box-shadow: 0 0 0 3px rgba(105, 240, 168, 0.28), 0 0 24px rgba(105, 240, 168, 0.32);
+  opacity: 1;
+}
+
+.clock-scanner-choice.is-incorrect,
+.seasons-drop-zone.is-incorrect,
+.backpack-drop-zone.is-incorrect {
+  border-color: #ff6f7d !important;
+  box-shadow: 0 0 0 3px rgba(255, 111, 125, 0.25), 0 0 24px rgba(255, 111, 125, 0.28);
+  opacity: 1;
+}
+
+.clock-scanner-choice.is-correct,
+.seasons-drop-zone.is-correct,
+.backpack-drop-zone.is-correct {
+  background-color: rgba(65, 155, 102, 0.35);
+}
+
+.clock-scanner-choice.is-incorrect,
+.seasons-drop-zone.is-incorrect,
+.backpack-drop-zone.is-incorrect {
+  background-color: rgba(160, 57, 72, 0.35);
+}
+
+.seasons-elevator-page {
+  padding: clamp(16px, 4vh, 32px) 0 12px;
+}
+
+.detective-page {
+  overflow-y: auto;
+  padding: clamp(16px, 4vh, 32px) 0 12px;
+  scrollbar-width: thin;
+}
+
+.detective-page .section-heading {
+  margin-bottom: 12px;
+}
+
+.detective-progress {
+  margin: 8px 0 0;
+  color: var(--mint);
+  font-weight: 900;
+}
+
+.detective-board {
+  display: flex;
+  width: min(100%, 760px);
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: clamp(12px, 2.5vh, 22px);
+}

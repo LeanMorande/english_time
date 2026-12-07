@@ -1,0 +1,527 @@
+
+.section-heading {
+  flex: 0 0 auto;
+  margin-bottom: clamp(10px, 2vh, 18px);
+  text-align: center;
+}
+
+.section-heading h1 {
+  margin-bottom: 0;
+}
+
+.word-list {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-content: center;
+  gap: clamp(10px, 1.7vw, 18px);
+  min-height: 0;
+}
+
+.section-guide {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  margin: 0 0 8px;
+}
+
+.greetings-guide {
+  margin-top: -6px;
+}
+
+.time-arc {
+  display: block;
+  width: min(100%, 330px);
+  height: auto;
+  overflow: visible;
+}
+
+.time-segment {
+  stroke: rgba(9, 11, 20, 0.8);
+  stroke-width: 2;
+  opacity: 0.78;
+  transition: opacity 180ms ease, filter 180ms ease;
+}
+
+.period-morning {
+  fill: #72d9c0;
+}
+
+.period-afternoon {
+  fill: #f2c95f;
+}
+
+.period-evening {
+  fill: #ff9878;
+}
+
+.period-night {
+  fill: #927be2;
+}
+
+.time-arc.is-active .time-segment {
+  opacity: 0.43;
+}
+
+.time-arc.is-active .time-segment.is-current {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px currentColor);
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+
+.time-label {
+  fill: #f7f8ff;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.time-horizon {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.65);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.time-sun {
+  fill: #fff1ad;
+  filter: drop-shadow(0 0 5px rgba(255, 231, 127, 0.8));
+}
+
+.greetings-list {
+  display: flex;
+  align-content: stretch;
+  justify-content: stretch;
+  width: 100%;
+}
+
+.greeting-card-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.7vw, 18px);
+  width: min(100%, 660px);
+  min-height: 0;
+  margin: 0 auto;
+}
+
+.greeting-card {
+  width: auto;
+  min-height: 0;
+  height: 100%;
+  aspect-ratio: 9 / 16;
+  justify-self: center;
+  gap: 6px;
+  padding: 8px;
+}
+
+.greeting-card .card-art {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  border-radius: 12px;
+}
+
+.greeting-card .card-art img {
+  object-fit: cover;
+}
+
+.greeting-cue {
+  width: 52px;
+  height: 24px;
+  flex: 0 0 auto;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  color: #a5f8d7;
+  animation: cue-in 280ms ease-out both;
+}
+
+.cue-part {
+  color: #cabbff;
+}
+
+.cue-later {
+  color: #ffe294;
+}
+
+.word-card {
+  display: flex;
+  min-width: 0;
+  min-height: 80px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  background: rgba(21, 27, 42, 0.9);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.word-card:hover {
+  background: #1b2435;
+}
+
+.card-art {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 13px;
+  font-size: 18px;
+}
+
+.card-label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: clamp(13px, 1.65vw, 17px);
+  font-weight: 900;
+  line-height: 1.12;
+  text-align: center;
+}
+
+.image-placeholder {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(114, 240, 194, 0.2);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(114, 240, 194, 0.2), transparent 58%),
+    linear-gradient(145deg, #1b2b30, #171b2a);
+  color: var(--mint);
+  font-size: 23px;
+}
+
+.card-art.image-placeholder {
+  border-radius: 13px;
+}
+
+.days-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 2px 6px 12px;
+  scrollbar-width: thin;
+}
+
+.day-card {
+  display: flex;
+  width: 100%;
+  min-height: 88px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(28, 62, 57, 0.95), rgba(17, 34, 33, 0.95));
+}
+
+.day-card.weekend-day {
+  border-color: rgba(169, 145, 255, 0.34);
+  background: linear-gradient(160deg, rgba(67, 55, 102, 0.95), rgba(36, 30, 59, 0.95));
+}
+
+.day-card .card-art {
+  width: 72px;
+  height: 72px;
+}
+
+.day-card .card-label {
+  font-size: clamp(18px, 2.4vw, 25px);
+  text-align: left;
+}
+
+.card-position {
+  margin-left: auto;
+  color: #9cebd0;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 900;
+  opacity: 0.75;
+}
+
+.weekend-day .card-position {
+  color: #c6b8ff;
+}
+
+.day-kind {
+  display: flex;
+  min-width: 74px;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #9cebd0;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.day-kind.is-weekend {
+  color: #c6b8ff;
+}
+
+.day-icon {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.week-guide,
+.month-guide {
+  width: min(100%, 610px);
+}
+
+.week-track {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.week-track::before {
+  position: absolute;
+  top: 15px;
+  right: 7%;
+  left: 7%;
+  height: 2px;
+  background: linear-gradient(90deg, #a991ff 0 8%, #72f0c2 8% 92%, #a991ff 92%);
+  content: "";
+  opacity: 0.6;
+}
+
+.week-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #9cebd0;
+  transition: transform 160ms ease;
+}
+
+.week-number {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border: 1px solid rgba(114, 240, 194, 0.35);
+  border-radius: 50%;
+  background: #142321;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.week-day {
+  color: #a4acc0;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.week-step.is-weekend {
+  color: #cabbff;
+}
+
+.week-step.is-weekend .week-number {
+  border-color: rgba(169, 145, 255, 0.55);
+  background: #29213f;
+}
+
+.week-step.is-current {
+  transform: translateY(-2px);
+}
+
+.week-step.is-current .week-number {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.13), 0 0 16px currentColor;
+}
+
+.guide-legend,
+.season-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 24px);
+  margin-top: 7px;
+}
+
+.guide-caption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #a4acc0;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.guide-caption .day-icon {
+  width: 17px;
+  height: 17px;
+  color: #9cebd0;
+}
+
+.guide-caption.legend-weekend .day-icon {
+  color: #c6b8ff;
+}
+
+.month-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.month-dot {
+  display: grid;
+  width: clamp(20px, 3.3vw, 27px);
+  height: clamp(20px, 3.3vw, 27px);
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 900;
+  opacity: 0.78;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.month-dot.is-current {
+  transform: scale(1.25);
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.13), 0 0 16px currentColor;
+  opacity: 1;
+}
+
+.season-winter {
+  color: #8bc7ff;
+}
+
+.season-spring {
+  color: #78e5ae;
+}
+
+.season-summer {
+  color: #ffda70;
+}
+
+.season-autumn {
+  color: #ffad79;
+}
+
+.month-card-meta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5px;
+}
+
+.month-position {
+  color: #dce1f0;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.month-season-icon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.season-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.season-chip > span:first-child,
+.guide-symbol {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.season-legend {
+  gap: clamp(8px, 2.5vw, 18px);
+}
+
+.month-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  width: min(100%, 660px);
+  margin: 0 auto;
+}
+
+.month-card {
+  --season-color: #ffe294;
+  width: auto;
+  min-height: 0;
+  height: 100%;
+  aspect-ratio: 9 / 16;
+  justify-self: center;
+  gap: 6px;
+  padding: 8px;
+  border-color: rgba(255, 226, 148, 0.25);
+  background: linear-gradient(145deg, rgba(67, 55, 35, 0.75), rgba(31, 28, 24, 0.88));
+}
+
+.month-card .card-art {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  border-radius: 12px;
+}
+
+.month-card .card-art img {
+  object-fit: cover;
+}
+
+.month-card.season-winter {
+  --season-color: #8bc7ff;
+  border-color: rgba(139, 199, 255, 0.3);
+  background: linear-gradient(145deg, rgba(42, 75, 108, 0.74), rgba(23, 31, 45, 0.88));
+}
+
+.month-card.season-spring {
+  --season-color: #78e5ae;
+  border-color: rgba(120, 229, 174, 0.3);
+  background: linear-gradient(145deg, rgba(41, 90, 68, 0.74), rgba(22, 38, 35, 0.88));
+}
+
+.month-card.season-summer {
+  --season-color: #ffda70;
+  border-color: rgba(255, 218, 112, 0.3);
+  background: linear-gradient(145deg, rgba(104, 79, 34, 0.74), rgba(41, 35, 24, 0.88));
+}
+
+.month-card.season-autumn {
+  --season-color: #ffad79;
+  border-color: rgba(255, 173, 121, 0.3);
+  background: linear-gradient(145deg, rgba(102, 58, 39, 0.74), rgba(41, 29, 27, 0.88));
+}

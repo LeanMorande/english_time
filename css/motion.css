@@ -1,0 +1,115 @@
+
+@keyframes drift {
+  to { transform: translate3d(35px, -24px, 0) scale(1.13); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes trophy-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.82) rotate(-5deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+
+@keyframes cue-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes minutes-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(114, 240, 194, 0); }
+  50% { box-shadow: 0 0 16px rgba(114, 240, 194, 0.18); }
+}
+
+@keyframes mistakes-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes lock-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.08); }
+}
+
+@keyframes lock-disappear {
+  0% { opacity: 1; transform: scale(1); }
+  55% { opacity: 1; transform: scale(1.22) translateY(-3px); }
+  100% { opacity: 0; transform: scale(0.35) translateY(-10px); }
+}
+
+@keyframes lock-burst {
+  0% { opacity: 0.85; transform: scale(0.35); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+
+@keyframes day-reveal {
+  0% { opacity: 0.4; transform: scale(0.82) rotateY(90deg); }
+  65% { opacity: 1; transform: scale(1.06) rotateY(-8deg); }
+  100% { transform: scale(1) rotateY(0); }
+}
+
+@keyframes practice-target-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 111, 125, 0.14), 0 0 18px rgba(255, 111, 125, 0.2); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 111, 125, 0.24), 0 0 34px rgba(255, 111, 125, 0.4); }
+}
+
+@keyframes missing-prerequisite-shake {
+  0%, 100% { transform: translateX(0); }
+  18%, 54%, 90% { transform: translateX(-6px); }
+  36%, 72% { transform: translateX(6px); }
+}
+
+@keyframes life-loss {
+  0%, 100% { transform: translateX(0) scale(1); }
+  18%, 54% { transform: translateX(-5px) scale(1.08); }
+  36%, 72% { transform: translateX(5px) scale(1.08); }
+}
+
+@keyframes life-heart-loss {
+  0% { opacity: 1; transform: scale(1); }
+  35% { opacity: 0.3; transform: scale(1.55); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes practice-link-flow {
+  to { stroke-dashoffset: -28; }
+}
+
+@keyframes practice-link-pulse {
+  from { opacity: 0.68; }
+  to { opacity: 1; }
+}
+
+@keyframes game-unlocked {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(105, 240, 168, 0); }
+  45% { transform: scale(1.025); box-shadow: 0 0 0 3px rgba(105, 240, 168, 0.3); }
+}
+
+@keyframes person-approaches {
+  to { transform: translateX(14px); }
+}
+
+@keyframes person-approaches-reverse {
+  to { transform: translateX(-14px); }
+}
+
+@keyframes person-leaves {
+  to { transform: translateX(-14px); }
+}
+
+@keyframes person-leaves-reverse {
+  to { transform: translateX(14px); }
+}
+
+@keyframes redeem-celebration {
+  0% { transform: scale(0.96); box-shadow: 0 0 0 rgba(114, 240, 194, 0); }
+  45% { transform: scale(1.025); box-shadow: 0 0 50px rgba(114, 240, 194, 0.3); }
+  100% { transform: scale(1); box-shadow: 0 0 24px rgba(114, 240, 194, 0.16); }
+}

@@ -1,11 +1,24 @@
 ﻿const CACHE_PREFIX = "english-time-static";
-const CACHE_NAME = `${CACHE_PREFIX}-1.3.31`;
+const CACHE_NAME = `${CACHE_PREFIX}-1.3.32`;
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/style.css?v=1.3.26",
-  "./css/admin.css?v=1.3.22",
+  "./css/tokens-base.css?v=1.3.32",
+  "./css/dashboard.css?v=1.3.32",
+  "./css/minigames-core.css?v=1.3.32",
+  "./css/asteroid-hud.css?v=1.3.32",
+  "./css/minigames.css?v=1.3.32",
+  "./css/practice.css?v=1.3.32",
+  "./css/overlays-rewards.css?v=1.3.32",
+  "./css/motion.css?v=1.3.32",
+  "./css/responsive.css?v=1.3.32",
+  "./css/dashboard-numbers.css?v=1.3.32",
+  "./css/guides-rewards.css?v=1.3.32",
+  "./css/dashboard-games.css?v=1.3.32",
+  "./css/navigation-responsive.css?v=1.3.32",
+  "./css/game-effects.css?v=1.3.32",
+  "./css/admin.css?v=1.3.32",
   "./js/data/vocabulary.js?v=1.3.23",
   "./js/data/number-levels.js?v=1.3.23",
   "./js/data/game-catalog.js?v=1.3.23",

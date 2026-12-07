@@ -1,0 +1,690 @@
+
+/* Dashboard cleanup and reusable number practice controls */
+.install-app-button[hidden] {
+  display: none;
+}
+
+.column-selector-copy {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 64px;
+}
+
+.column-selector-copy strong {
+  color: var(--mint);
+  font-size: clamp(28px, 4.2vw, 38px);
+  line-height: 1.05;
+  text-align: center;
+}
+
+.column-selector-caption,
+.column-selector-position,
+.topic-column .topic-group-title,
+.home-tip,
+.home-motivation {
+  display: none;
+}
+
+.topic-column .topic-practice-button {
+  min-height: clamp(82px, 10vh, 104px) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  padding: 12px 8px !important;
+  border-width: 2px !important;
+  border-style: solid !important;
+  border-color: rgba(114, 240, 194, 0.48) !important;
+  background: linear-gradient(145deg, rgba(42, 76, 72, 0.96), rgba(18, 32, 38, 0.98)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 7px 18px rgba(0, 0, 0, 0.22),
+    0 0 18px rgba(114, 240, 194, 0.08) !important;
+  text-align: center;
+  animation: practice-card-breathe 3.2s ease-in-out infinite;
+}
+
+.topic-column .topic-practice-button::before {
+  background: linear-gradient(145deg, rgba(114, 240, 194, 0.11), transparent 48%);
+}
+
+.topic-column .topic-practice-button .topic-emoji {
+  font-size: clamp(20px, 2.7vw, 28px);
+}
+
+.topic-column .topic-practice-button .topic-label {
+  max-width: 100%;
+  font-size: clamp(15px, 2vw, 19px);
+  line-height: 1.05;
+  text-align: center;
+}
+
+.topic-column .practice-column-note {
+  display: none;
+}
+
+.topic-column .topic-button:not(.topic-practice-button) {
+  border-width: 1px !important;
+  background: linear-gradient(145deg, rgba(31, 39, 58, 0.96), rgba(16, 21, 34, 0.98)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 5px 12px rgba(0, 0, 0, 0.18) !important;
+}
+
+.topic-column .topic-button:not(.topic-practice-button)::before {
+  background: transparent;
+}
+
+.topic-column .topic-button:not(.topic-practice-button) .topic-emoji {
+  font-size: clamp(18px, 2.4vw, 24px);
+}
+
+.topic-column .topic-button:not(.topic-practice-button) .topic-label {
+  font-size: clamp(12px, 1.55vw, 15px);
+}
+
+.topic-column .topic-button:not(.topic-practice-button) .game-reward-badge {
+  border: 1px solid rgba(255, 216, 111, 0.38);
+  background: rgba(67, 49, 18, 0.94);
+  color: #ffe294;
+  box-shadow: none;
+}
+
+.asteroid-fuel-cylinder::before {
+  display: none;
+  content: none;
+}
+
+.asteroid-group .topic-asteroid:not(.is-game-locked) {
+  border-color: rgba(182, 211, 255, 0.82) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    0 0 28px rgba(139, 195, 255, 0.28) !important;
+}
+
+.asteroid-group .topic-asteroid:not(.is-game-locked)::before {
+  inset: -5px;
+  border: 1px solid rgba(176, 216, 255, 0.18);
+  background: radial-gradient(circle at 50% 50%, rgba(139, 195, 255, 0.16), transparent 68%);
+  box-shadow: 0 0 24px rgba(139, 195, 255, 0.22);
+  animation: asteroid-special-aura 3.2s ease-in-out infinite;
+}
+
+.asteroid-group .topic-asteroid:not(.is-game-locked) .topic-emoji {
+  animation: asteroid-special-icon 3.2s ease-in-out infinite;
+}
+
+.number-stage-transition {
+  display: grid;
+  position: relative;
+  width: min(100%, 560px);
+  min-height: 74px;
+  grid-template-columns: minmax(0, 1fr) 44px 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 10px auto 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 193, 217, 0.42);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(88, 49, 72, 0.96), rgba(44, 29, 52, 0.96));
+  color: #fff0f7;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28), 0 0 24px rgba(255, 145, 189, 0.16);
+  animation: number-stage-arrive 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  text-align: center;
+}
+
+.number-stage-transition strong {
+  font-size: clamp(16px, 2.5vw, 21px);
+}
+
+.number-stage-transition-note {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  color: #ffe7f1;
+  font-size: clamp(13px, 2.1vw, 16px);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.number-stage-transition.is-keypad-unlocked {
+  border-color: rgba(255, 221, 143, 0.82);
+  background: radial-gradient(circle at 50% 45%, rgba(255, 221, 143, 0.22), transparent 42%),
+    linear-gradient(135deg, rgba(88, 49, 72, 0.98), rgba(44, 29, 52, 0.98));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34),
+    0 0 38px rgba(255, 221, 143, 0.38);
+  animation: number-stage-arrive 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.number-stage-transition.is-keypad-unlocked::before {
+  position: absolute;
+  z-index: -1;
+  inset: -13px;
+  border: 2px solid rgba(255, 221, 143, 0.62);
+  border-radius: 24px;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: number-keypad-unlock-aura 900ms ease-out 2;
+}
+
+.number-stage-transition.is-keypad-unlocked .number-stage-transition-icon {
+  border-color: rgba(255, 221, 143, 0.72);
+  background: rgba(255, 221, 143, 0.16);
+  box-shadow: 0 0 22px rgba(255, 221, 143, 0.42);
+  animation: number-keypad-unlock-icon 700ms ease-out 3;
+}
+
+@keyframes number-keypad-unlock-aura {
+  0% { opacity: 0; transform: scale(0.94); }
+  38% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+
+@keyframes number-keypad-unlock-icon {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.14) rotate(-3deg); filter: brightness(1.55); }
+}
+
+.number-stage-transition-arrow {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 193, 217, 0.38);
+  border-radius: 50%;
+  color: #ffc1d9;
+  font-size: 24px;
+  animation: number-stage-arrow 900ms ease-in-out infinite alternate;
+}
+
+.number-stage-transition-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgba(255, 193, 217, 0.38);
+  border-radius: 14px;
+  background: rgba(255, 145, 189, 0.12);
+  font-size: 24px;
+  box-shadow: 0 0 16px rgba(255, 145, 189, 0.14);
+}
+
+.detail-overlay.is-number-keypad {
+  background: rgba(8, 10, 18, 0.96);
+}
+
+.detail-overlay.is-number-keypad .detail-content {
+  width: min(100%, 760px);
+}
+
+.detail-overlay.is-number-keypad .detail-content > :not(.number-keypad) {
+  display: none;
+}
+
+.number-keypad {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.38fr);
+  align-items: stretch;
+  gap: 14px;
+  padding: clamp(18px, 4vw, 28px);
+  border: 1px solid rgba(114, 240, 194, 0.28);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(24, 35, 49, 0.98), rgba(12, 18, 31, 0.98));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+  animation: pop-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.number-keypad-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.number-keypad-history {
+  min-width: 150px;
+  min-height: 100%;
+  border-left: 1px solid rgba(255, 193, 217, 0.22);
+  padding-left: 14px;
+}
+
+.number-keypad-history-title {
+  margin: 0 0 10px;
+  color: #baf4d7;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.number-keypad-history-list {
+  display: grid;
+  height: 244px;
+  grid-template-rows: repeat(3, 76px);
+  gap: 8px;
+}
+
+.number-keypad-history-slot {
+  min-height: 76px;
+  display: grid;
+  place-items: stretch;
+  position: relative;
+}
+
+.number-keypad-history-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 76px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  color: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.number-keypad-history-empty {
+  margin: 12px 0 0;
+  color: rgba(255, 240, 247, 0.66);
+  font-size: 13px;
+  text-align: center;
+}
+
+.number-keypad-history-button {
+  width: 100%;
+  min-height: 76px;
+  border: 1px solid rgba(255, 193, 217, 0.42);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #70485f, #432d3a);
+  color: #fff0f7;
+  font: inherit;
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+  opacity: 1;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, opacity 180ms ease;
+}
+
+.number-keypad-history-button[hidden] {
+  display: none;
+}
+
+.number-keypad-history-button.is-entering {
+  animation: number-history-enter 220ms ease-out both;
+}
+
+.number-keypad-history-button.is-exploding {
+  position: relative;
+  z-index: 3;
+  animation: number-history-explode 420ms ease-out both;
+  pointer-events: none;
+}
+
+.number-history-particle {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffb2cb;
+  box-shadow: 0 0 8px rgba(255, 178, 203, 0.82);
+  pointer-events: none;
+  animation: number-history-particle 420ms ease-out both;
+}
+
+.number-keypad-history-button:active {
+  transform: scale(0.96);
+  border-color: rgba(183, 255, 219, 0.72);
+  background: linear-gradient(145deg, #8a5b76, #513649);
+}
+
+@keyframes number-history-enter {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes number-history-explode {
+  0% { opacity: 1; transform: scale(1); filter: brightness(1); }
+  45% { opacity: 0.88; transform: scale(1.12) rotate(-3deg); filter: brightness(1.38); }
+  100% { opacity: 0; transform: scale(0.72); filter: brightness(1.8); }
+}
+
+@keyframes number-history-particle {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--particle-x)), calc(-50% + var(--particle-y))) scale(0.18); }
+}
+
+@keyframes number-listening-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+
+.number-keypad-title {
+  margin: 0;
+  color: #ffc1d9;
+  font-size: clamp(16px, 2.6vw, 20px);
+  font-weight: 900;
+  text-align: center;
+}
+
+.number-keypad-display {
+  min-height: clamp(82px, 14vh, 112px);
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 193, 217, 0.34);
+  border-radius: 18px;
+  background: rgba(255, 145, 189, 0.07);
+  color: #fff0f7;
+  font-size: clamp(54px, 11vw, 82px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.number-keypad-display.is-listening {
+  border-color: rgba(183, 255, 219, 0.82);
+  color: #dfffee;
+  box-shadow: 0 0 0 5px rgba(114, 240, 194, 0.12), 0 16px 34px rgba(114, 240, 194, 0.18);
+  animation: number-listening-pulse 800ms ease-in-out 2;
+}
+
+.number-keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(64px, 1fr));
+  gap: 8px;
+}
+
+.number-keypad-grid button {
+  min-height: 68px;
+  border: 1px solid rgba(255, 193, 217, 0.38);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #6d4660, #40293a);
+  color: #fff0f7;
+  font: inherit;
+  font-size: clamp(24px, 5vw, 34px);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.number-keypad-grid button:active {
+  transform: scale(0.95);
+}
+
+.number-keypad-grid .number-keypad-zero {
+  grid-column: 2;
+}
+
+.number-keypad-grid.is-invalid-zero {
+  animation: missing-prerequisite-shake 520ms ease-in-out;
+}
+
+.number-keypad-actions {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.7fr) minmax(180px, 1.3fr);
+  gap: 10px;
+}
+
+.number-keypad-delete,
+.number-keypad-listen {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 18px;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.number-keypad-delete {
+  border: 1px solid rgba(255, 145, 189, 0.38);
+  background: rgba(79, 45, 62, 0.92);
+  color: #ffe7f1;
+  font-size: 16px;
+}
+
+.number-keypad-listen {
+  border: 2px solid rgba(183, 255, 219, 0.72);
+  background: linear-gradient(145deg, #55d99d, #21a96f);
+  color: #082319;
+  box-shadow: 0 10px 24px rgba(33, 169, 111, 0.24);
+  font-size: clamp(20px, 4vw, 28px);
+}
+
+.number-keypad.is-three-digits .number-keypad-grid button {
+  border-color: rgba(255, 193, 217, 0.18);
+  background: linear-gradient(145deg, #302532, #211923);
+  color: rgba(255, 240, 247, 0.34);
+  filter: brightness(0.72) saturate(0.5);
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.number-keypad.is-three-digits .number-keypad-listen {
+  border-color: #fff2a8;
+  box-shadow: 0 0 0 6px rgba(255, 242, 168, 0.16),
+    0 0 26px rgba(183, 255, 219, 0.82),
+    0 12px 34px rgba(33, 169, 111, 0.42);
+  animation: number-listen-ready-aura 900ms ease-in-out infinite;
+}
+
+@keyframes number-listen-ready-aura {
+  0%, 100% {
+    filter: brightness(1);
+    box-shadow: 0 0 0 5px rgba(255, 242, 168, 0.12),
+      0 0 22px rgba(183, 255, 219, 0.72),
+      0 12px 34px rgba(33, 169, 111, 0.36);
+  }
+  50% {
+    filter: brightness(1.16);
+    box-shadow: 0 0 0 9px rgba(255, 242, 168, 0.22),
+      0 0 38px rgba(183, 255, 219, 0.96),
+      0 14px 42px rgba(33, 169, 111, 0.48);
+  }
+}
+
+.number-keypad-listen:disabled,
+.number-keypad-delete:disabled,
+.number-keypad-grid button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px), (orientation: portrait) and (max-width: 900px) {
+  .number-keypad {
+    max-height: calc(100vh - 32px);
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+
+  .number-keypad-history {
+    min-height: 0;
+    border-top: 1px solid rgba(255, 193, 217, 0.22);
+    border-left: 0;
+    padding-top: 12px;
+    padding-left: 0;
+  }
+
+  .number-keypad-history-list {
+    height: 64px;
+    min-height: 0;
+    grid-template-columns: repeat(3, minmax(76px, 1fr));
+    grid-template-rows: 64px;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .number-keypad-history-slot {
+    min-height: 64px;
+  }
+
+  .number-keypad-history-placeholder {
+    min-height: 64px;
+  }
+
+  .number-keypad-history-button {
+    min-width: 76px;
+    min-height: 64px;
+  }
+}
+
+.game-mode-button.is-number-level-lock {
+  border-style: dashed;
+  border-color: rgba(255, 216, 111, 0.48);
+}
+
+.game-mode-card.is-number-prerequisite-redirect {
+  border-color: rgba(255, 216, 111, 0.72);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42), 0 0 34px rgba(255, 216, 111, 0.18);
+  animation: number-prerequisite-redirect 2.2s ease both;
+}
+
+.number-level-redirect-status {
+  min-height: 34px;
+  margin: 4px 0 2px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 193, 217, 0.38);
+  border-radius: 12px;
+  background: rgba(255, 145, 189, 0.1);
+  color: #ffe8f3;
+  font-size: clamp(13px, 2vw, 16px);
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.game-mode-button.is-missing-prerequisite {
+  animation: missing-prerequisite-shake 560ms ease-in-out;
+}
+
+@keyframes practice-card-breathe {
+  0%, 100% { transform: translateY(0); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 7px 18px rgba(0, 0, 0, 0.22), 0 0 18px rgba(114, 240, 194, 0.08); }
+  50% { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 9px 22px rgba(0, 0, 0, 0.24), 0 0 24px rgba(114, 240, 194, 0.18); }
+}
+
+@keyframes asteroid-special-aura {
+  0%, 100% { opacity: 0.52; transform: scale(0.985); }
+  50% { opacity: 0.9; transform: scale(1.018); }
+}
+
+@keyframes asteroid-special-icon {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(142, 194, 255, 0.52)); transform: translateY(0); }
+  50% { filter: drop-shadow(0 0 14px rgba(142, 194, 255, 0.82)); transform: translateY(-2px); }
+}
+
+@keyframes number-stage-arrive {
+  0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+  18% { opacity: 1; transform: translateY(0) scale(1); }
+  82% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-12px) scale(0.98); }
+}
+
+@keyframes number-stage-arrow {
+  from { transform: translateX(-3px); }
+  to { transform: translateX(3px); }
+}
+
+@keyframes number-keypad-achievement-pulse {
+  0%, 100% { box-shadow: 0 0 16px rgba(255, 145, 189, 0.12); }
+  50% { box-shadow: 0 0 24px rgba(255, 145, 189, 0.34); }
+}
+
+@keyframes number-marker-focus-lock {
+  0% { filter: blur(7px); transform: scale(0.92); }
+  18% { filter: none; transform: scale(1.08); }
+  72% { filter: none; transform: scale(1.06); }
+  100% { filter: blur(3px); transform: scale(0.98); opacity: 0.72; }
+}
+
+@keyframes number-marker-lock-unlock {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-12deg); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(0); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.28) rotate(8deg); }
+}
+
+@keyframes number-prerequisite-redirect {
+  0%, 100% { transform: translateY(0); }
+  12%, 36%, 60%, 84% { transform: translateX(-5px); }
+  24%, 48%, 72% { transform: translateX(5px); }
+  92% { opacity: 1; transform: translateY(0) scale(0.98); }
+}
+
+@media (max-width: 650px) {
+  .column-selector-copy strong {
+    font-size: clamp(24px, 8vw, 32px);
+  }
+
+  .topic-column .topic-practice-button {
+    min-height: 78px !important;
+  }
+
+  .asteroid-fuel-cylinder::before {
+    display: none;
+    content: none;
+  }
+
+  .number-keypad {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .number-keypad-grid {
+    grid-template-columns: repeat(3, minmax(54px, 1fr));
+    gap: 6px;
+  }
+
+  .number-keypad-grid button {
+    min-height: 58px;
+  }
+
+  .number-keypad-actions {
+    grid-template-columns: minmax(92px, 0.75fr) minmax(150px, 1.25fr);
+    gap: 8px;
+  }
+
+  .number-keypad-delete,
+  .number-keypad-listen {
+    min-height: 62px;
+  }
+
+  .number-stage-transition {
+    min-height: 64px;
+    grid-template-columns: minmax(0, 1fr) 34px 34px minmax(0, 1fr);
+    gap: 5px;
+    padding: 9px 10px;
+  }
+
+  .number-stage-transition-arrow {
+    width: 34px;
+    height: 34px;
+  }
+
+  .number-stage-transition-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic-column .topic-practice-button,
+  .asteroid-group .topic-asteroid:not(.is-game-locked)::before,
+  .asteroid-group .topic-asteroid:not(.is-game-locked) .topic-emoji,
+  .number-stage-transition,
+  .number-stage-transition-arrow,
+  .number-stage-transition.is-keypad-unlocked::before,
+  .number-stage-transition.is-keypad-unlocked .number-stage-transition-icon,
+  .number-keypad-achievement.is-unlocked,
+  .number-keypad.is-three-digits .number-keypad-listen,
+  .game-mode-card.is-number-prerequisite-redirect,
+  .game-mode-button.is-missing-prerequisite {
+    animation: none !important;
+  }
+}
