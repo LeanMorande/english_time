@@ -12,6 +12,10 @@
   if (!sessionNav) {
     throw new Error("js/session-nav.js must load before js/app.js.");
   }
+  const gameOrchestration = window.EnglishTimeGameOrchestrator;
+  if (!gameOrchestration) {
+    throw new Error("js/game-orchestrator.js must load before js/app.js.");
+  }
   const asteroidFuelRefillDurationMs = 4000;
   const asteroidFinalFuelRefillDurationMs = 1800;
   const topicCompletionPhaseDurationMs = 4000;
@@ -20,7 +24,7 @@
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 3200;
   const numberUnlockTransitionDurationMs = 2800;
-  const pwaVersion = "1.3.28";
+  const pwaVersion = "1.3.29";
   const gameCatalog = window.EnglishTimeGameCatalog;
   const translate = i18n.translate;
   let currentLanguage = i18n.getLanguage();
@@ -410,11 +414,6 @@
     topic.gameIds.map((gameId) => gamesById[gameId]).filter(Boolean)
   )).filter((chain) => chain.length);
   const asteroidRequiredGames = gameChains.flat();
-  const asteroidChallenges = new Map([
-    ["life", { title: "¡Otra vida!", message: "Reto o 5 min → +1 vida." }],
-    ["time", { title: "¡Tiempo fuera!", message: "Reto o 5 min → +1 min." }],
-    ["boost", { title: "¡Reto de potenciador!", message: "Supera un minijuego para activar el potenciador." }]
-  ]);
 
   let currentSection = "";
   let currentItems = [];
@@ -423,7 +422,6 @@
   let guidedPracticeActive = false;
   let numberPracticeStageIndex = 0;
   let numberStageTransitionTimer = null;
-  let numberDifficultyRedirectTimer = null;
   let numberLevelTwoIntroShown = false;
   let numberKeypadActive = false;
   let numberKeypadDigits = [];
@@ -436,10 +434,6 @@
   let practiceAudioReady = false;
   let returnFocus = null;
   let minutesReturnFocus = null;
-  let pendingGame = null;
-  let asteroidGameApi = null;
-  let activeAsteroidChallenge = null;
-  let previousMistakesRemaining = null;
   let pendingDashboardUnlockSound = false;
   let pendingAsteroidUnlockCelebration = false;
   let hasAsteroidFuelBaseline = false;
@@ -453,7 +447,6 @@
   let introAutoCollapsed = false;
   let asteroidCelebrationId = 0;
   let dashboardUnlockSoundSuspended = false;
-  let asteroidMinutesExchangePending = false;
   let minutesRedemptionPending = false;
   let minutesRedemptionFrame = 0;
   let topicCompletionSequenceActive = false;
@@ -471,6 +464,101 @@
     rewards: window.EnglishTimeRewards,
     getSectionTitle: sectionDisplayTitle
   });
+  let sessionNavigation = null;
+  const gameOrchestrator = gameOrchestration.createController({
+    audio,
+    gameHost,
+    rewards: window.EnglishTimeRewards,
+    translate,
+    setLocalizedText,
+    games,
+    gamesById,
+    gameChains,
+    asteroidRequiredGames,
+    elements: {
+      homePage,
+      homePracticeStatus,
+      parentSettingsTrigger,
+      sectionPage,
+      backButton,
+      backpackGamePage,
+      clockScannerPage,
+      seasonsElevatorPage,
+      detectivePage,
+      alphabetGamePage,
+      asteroidGamePage,
+      asteroidGameContainer,
+      asteroidGameStatus,
+      asteroidFuelSystem,
+      asteroidFuelTank,
+      asteroidChallengeOverlay,
+      asteroidChallengeTitle,
+      asteroidChallengeMessage,
+      asteroidChallengeOptions,
+      asteroidSpendMinuteButton,
+      asteroidSpendReward,
+      asteroidSpendAction,
+      asteroidSpendStock,
+      asteroidSkipBoostButton,
+      asteroidResult,
+      asteroidResultTitle,
+      asteroidResultSummary,
+      gameModeOverlay,
+      gameModeTitle,
+      normalGameModeButton,
+      randomGameModeButton,
+      hardGameModeButton,
+      gameModeGuide,
+      easyModeRewardValue,
+      normalModeRewardValue,
+      hardModeRewardValue,
+      easyModeDetail,
+      normalModeDetail,
+      hardModeDetail,
+      mistakesCounter,
+      mistakesCounterValue,
+      gameResult,
+      resultTitle,
+      resultMinutes,
+      resultBalance
+    },
+    hooks: {
+      cancelTopicCompletionSequence,
+      enterAsteroidCleanView,
+      fadeOutDashboardMusic,
+      getAsteroidTopicProgress,
+      getEnabledTopicSections,
+      getGameBlockInfo,
+      getGameChain,
+      getNextUnlockableGame,
+      isAsteroidFuelRefillPending: (requiredTopics) => (
+        asteroidFuelDisplayedTopics < requiredTopics
+        || asteroidFuelAnimationRunning
+        || asteroidFuelQueue.length > 0
+      ),
+      isGameAvailable,
+      isGameCompleted,
+      isNumberPracticeLevelCompleted,
+      isTopicCompletionSequenceActive: () => topicCompletionSequenceActive,
+      leaveAsteroidCleanView,
+      notifyBlocked,
+      openHome,
+      openSection,
+      pauseAsteroidFuelAnimation,
+      sectionDisplayTitle,
+      setAsteroidChallengeView,
+      startCartridge: (game, mode) => sessionNavigation.startGame(game, mode),
+      startTopicCompletionSequence,
+      stopPlayback,
+      syncDashboardMusic,
+      updateGameProgression,
+      updateMinutesCounter
+    },
+    durations: {
+      numberLevelTransitionMs: numberLevelTransitionDurationMs,
+      asteroidMinutesExchangeMs: asteroidMinutesExchangeDurationMs
+    }
+  });
   const sessionState = {
     get currentSection() { return currentSection; },
     set currentSection(value) { currentSection = value; },
@@ -486,8 +574,6 @@
     set numberPracticeStageIndex(value) { numberPracticeStageIndex = value; },
     get numberStageTransitionTimer() { return numberStageTransitionTimer; },
     set numberStageTransitionTimer(value) { numberStageTransitionTimer = value; },
-    get numberDifficultyRedirectTimer() { return numberDifficultyRedirectTimer; },
-    set numberDifficultyRedirectTimer(value) { numberDifficultyRedirectTimer = value; },
     get numberLevelTwoIntroShown() { return numberLevelTwoIntroShown; },
     set numberLevelTwoIntroShown(value) { numberLevelTwoIntroShown = value; },
     get numberKeypadActive() { return numberKeypadActive; },
@@ -497,7 +583,7 @@
     get practiceAudioReady() { return practiceAudioReady; },
     set practiceAudioReady(value) { practiceAudioReady = value; }
   };
-  const sessionNavigation = sessionNav.createNavigationController({
+  sessionNavigation = sessionNav.createNavigationController({
     state: sessionState,
     progress: sessionProgress,
     gameHost,
@@ -526,12 +612,7 @@
     },
     hooks: {
       cancelTopicCompletionSequence,
-      clearNumberDifficultyRedirect: () => {
-        if (numberDifficultyRedirectTimer) {
-          window.clearTimeout(numberDifficultyRedirectTimer);
-          numberDifficultyRedirectTimer = null;
-        }
-      },
+      clearNumberDifficultyRedirect: gameOrchestrator.clearNumberDifficultyRedirect,
       clearNumberKeypadTimers: () => {
         if (numberKeypadListenTimer) {
           window.clearTimeout(numberKeypadListenTimer);
@@ -542,16 +623,9 @@
           numberKeypadHistoryTimer = null;
         }
       },
-      destroyActiveAsteroid: () => {
-        if (asteroidGameApi && (activeAsteroidChallenge || !asteroidGamePage.hidden)) {
-          activeAsteroidChallenge = null;
-          asteroidChallengeOverlay.hidden = true;
-          window.AsteroidGame.destroy();
-          asteroidGameApi = null;
-        }
-      },
+      destroyActiveAsteroid: gameOrchestrator.destroyActiveAsteroid,
       fadeOutDashboardMusic,
-      isAsteroidChallengeActive: () => Boolean(activeAsteroidChallenge),
+      isAsteroidChallengeActive: gameOrchestrator.isAsteroidChallengeActive,
       isTopicCompletionSequenceActive: () => topicCompletionSequenceActive,
       leaveAsteroidCleanView,
       notifyBlocked,
@@ -559,7 +633,7 @@
       pauseDashboardMusic,
       renderSectionGuide,
       renderWords,
-      resetPendingGame: () => { pendingGame = null; },
+      resetPendingGame: gameOrchestrator.resetPendingGame,
       scheduleDashboardIntroCollapse,
       setAsteroidChallengeView,
       setLocalizedText,
@@ -1405,87 +1479,11 @@
   }
 
   function requestGame(game) {
-    cancelTopicCompletionSequence();
-    const blockInfo = getGameBlockInfo(game);
-    if (!blockInfo.available) {
-      notifyBlocked(blockInfo.pendingSteps.length ? blockInfo.pendingSteps : [game.button], {
-        nextGame: getNextUnlockableGame(game)
-      });
-      if (blockInfo.reason === "parent") {
-      setLocalizedText(homePracticeStatus, "Mantén al menos un tema activo.");
-      homePracticeStatus.hidden = false;
-      return;
-      }
-      setLocalizedText(
-        homePracticeStatus,
-        blockInfo.needsPractice
-          ? "Complete Practice: {practiceTitle} to unlock {title}."
-          : "Complete the previous game in this path to unlock {title}.",
-        {
-          practiceTitle: blockInfo.prerequisite ? blockInfo.prerequisite.practiceTitle : game.practiceTitle,
-          title: game.title
-        }
-      );
-      homePracticeStatus.hidden = false;
-      return;
-    }
-    homePracticeStatus.hidden = true;
-    pendingGame = game;
-    showGameMode(game);
+    return gameOrchestrator.requestGame(game);
   }
 
   function showGameMode(game) {
-    gameModeTitle.textContent = game.title;
-    gameModeGuide.replaceChildren();
-    gameModeGuide.hidden = !game.guide;
-    if (game.guide) {
-      const demo = document.createElement("div");
-      demo.className = "game-mode-guide-demo";
-      game.guide.icons.forEach((icon, index) => {
-        const step = document.createElement("span");
-        step.className = `game-mode-guide-step${icon === "→" ? " is-arrow" : ""}`;
-        step.style.setProperty("--guide-index", index);
-        step.textContent = icon;
-        demo.append(step);
-      });
-      const help = document.createElement("p");
-      help.className = "game-mode-guide-help";
-      help.textContent = translate(game.guide.help);
-      gameModeGuide.append(demo, help);
-    }
-    const easyMinutes = window.EnglishTimeRewards.getRewardMinutes(game.id, "normal");
-    const normalMinutes = window.EnglishTimeRewards.getRewardMinutes(game.id, "random");
-    const hardMinutes = window.EnglishTimeRewards.getRewardMinutes(game.id, "hard");
-    easyModeRewardValue.textContent = `+${easyMinutes} min`;
-    normalModeRewardValue.textContent = `+${normalMinutes} min`;
-    hardModeRewardValue.textContent = `+${hardMinutes} min`;
-    if (game.practiceSection === "numbers") {
-      easyModeDetail.textContent = translate("1–20");
-      normalModeDetail.textContent = translate("Decenas y centenas");
-    } else {
-      easyModeDetail.textContent = translate("Con pistas");
-      normalModeDetail.textContent = translate("Orden variado");
-    }
-    const hideReferenceNumbers = game.id === games.daysDetective.id
-      || game.id === games.monthsDetective.id
-      || game.practiceSection === "numbers";
-    hardGameModeButton.hidden = game.challengeMode !== "hard";
-    if (game.practiceSection === "numbers") {
-      hardModeDetail.textContent = translate("Hasta 1000");
-    } else {
-      hardModeDetail.textContent = `${hideReferenceNumbers
-        ? translate("Números ocultos")
-        : translate("Sin pista")}`;
-    }
-    const numberLevelTwoLocked = game.practiceSection === "numbers"
-      && !isNumberPracticeLevelCompleted(2);
-    const numberSecondGameLocked = numberLevelTwoLocked
-      && game.id === games.numbersMatch.id;
-    randomGameModeButton.classList.toggle("is-number-level-lock", numberLevelTwoLocked);
-    hardGameModeButton.classList.toggle("is-number-level-lock", numberLevelTwoLocked);
-    normalGameModeButton.classList.toggle("is-number-level-lock", numberSecondGameLocked);
-    gameModeOverlay.hidden = false;
-    normalGameModeButton.focus();
+    return gameOrchestrator.showGameMode(game);
   }
 
   function shakePrerequisites(elements) {
@@ -2268,485 +2266,59 @@
   }
 
   function startAsteroidGame() {
-    if (topicCompletionSequenceActive) {
-      notifyBlocked([asteroidFuelSystem]);
-      setLocalizedText(homePracticeStatus, "El combustible se está recargando. Asteroid estará listo en unos segundos.");
-      homePracticeStatus.hidden = false;
-      return;
-    }
-    const asteroidSettings = window.EnglishTimeRewards.readSettings().asteroid;
-    const progress = getAsteroidTopicProgress();
-    const requiredTopics = window.EnglishTimeRewards.readParentSettings().requiredTopicCount;
-    const fuelUnlockPending = !asteroidSettings.allowDirectAccess
-      && progress.completedTopics.length >= requiredTopics
-      && (asteroidFuelDisplayedTopics < requiredTopics || asteroidFuelAnimationRunning || asteroidFuelQueue.length > 0);
-    if (fuelUnlockPending) {
-      notifyBlocked([asteroidFuelSystem]);
-      setLocalizedText(homePracticeStatus, "El combustible se está recargando. Asteroid estará listo en unos segundos.");
-      homePracticeStatus.hidden = false;
-      return;
-    }
-    if (progress.completedTopics.length < requiredTopics && !asteroidSettings.allowDirectAccess) {
-      const missingTopics = progress.incompleteTopics;
-      const missingSteps = [asteroidFuelSystem];
-      missingTopics.forEach((topic) => {
-        missingSteps.push(document.querySelector(`.topic-button[data-section="${topic.section}"]`));
-        topic.games.forEach((game) => missingSteps.push(game.button));
-      });
-      notifyBlocked(missingSteps);
-      setLocalizedText(
-        homePracticeStatus,
-        progress.enabledTopicCount < requiredTopics
-          ? "Activa al menos {total} temas en Controles para la familia."
-          : "Desbloquea Asteroid completando {total} temas ({completed}/{total}).",
-        {
-          completed: Math.min(progress.completedTopics.length, requiredTopics),
-          total: requiredTopics
-        }
-      );
-      homePracticeStatus.hidden = false;
-      return;
-    }
-
-    cancelTopicCompletionSequence();
-    pauseAsteroidFuelAnimation();
-    homePage.hidden = true;
-    parentSettingsTrigger.hidden = true;
-    fadeOutDashboardMusic();
-    sectionPage.hidden = true;
-    backpackGamePage.hidden = true;
-    clockScannerPage.hidden = true;
-    seasonsElevatorPage.hidden = true;
-    detectivePage.hidden = true;
-    alphabetGamePage.hidden = true;
-    asteroidGamePage.hidden = false;
-    enterAsteroidCleanView();
-    asteroidResult.hidden = true;
-    backButton.hidden = false;
-    if (!asteroidGameApi) {
-      if (!window.AsteroidGame || typeof window.AsteroidGame.init !== "function") {
-        leaveAsteroidCleanView();
-        asteroidGamePage.hidden = true;
-        homePage.hidden = false;
-        backButton.hidden = true;
-        updateGameProgression();
-        syncDashboardMusic(true);
-        setLocalizedText(homePracticeStatus, "Asteroid no está disponible. Comprueba que js/asteroid-game.js esté cargado.");
-        homePracticeStatus.hidden = false;
-        return;
-      }
-      const callbacks = {
-        onNeedLife: (info, api) => showAsteroidChallenge("life", api),
-        onTimeExpired: (info, api) => showAsteroidChallenge("time", api),
-        onBoostChallenge: (boostType, info, api) => showAsteroidChallenge("boost", api, boostType),
-        onGameOver: showAsteroidGameOver
-      };
-      try {
-        const settings = window.EnglishTimeRewards.readSettings();
-        const engine = window.AsteroidGame;
-        // El renderizador llama a `font`, aunque el motor solo expone `_font`.
-        if (typeof engine.font !== "function" && typeof engine._font === "function") {
-          engine.font = engine._font;
-        }
-        engine.init(asteroidGameContainer, callbacks, {
-          audioMap: settings.asteroid.audioMap,
-          texts: {
-            title: translate("Asteroid"),
-            subtitle: translate("ENGLISH TIME! · MISIÓN ESPACIAL"),
-            tapToStart: translate("TOCA PARA EMPEZAR"),
-            tapToRetry: translate("TOCA PARA REINTENTAR"),
-            paused: translate("PAUSA"),
-            tapToResume: translate("TOCA PARA CONTINUAR"),
-            score: translate("PUNTOS"),
-            level: translate("NIVEL"),
-            best: translate("RÉCORD"),
-            gameOver: translate("FIN DE LA MISIÓN"),
-            challengeLife: translate("¡NECESITAS UNA VIDA!"),
-            challengeTime: translate("¡TIEMPO AGOTADO!"),
-            challengeBoost: translate("¡CÁPSULA DE PODER!"),
-            challengeHint: translate("Supera el minijuego para continuar"),
-            waiting: translate("Minijuego en curso…"),
-            levelUp: translate("¡NIVEL {n}!"),
-            rotate: translate("GIRO"),
-            thrust: translate("TURBO"),
-            fire: "Fire!",
-            menuHelp: [
-              translate("JOYSTICK · WASD / FLECHAS · S o Flecha abajo retrocede"),
-              translate("ESPACIO DISPARA · RECOGE CÁPSULAS"),
-              translate("SOBREVIVE HASTA QUE EL TIEMPO ACABE")
-            ],
-            combo: translate("COMBO"),
-            cooling: translate("ENFRIANDO"),
-            heat: translate("CALOR"),
-            turnThrust: translate("GIRA · AVANZA / ATRÁS"),
-            boostDouble: translate("DISPARO DOBLE"),
-            boostShield: translate("ESCUDO"),
-            boostLaser: translate("LÁSER VELOZ")
-          },
-          keepAspect: false
-        });
-        asteroidGameApi = window.AsteroidGame.api;
-      } catch (error) {
-        console.error("No se pudo iniciar Asteroid.", error);
-        leaveAsteroidCleanView();
-        asteroidGamePage.hidden = true;
-        homePage.hidden = false;
-        backButton.hidden = true;
-        updateGameProgression();
-        syncDashboardMusic(true);
-        setLocalizedText(homePracticeStatus, "No se pudo iniciar Asteroid: {error}", { error: error.message });
-        homePracticeStatus.hidden = false;
-        return;
-      }
-    } else if (window.AsteroidGame.state === "gameover") {
-      asteroidGameApi.start();
-    }
-    asteroidGameStatus.hidden = true;
-    asteroidGameStatus.textContent = "";
+    return gameOrchestrator.startAsteroidGame();
   }
 
   function showAsteroidChallenge(kind, api, boostType) {
-    const challenge = asteroidChallenges.get(kind);
-    if (!challenge) {
-      api.gameOver();
-      return;
-    }
-    if (kind === "boost") {
-      startAsteroidBoostChallenge(api, boostType);
-      return;
-    }
-    asteroidMinutesExchangePending = false;
-    asteroidChallengeOverlay.classList.remove("is-minutes-spending");
-    asteroidSpendMinuteButton.classList.remove("is-spending");
-    asteroidChallengeOverlay.querySelectorAll("button").forEach((button) => {
-      button.disabled = false;
-    });
-    activeAsteroidChallenge = { kind, api, boostType };
-    setAsteroidChallengeView(true);
-    asteroidChallengeTitle.textContent = translate(challenge.title);
-    asteroidChallengeMessage.textContent = translate(challenge.message);
-    asteroidChallengeOptions.replaceChildren();
-    const challengeGames = kind === "time"
-      ? [getAsteroidChallengeSelection()].filter(Boolean)
-      : getAsteroidChallengeGames({ requireAvailable: true }).map((game) => ({ game }));
-    challengeGames.forEach((selection) => {
-      const game = selection.game;
-      const button = document.createElement("button");
-      button.className = "game-mode-button asteroid-challenge-game";
-      button.type = "button";
-      const title = document.createElement("strong");
-      title.textContent = kind === "time"
-        ? `🎲 ${translate("Minijuego aleatorio")}`
-        : gameDisplayTitle(game);
-      const detail = document.createElement("span");
-      detail.textContent = translate(kind === "time"
-        ? "Gánalo para seguir"
-        : "Jugar en modo normal");
-      button.append(title, detail);
-      button.addEventListener("click", () => {
-        if (!activeAsteroidChallenge || activeAsteroidChallenge.kind !== kind) {
-          return;
-        }
-        if (kind !== "time") {
-          startGame(game, "normal");
-          return;
-        }
-        const mode = game.challengeMode === "hard" ? "hard" : "random";
-        activeAsteroidChallenge = {
-          ...activeAsteroidChallenge,
-          gameId: game.id,
-          mode
-        };
-        try {
-          startGame(game, mode);
-        } catch (error) {
-          console.error("No se pudo iniciar el reto de tiempo de Asteroid.", error);
-          gameHost.stopAll("asteroid-time-challenge-error");
-          activeAsteroidChallenge = null;
-          setAsteroidChallengeView(false);
-          new Set(Object.values(games).map((item) => item.page)).forEach((page) => {
-            page.hidden = true;
-          });
-          asteroidGamePage.hidden = false;
-          api.gameOver();
-        }
-      });
-      asteroidChallengeOptions.append(button);
-    });
-    if (!asteroidChallengeOptions.childElementCount) {
-      const unavailable = document.createElement("p");
-      unavailable.className = "asteroid-no-challenges";
-      unavailable.textContent = translate("No hay minijuegos disponibles ahora.");
-      asteroidChallengeOptions.append(unavailable);
-    }
-    asteroidSpendMinuteButton.hidden = !["time", "life"].includes(kind);
-    asteroidSpendReward.textContent = translate(kind === "life" ? "+1 vida" : "+1 min");
-    asteroidSpendAction.textContent = translate("Continuar");
-    const availableMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
-    setLocalizedText(asteroidSpendStock, "Stock actual: {minutes} min", {
-      minutes: availableMinutes
-    });
-    asteroidSpendMinuteButton.disabled = availableMinutes < 5;
-    asteroidSkipBoostButton.hidden = kind !== "boost";
-    asteroidChallengeOverlay.hidden = false;
-    const firstOption = asteroidChallengeOptions.querySelector("button");
-    if (firstOption) {
-      firstOption.focus();
-    } else {
-      const fallbackButton = kind === "boost"
-        ? asteroidSkipBoostButton
-        : (["time", "life"].includes(kind) && !asteroidSpendMinuteButton.disabled
-          ? asteroidSpendMinuteButton
-          : document.getElementById("asteroid-end-run"));
-      fallbackButton.focus();
-    }
+    return gameOrchestrator.showAsteroidChallenge(kind, api, boostType);
   }
 
   function getAsteroidChallengeSelection() {
-    const settings = window.EnglishTimeRewards;
-    const playableTopics = getEnabledTopicSections(settings.readParentSettings())
-      .map((section) => ({
-        section,
-        games: getAsteroidChallengeGames().filter((game) => game.practiceSection === section)
-      }))
-      .filter((topic) => topic.games.length > 0);
-    if (!playableTopics.length) {
-      return null;
-    }
-    const topic = settings.shuffle(playableTopics)[0];
-    return {
-      topic: topic.section,
-      game: settings.shuffle(topic.games)[0]
-    };
+    return gameOrchestrator.getAsteroidChallengeSelection();
   }
 
   function getAsteroidChallengeGames({ requireAvailable = false } = {}) {
-    const settings = window.EnglishTimeRewards;
-    const parentSettings = settings.readParentSettings();
-    const enabledSections = new Set(getEnabledTopicSections(parentSettings));
-    return asteroidRequiredGames.filter((game) => (
-      enabledSections.has(game.practiceSection)
-      && settings.isParentSectionEnabled(game.practiceSection)
-      && settings.isParentActivityEnabled(game.id)
-      && game.game
-      && typeof game.game.start === "function"
-      && (!requireAvailable || isGameAvailable(game))
-    ));
+    return gameOrchestrator.getAsteroidChallengeGames({ requireAvailable });
   }
 
   function startAsteroidBoostChallenge(api, boostType) {
-    const selection = getAsteroidChallengeSelection();
-    if (!selection) {
-      asteroidChallengeOverlay.hidden = true;
-      api.denyBoost();
-      setLocalizedText(
-        asteroidGameStatus,
-        "No hay retos disponibles para los temas activados. Continúas sin potenciador."
-      );
-      asteroidGameStatus.hidden = false;
-      window.requestAnimationFrame(() => asteroidGameContainer.focus({ preventScroll: true }));
-      return;
-    }
-    activeAsteroidChallenge = {
-      kind: "boost",
-      api,
-      boostType,
-      gameId: selection.game.id,
-      mode: selection.game.challengeMode === "hard" ? "hard" : "random"
-    };
-    setAsteroidChallengeView(true);
-    asteroidChallengeOverlay.hidden = true;
-    try {
-      startGame(selection.game, activeAsteroidChallenge.mode);
-    } catch (error) {
-      console.error("No se pudo iniciar el reto de Asteroid.", error);
-      gameHost.stopAll("asteroid-boost-challenge-error");
-      activeAsteroidChallenge = null;
-      setAsteroidChallengeView(false);
-      new Set(Object.values(games).map((game) => game.page)).forEach((page) => { page.hidden = true; });
-      asteroidGamePage.hidden = false;
-      api.denyBoost();
-      setLocalizedText(
-        asteroidGameStatus,
-        "No se pudo iniciar el reto de {topic}. Continúas sin potenciador.",
-        { topic: sectionDisplayTitle(selection.topic) }
-      );
-      asteroidGameStatus.hidden = false;
-      window.requestAnimationFrame(() => asteroidGameContainer.focus({ preventScroll: true }));
-    }
+    return gameOrchestrator.startAsteroidBoostChallenge(api, boostType);
   }
 
   function finishAsteroidChallenge(won, outcome) {
-    const challenge = activeAsteroidChallenge;
-    if (!challenge) {
-      return false;
-    }
-    gameHost.stopAll("asteroid-challenge-result");
-    activeAsteroidChallenge = null;
-    setAsteroidChallengeView(false);
-    asteroidChallengeOverlay.hidden = true;
-    new Set(Object.values(games).map((game) => game.page)).forEach((page) => { page.hidden = true; });
-    asteroidGamePage.hidden = false;
-    backButton.hidden = false;
-    if (won) {
-      if (challenge.kind === "life") {
-        challenge.api.addLife();
-      } else if (challenge.kind === "time") {
-        challenge.api.addTime(60);
-      } else {
-        challenge.api.activateBoost(challenge.boostType);
-      }
-      const completedGame = outcome.gameId ? gamesById[outcome.gameId] : null;
-      setLocalizedText(asteroidGameStatus, "¡Reto superado! {game} completado.", {
-        game: completedGame ? completedGame.title : "Minijuego"
-      });
-      asteroidGameStatus.hidden = false;
-    } else if (challenge.kind === "boost") {
-      challenge.api.denyBoost();
-      window.requestAnimationFrame(() => {
-        asteroidGameContainer.focus({ preventScroll: true });
-      });
-    } else {
-      challenge.api.gameOver();
-    }
-    return true;
+    return gameOrchestrator.finishAsteroidChallenge(won, outcome);
   }
 
   function returnToAsteroidFromChallenge() {
-    if (!activeAsteroidChallenge || asteroidMinutesExchangePending) {
-      return false;
-    }
-    const challenge = activeAsteroidChallenge;
-    gameHost.stopAll("asteroid-challenge-back");
-    activeAsteroidChallenge = null;
-    setAsteroidChallengeView(false);
-    asteroidChallengeOverlay.hidden = true;
-    new Set(Object.values(games).map((game) => game.page)).forEach((page) => {
-      page.hidden = true;
-    });
-    asteroidGamePage.hidden = false;
-    backButton.hidden = false;
-    if (challenge.kind === "boost") {
-      challenge.api.denyBoost();
-      window.requestAnimationFrame(() => {
-        asteroidGameContainer.focus({ preventScroll: true });
-      });
-    } else {
-      challenge.api.gameOver();
-    }
-    return true;
+    return gameOrchestrator.returnToAsteroidFromChallenge();
   }
 
   function showAsteroidGameOver(info) {
-    activeAsteroidChallenge = null;
-    setAsteroidChallengeView(false);
-    asteroidChallengeOverlay.hidden = true;
-    asteroidGamePage.hidden = false;
-    backButton.hidden = false;
-    setLocalizedText(asteroidResultTitle, "Fin del vuelo");
-    setLocalizedText(asteroidResultSummary, "Puntuación: {score} · Récord: {best} · Nivel: {level}", info);
-    asteroidResult.hidden = false;
-    document.getElementById("asteroid-retry").focus();
+    return gameOrchestrator.showAsteroidGameOver(info);
   }
 
   function startGame(game, mode) {
-    return sessionNavigation.startGame(game, mode);
+    return gameOrchestrator.startGame(game, mode);
   }
 
   function closeGameMode() {
-    if (numberDifficultyRedirectTimer) {
-      window.clearTimeout(numberDifficultyRedirectTimer);
-      numberDifficultyRedirectTimer = null;
-    }
-    gameModeOverlay.querySelector(".game-mode-card").classList.remove("is-number-prerequisite-redirect");
-    const redirectStatus = document.getElementById("number-level-redirect-status");
-    if (redirectStatus) {
-      redirectStatus.hidden = true;
-    }
-    randomGameModeButton.classList.remove("is-missing-prerequisite");
-    hardGameModeButton.classList.remove("is-missing-prerequisite");
-    gameModeOverlay.hidden = true;
-    if (pendingGame) {
-      (pendingGame.button || games.clock.button).focus();
-    }
-    pendingGame = null;
+    return gameOrchestrator.closeGameMode();
   }
 
   function startPendingGame(mode) {
-    if (!pendingGame) {
-      return;
-    }
-    const numberModeRedirect = getNumberModeRedirectTarget(pendingGame, mode);
-    if (numberModeRedirect !== null) {
-      redirectNumberLevelRequirement(mode === "hard"
-        ? hardGameModeButton
-        : mode === "random"
-          ? randomGameModeButton
-          : normalGameModeButton,
-      numberModeRedirect);
-      return;
-    }
-    startGame(pendingGame, mode);
+    return gameOrchestrator.startPendingGame(mode);
   }
 
   function getNumberModeRedirectTarget(game, mode) {
-    if (game.practiceSection !== "numbers"
-      || isNumberPracticeLevelCompleted(2)) {
-      return null;
-    }
-    const chain = getGameChain(game);
-    const numberIndex = chain ? chain.indexOf(game) : -1;
-    if (numberIndex > 0) {
-      return 1;
-    }
-    if (numberIndex === 0 && ["random", "hard"].includes(mode)) {
-      return isNumberPracticeLevelCompleted(1) ? 1 : 0;
-    }
-    return null;
+    return gameOrchestrator.getNumberModeRedirectTarget(game, mode);
   }
 
   function getNumberLossRedirectTarget(game, outcome) {
-    if (!game || game.practiceSection !== "numbers") {
-      return null;
-    }
-    const mode = outcome && outcome.mode ? outcome.mode : "normal";
-    const chain = getGameChain(game);
-    const numberIndex = chain ? chain.indexOf(game) : -1;
-    if (numberIndex > 0) {
-      return 1;
-    }
-    if (numberIndex === 0) {
-      return ["random", "hard"].includes(mode) ? 1 : 0;
-    }
-    return null;
+    return gameOrchestrator.getNumberLossRedirectTarget(game, outcome);
   }
 
   function redirectNumberLevelRequirement(button, targetStage) {
-    if (numberDifficultyRedirectTimer) {
-      window.clearTimeout(numberDifficultyRedirectTimer);
-    }
-    const card = gameModeOverlay.querySelector(".game-mode-card");
-    card.classList.remove("is-number-prerequisite-redirect");
-    button.classList.remove("is-missing-prerequisite");
-    void card.offsetWidth;
-    card.classList.add("is-number-prerequisite-redirect");
-    button.classList.add("is-missing-prerequisite");
-    notifyBlocked([button]);
-    const redirectStatus = document.getElementById("number-level-redirect-status");
-    if (redirectStatus) {
-      redirectStatus.textContent = translate(
-        targetStage === 1 ? "Completando el Nivel 2…" : "Completando el Nivel 1…"
-      );
-      redirectStatus.hidden = false;
-    }
-
-    numberDifficultyRedirectTimer = window.setTimeout(() => {
-      numberDifficultyRedirectTimer = null;
-      card.classList.remove("is-number-prerequisite-redirect");
-      button.classList.remove("is-missing-prerequisite");
-      closeGameMode();
-      openSection("numbers", targetStage === null ? 0 : targetStage);
-    }, numberLevelTransitionDurationMs);
+    return gameOrchestrator.redirectNumberLevelRequirement(button, targetStage);
   }
 
   function openBackpackGame() {
@@ -3270,130 +2842,11 @@
   }
 
   function showGameOutcome(event) {
-    const outcome = event.detail;
-    const cartridgeResult = gameHost.normalizeOutcome(outcome);
-    const won = cartridgeResult.status === "won";
-    stopPlayback();
-    mistakesCounter.hidden = true;
-    const game = outcome.gameId ? gamesById[outcome.gameId] : null;
-    let topicCompleted = false;
-    let asteroidTopicCompleted = false;
-    if (won && game) {
-      const completedChain = gameChains.find((chain) => chain.includes(game));
-      const asteroidProgress = getAsteroidTopicProgress();
-      const requiredTopics = window.EnglishTimeRewards.readParentSettings().requiredTopicCount;
-      const asteroidTopic = asteroidProgress.enabledTopics.find((topic) => (
-        topic.section === game.practiceSection
-      ));
-      const asteroidTopicWillComplete = Boolean(
-        !isGameCompleted(game)
-        && asteroidTopic
-        && !asteroidTopic.completed
-        && asteroidTopic.games.length
-        && asteroidTopic.games.every((item) => (
-          item === game || isGameCompleted(item)
-        ))
-      );
-      const sequenceMusic = audio.isDashboardMusicEnabled();
-      const fuelProgressPending = Boolean(
-        asteroidTopicWillComplete
-        && asteroidProgress.completedTopics.length < requiredTopics
-      );
-      const sequenceStarted = Boolean(
-        fuelProgressPending
-        && !activeAsteroidChallenge
-        && sequenceMusic
-      );
-      if (sequenceStarted) {
-        const unlocksAsteroids = asteroidProgress.completedTopics.length + 1 >= requiredTopics;
-        startTopicCompletionSequence(outcome.minutes, unlocksAsteroids);
-      }
-      const newlyCompleted = window.EnglishTimeRewards.markGameCompleted(
-        game.id,
-        cartridgeResult.mode
-      );
-      updateGameProgression();
-      if (newlyCompleted && !activeAsteroidChallenge) {
-        topicCompleted = Boolean(completedChain && completedChain.every(isGameCompleted));
-        asteroidTopicCompleted = asteroidTopicWillComplete;
-        if ((topicCompleted || asteroidTopicCompleted) && !sequenceStarted) {
-          openHome();
-          setLocalizedText(
-            homePracticeStatus,
-            fuelProgressPending
-              ? "¡Tema completado! +{minutes} min. Cargando combustible para Asteroid…"
-              : "¡Tema completado! +{minutes} min.",
-            { minutes: outcome.minutes }
-          );
-          homePracticeStatus.hidden = false;
-          if (fuelProgressPending) {
-            window.requestAnimationFrame(() => {
-              asteroidFuelSystem.scrollIntoView({
-                behavior: "smooth",
-                block: "center",
-                inline: "nearest"
-              });
-              asteroidFuelTank.focus({ preventScroll: true });
-            });
-          }
-        }
-      }
-    }
-
-    if (activeAsteroidChallenge) {
-      if (!won && game && !isGameCompleted(game)) {
-        window.EnglishTimeRewards.requirePractice(game.id, game.practiceSection, true);
-        updateGameProgression();
-      }
-      finishAsteroidChallenge(won, outcome);
-      return;
-    }
-
-    if (topicCompleted || asteroidTopicCompleted) {
-      return;
-    }
-
-    if (!won) {
-      const numberLossRedirectTarget = getNumberLossRedirectTarget(game, outcome);
-      if (numberLossRedirectTarget !== null) {
-        if (game) {
-          window.EnglishTimeRewards.requirePractice(game.id, game.practiceSection, true);
-        }
-        updateGameProgression();
-        openSection("numbers", numberLossRedirectTarget);
-        return;
-      }
-      let message = "Game over.";
-      let messageVariables = {};
-      if (game && !isGameCompleted(game)) {
-        const practiceSaved = window.EnglishTimeRewards.requirePractice(game.id, game.practiceSection, true);
-        updateGameProgression();
-        message = practiceSaved
-          ? "Game over. Complete Practice: {practiceTitle} before trying {title} again."
-          : "Game over. Practice: {practiceTitle} could not be saved; try again in this session.";
-        messageVariables = {
-          practiceTitle: game.practiceTitle,
-          title: game.title
-        };
-      } else if (game) {
-        message = "{title} is still complete. You can play it again any time.";
-        messageVariables = { title: game.title };
-      }
-      openHome();
-      setLocalizedText(homePracticeStatus, message, messageVariables);
-      homePracticeStatus.hidden = false;
-      return;
-    }
-    setLocalizedText(resultTitle, "¡Buen trabajo!");
-    resultMinutes.textContent = `+${outcome.minutes}`;
-    setLocalizedText(resultBalance, "Saldo disponible: {minutes} min", { minutes: outcome.availableMinutes });
-    gameResult.hidden = false;
-    document.getElementById("close-result-button").focus();
+    return gameOrchestrator.showGameOutcome(event);
   }
 
   function closeGameOutcome() {
-    gameResult.hidden = true;
-    openHome();
+    return gameOrchestrator.closeGameOutcome();
   }
 
   function updateMinutesCounter() {
@@ -3403,20 +2856,7 @@
   }
 
   function updateMistakesCounter(event) {
-    const remaining = event.detail.remaining;
-    if (previousMistakesRemaining !== null && remaining < previousMistakesRemaining) {
-      mistakesCounter.classList.remove("is-life-lost");
-      void mistakesCounter.offsetWidth;
-      mistakesCounter.classList.add("is-life-lost");
-    }
-    previousMistakesRemaining = remaining;
-    mistakesCounterValue.textContent = "❤️".repeat(Math.max(0, remaining));
-    mistakesCounter.setAttribute(
-      "aria-label",
-      remaining === 1
-        ? translate("1 life")
-        : translate("{count} lives", { count: remaining })
-    );
+    return gameOrchestrator.updateMistakesCounter(event);
   }
 
   function isInstalled() {
@@ -3677,79 +3117,27 @@
     redeemButton.focus();
   });
   asteroidGameButton.addEventListener("click", startAsteroidGame);
-  document.getElementById("asteroid-spend-minute").addEventListener("click", () => {
-    if (!activeAsteroidChallenge
-      || !["time", "life"].includes(activeAsteroidChallenge.kind)
-      || asteroidMinutesExchangePending) {
-      return;
-    }
-    if (window.EnglishTimeRewards.readSettings().availableMinutes < 5) {
-      setLocalizedText(asteroidChallengeMessage, "Necesitas 5 minutos para continuar.");
-      asteroidSpendMinuteButton.disabled = true;
-      return;
-    }
-    if (!window.EnglishTimeRewards.spendMinutes(5)) {
-      setLocalizedText(asteroidChallengeMessage, "No se pudieron descontar 5 minutos. Inténtalo otra vez.");
-      return;
-    }
-    const remainingMinutes = window.EnglishTimeRewards.readSettings().availableMinutes;
-    setLocalizedText(asteroidSpendStock, "Stock actual: {minutes} min", {
-      minutes: remainingMinutes
-    });
-    const challenge = activeAsteroidChallenge;
-    asteroidMinutesExchangePending = true;
-    asteroidChallengeOverlay.classList.add("is-minutes-spending");
-    asteroidSpendMinuteButton.classList.add("is-spending");
-    asteroidChallengeOverlay.querySelectorAll("button").forEach((button) => {
-      button.disabled = true;
-    });
-    setLocalizedText(asteroidChallengeMessage, "Canjeando 5 min…");
-    updateMinutesCounter();
-    window.EnglishTimeRewards.playFeedback("correct");
-    window.setTimeout(() => {
-      if (activeAsteroidChallenge !== challenge) {
-        asteroidMinutesExchangePending = false;
-        return;
-      }
-      asteroidMinutesExchangePending = false;
-      activeAsteroidChallenge = null;
-      setAsteroidChallengeView(false);
-      asteroidChallengeOverlay.classList.remove("is-minutes-spending");
-      asteroidSpendMinuteButton.classList.remove("is-spending");
-      asteroidChallengeOverlay.hidden = true;
-      if (challenge.kind === "life") {
-        challenge.api.addLife();
-        setLocalizedText(asteroidGameStatus, "Canjeaste 5 min. +1 vida.");
-      } else {
-        challenge.api.addTime(60);
-        setLocalizedText(asteroidGameStatus, "Canjeaste 5 min. +1 min.");
-      }
-      asteroidGameStatus.hidden = false;
-      window.requestAnimationFrame(() => asteroidGameContainer.focus({ preventScroll: true }));
-    }, asteroidMinutesExchangeDurationMs);
-  });
+  document.getElementById("asteroid-spend-minute").addEventListener(
+    "click",
+    gameOrchestrator.exchangeAsteroidMinutes
+  );
   document.getElementById("asteroid-skip-boost").addEventListener("click", () => {
     returnToAsteroidFromChallenge();
   });
   document.getElementById("asteroid-end-run").addEventListener("click", () => {
-    if (asteroidMinutesExchangePending) {
+    if (gameOrchestrator.isAsteroidMinutesExchangePending()) {
       return;
     }
     openHome();
   });
-  document.getElementById("asteroid-challenge-close").addEventListener("click", () => {
-    if (returnToAsteroidFromChallenge()) {
-      return;
-    }
-    if (activeAsteroidChallenge || asteroidMinutesExchangePending) {
-      return;
-    }
-    asteroidChallengeOverlay.hidden = true;
-  });
-  document.getElementById("asteroid-retry").addEventListener("click", () => {
-    asteroidResult.hidden = true;
-    asteroidGameApi.start();
-  });
+  document.getElementById("asteroid-challenge-close").addEventListener(
+    "click",
+    gameOrchestrator.closeAsteroidChallenge
+  );
+  document.getElementById("asteroid-retry").addEventListener(
+    "click",
+    gameOrchestrator.retryAsteroidGame
+  );
   document.getElementById("asteroid-home").addEventListener("click", openHome);
   document.getElementById("close-asteroid-result").addEventListener("click", openHome);
 
@@ -3771,7 +3159,7 @@
   hardGameModeButton.addEventListener("click", () => startPendingGame("hard"));
   document.getElementById("close-game-mode").addEventListener("click", closeGameMode);
   backButton.addEventListener("click", () => {
-    if (activeAsteroidChallenge) {
+    if (gameOrchestrator.isAsteroidChallengeActive()) {
       returnToAsteroidFromChallenge();
       return;
     }
@@ -3866,7 +3254,7 @@
       return;
     }
     if (!asteroidChallengeOverlay.hidden) {
-      if (asteroidMinutesExchangePending) {
+      if (gameOrchestrator.isAsteroidMinutesExchangePending()) {
         event.preventDefault();
         return;
       }

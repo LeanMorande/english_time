@@ -11,10 +11,11 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 - `js/data.js`: punto de compatibilidad con los globals históricos.
 - `js/i18n.js`: idiomas, traducción de texto/atributos y nombres protegidos.
 - `js/rewards-config.js`: configuración portable generada por Admin.
+- `js/game-orchestrator.js`: publicación de resultados, ciclo de minijuegos, progresión tras victoria/derrota y coordinación de retos/boosts de Asteroid.
 - `js/rewards.js`: ajustes, almacenamiento, progreso, sesiones y recompensas.
 - `js/audio.js`: reproducción, cola/cancelación, composición numérica, TTS y música.
 - `js/session-nav.js`: progreso local, reglas de desbloqueo, navegación de vistas y ciclo PWA.
-- `js/app.js` (~3940 líneas): renderizado y orquestación de práctica, recompensas y juegos.
+- `js/app.js` (~3120 líneas): renderizado y coordinación de práctica, vistas y contratos de compatibilidad de la app.
 - `js/*-game.js`, `js/missing-data.js` y `js/alphabet-games.js`: minijuegos.
 - `js/asteroid-game.js`: motor Canvas autónomo, pendiente de envolver, no reescribir.
 - `sw.js`: precarga del app shell, actualizaciones y caché online/offline.
@@ -30,18 +31,19 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 4. `js/data.js`
 5. `js/i18n.js`
 6. `js/rewards-config.js`
-7. `js/rewards.js`
-8. `js/backpack-ball.js`
-9. `js/clock-scanner.js`
-10. `js/seasons-elevator.js`
-11. `js/missing-data.js`
-12. `js/alphabet-games.js`
-13. `js/asteroid-game.js`
-14. `js/games/cartridge-registry.js`
-15. `js/games/cartridge-host.js`
-16. `js/audio.js`
-17. `js/session-nav.js`
-18. `js/app.js`
+7. `js/game-orchestrator.js`
+8. `js/rewards.js`
+9. `js/backpack-ball.js`
+10. `js/clock-scanner.js`
+11. `js/seasons-elevator.js`
+12. `js/missing-data.js`
+13. `js/alphabet-games.js`
+14. `js/asteroid-game.js`
+15. `js/games/cartridge-registry.js`
+16. `js/games/cartridge-host.js`
+17. `js/audio.js`
+18. `js/session-nav.js`
+19. `js/app.js`
 
 `admin.html` usa los mismos cuatro archivos de datos y después carga
 `rewards-config.js`, `rewards.js` y `admin.js`; conservar ese orden o usar
@@ -64,9 +66,11 @@ Los minijuegos comparten `EnglishTimeRewards.createGameSession()`: dos errores,
 control de audio oído y eventos `english-time:mistakes-changed`. Al terminar,
 `award(...)` o `offerRetry(...)` publican `english-time:game-outcome`.
 
-`js/app.js` escucha ese evento, actualiza progreso/desbloqueos y decide si mostrar
-resultado, volver al dashboard o abrir práctica. `requestGame(...)` valida la
-cadena; `startGame(...)` delega inicio/limpieza en `EnglishTimeGameHost`.
+`js/game-orchestrator.js` publica y escucha ese evento, actualiza
+progreso/desbloqueos y decide si mostrar resultado, volver al dashboard o abrir
+práctica. `js/app.js` conserva `requestGame(...)`, `startGame(...)` y las demás
+firmas como delegaciones compatibles; el inicio/limpieza del cartucho continúa en
+`EnglishTimeGameHost`.
 
 Los módulos de `js/data/` exponen datos puros; `js/data.js` conserva `WORDS`,
 catálogos, temas y juegos históricos para consumidores existentes. El registro
@@ -105,7 +109,8 @@ Los diez juegos están registrados con módulo, contenedor, modos, variante,
 dataset y capacidades. Los adaptadores conservan `start(mode, variant)` / `stop()`
 y el host centraliza `stopAll`, abortado y normalización de resultados.
 
-Asteroid expone `init(container, callbacks, config)`, pausa, vida/tiempo, boosts y fin; sus retos vuelven mediante `app.js`.
+Asteroid expone `init(container, callbacks, config)`, pausa, vida/tiempo, boosts y
+fin; `game-orchestrator.js` coordina sus retos y mantiene sin cambios el motor.
 
 Un cartucho recibe `{root, topic, dataset, mode, services}` y devuelve
 `{status, gameId, mode, metrics}`. El host conserva navegación/recompensas;
@@ -117,8 +122,8 @@ Asteroid se integrará después mediante adaptador, sin reescribir su motor.
 Al agregar JS/CSS ejecutable, actualizar HTML, `APP_SHELL` y `CACHE_NAME` juntos.
 
 Los JS de `js/data/` y `js/games/` deben coincidir entre HTML y `APP_SHELL`;
-`js/session-nav.js` se carga después de audio y antes de `js/app.js`. Los README
-siguen fuera del runtime.
+`js/game-orchestrator.js` se carga antes de `rewards.js`, y `js/session-nav.js`
+después de audio y antes de `js/app.js`. Los README siguen fuera del runtime.
 
 ## Reglas antes de cada commit
 1. Preservar los cambios locales de línea base y evitar cambios ajenos al objetivo.

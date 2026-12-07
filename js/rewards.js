@@ -830,6 +830,10 @@
   }
 
   function publishOutcome(detail) {
+    const orchestrator = window.EnglishTimeGameOrchestrator;
+    if (orchestrator && typeof orchestrator.publishOutcome === "function") {
+      return orchestrator.publishOutcome(detail);
+    }
     window.dispatchEvent(new CustomEvent("english-time:game-outcome", { detail }));
     return detail;
   }
