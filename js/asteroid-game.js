@@ -1,5 +1,5 @@
 /*! ============================================================================
- *  ASTEROID GAME  ·  asteroid-game.js   (v1.1.1)
+ *  ASTEROID GAME  ·  asteroid-game.js   (v1.1.2)
  *  Arcade espacial VERTICAL para tablet · Canvas 2D · JavaScript puro (ES6+)
  *  Sin dependencias externas. Expone: window.AsteroidGame
  *
@@ -2522,10 +2522,14 @@
     }
     ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = '#ffdce4';
+    ctx.fillStyle = '#fffdf2';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = this.font(11 * this.scale, '900');
+    ctx.font = this.font(11.5 * this.scale, '900');
+    ctx.lineWidth = Math.max(2, 2.4 * this.scale);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(68, 8, 32, 0.9)';
+    ctx.strokeText(T.fire, 0, 0);
     ctx.fillText(T.fire, 0, 0);
     ctx.restore();
 

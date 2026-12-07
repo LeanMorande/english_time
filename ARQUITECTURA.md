@@ -1,15 +1,14 @@
 # Arquitectura de English Time
 
 ## Alcance
-
 PWA educativa estática sin build ni módulos. El orden final de `<script>` y los globals públicos forman parte del contrato actual.
 
 ## Mapa principal
-
 - `index.html`: shell de la app, dashboard, prácticas, minijuegos y modales.
 - `admin.html`: edición de recursos, audios, recompensas y diagnóstico.
 - `css/style.css`: estilos de toda la app; `css/admin.css` amplía el administrador.
-- `js/data.js`: tarjetas, catálogo numérico, temas y metadatos de juegos.
+- `js/data/*.js`: vocabulario/rutas, niveles numéricos y catálogo de juegos.
+- `js/data.js`: punto de compatibilidad con los globals históricos.
 - `js/rewards-config.js`: configuración portable generada por Admin.
 - `js/rewards.js`: ajustes, almacenamiento, progreso, sesiones y recompensas.
 - `js/app.js`: navegación, renderizado, audio, progresión, PWA y orquestación.
@@ -17,27 +16,29 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 - `js/asteroid-game.js`: motor Canvas autónomo, pendiente de envolver, no reescribir.
 - `sw.js`: precarga del app shell, actualizaciones y caché online/offline.
 - `audio/` e `img/`: recursos consumidos por rutas relativas guardadas en datos.
-- `js/data/`: destino reservado para datos puros de futuras migraciones.
-- `js/games/`: destino reservado para futuros cartuchos, factories o adaptadores.
+- `js/games/`: registro, contrato y host compatibles con los cartuchos legacy.
 
 ## Orden de carga
-
 `index.html` carga, en este orden:
 
-1. `js/data.js`
-2. `js/rewards-config.js`
-3. `js/rewards.js`
-4. `js/backpack-ball.js`
-5. `js/clock-scanner.js`
-6. `js/seasons-elevator.js`
-7. `js/missing-data.js`
-8. `js/alphabet-games.js`
-9. `js/asteroid-game.js`
-10. `js/app.js`
+1. `js/data/vocabulary.js`
+2. `js/data/number-levels.js`
+3. `js/data/game-catalog.js`
+4. `js/data.js`
+5. `js/rewards-config.js`
+6. `js/rewards.js`
+7. `js/backpack-ball.js`
+8. `js/clock-scanner.js`
+9. `js/seasons-elevator.js`
+10. `js/missing-data.js`
+11. `js/alphabet-games.js`
+12. `js/asteroid-game.js`
+13. `js/games/cartridge-registry.js`
+14. `js/games/cartridge-host.js`
+15. `js/app.js`
 
-`admin.html` carga solo `data.js`, `rewards-config.js`, `rewards.js` y `admin.js`.
-No cambiar dependencias sin conservar el orden o usar un adaptador. Las carpetas
-nuevas de esta fase son solo documentales.
+`admin.html` usa los mismos cuatro archivos de datos y después carga
+`rewards-config.js`, `rewards.js` y `admin.js`; conservar ese orden o usar adaptador.
 
 ## Estado, progreso y navegación
 
@@ -51,18 +52,17 @@ control de audio oído y eventos `english-time:mistakes-changed`. Al terminar,
 
 `js/app.js` escucha ese evento, actualiza progreso/desbloqueos y decide si mostrar
 resultado, volver al dashboard o abrir práctica. `requestGame(...)` valida la
-cadena; `startGame(...)` detiene los juegos existentes, muestra una sola página
-y llama `start(mode, variant)`.
+cadena; `startGame(...)` delega inicio/limpieza en `EnglishTimeGameHost`.
 
-`js/data.js` expone temas y juegos mediante `EnglishTimeGameCatalog`, pero el
-registro visual, los contenedores y varias reglas especiales aún viven en
-`js/app.js`. Añadir un tema todavía no es una operación de solo datos.
+Los módulos de `js/data/` exponen datos puros; `js/data.js` conserva `WORDS`,
+catálogos, temas y juegos históricos para consumidores existentes. El registro
+visual y varias reglas especiales todavía viven en `js/app.js`.
 
 ## Audio y catálogo
 
-`WORDS` guarda estímulos, traducciones, metadatos y rutas. El catálogo numérico
-genera 0–1000; `playNumber(...)` combina WAV hundreds/resto o usa voz de respaldo.
-`playWord(...)` y `playLetter(...)` prueban extensiones y voz inglesa.
+`WORDS` guarda estímulos, traducciones y rutas. El catálogo numérico genera
+0–1000; `playNumber(...)`, `playWord(...)` y `playLetter(...)` prueban WAV/fragmentos
+y conservan voz de respaldo.
 
 Los efectos de feedback, música y Asteroid se configuran mediante
 `EnglishTimeRewardConfig`. Admin usa el mismo catálogo, pero no debe considerarse
@@ -71,25 +71,25 @@ migración explícita y verificada.
 
 ## Minijuegos y Asteroid
 
-Los diez juegos usan cinco globals y la interfaz `start(mode, variant)` /
-`stop()`. Cada módulo consulta su DOM por ID y usa los servicios globales.
+Los diez juegos están registrados con módulo, contenedor, modos, variante,
+dataset y capacidades. Los adaptadores conservan `start(mode, variant)` / `stop()`
+y el host centraliza `stopAll`, abortado y normalización de resultados.
 
 Asteroid expone `init(container, callbacks, config)`, pausa, vida/tiempo, boosts y fin; sus retos vuelven mediante `app.js`.
 
-Un cartucho futuro recibirá contexto/servicios y devolverá un resultado uniforme;
-el host decidirá navegación y recompensas. Primero habrá adaptadores sobre el
-contrato actual; no se migrarán todos los juegos ni se reescribirá Asteroid a la vez.
+Un cartucho recibe `{root, topic, dataset, mode, services}` y devuelve
+`{status, gameId, mode, metrics}`. El host conserva navegación/recompensas;
+Asteroid se integrará después mediante adaptador, sin reescribir su motor.
 
 ## Caché PWA y offline
 
-`APP_SHELL` precarga páginas, CSS y JS actuales. Audio, imagen y fuente se
-gestionan en ejecución con caché/red y fallback. Al agregar JS/CSS ejecutable,
-hay que actualizar HTML, `APP_SHELL` y `CACHE_NAME` juntos.
+`APP_SHELL` precarga páginas, CSS y JS; audio, imagen y fuente usan caché/red.
+Al agregar JS/CSS ejecutable, actualizar HTML, `APP_SHELL` y `CACHE_NAME` juntos.
 
-La documentación en `js/data/` o `js/games/` no se carga ni entra en `APP_SHELL`.
+Los JS de `js/data/` y `js/games/` deben coincidir entre HTML y `APP_SHELL`;
+los README siguen fuera del runtime.
 
 ## Reglas antes de cada commit
-
 1. Preservar los cambios locales de línea base y evitar cambios ajenos al objetivo.
 2. Mantener comportamiento, rutas, IDs, eventos y globals públicos compatibles.
 3. Hacer una extracción pequeña por commit; no combinar datos, UI, PWA y juegos.

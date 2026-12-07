@@ -1,11 +1,15 @@
-# Cartuchos de minijuegos reservados
+# Host y cartuchos de minijuegos
 
-Esta carpeta queda preparada para factories, adaptadores y cartuchos migrados.
+`cartridge-registry.js` registra los diez juegos actuales con módulo/fábrica,
+contenedor, modos, variante, dataset y capacidades. Los adaptadores conservan
+la API legacy `start(mode, variant)` / `stop()` sin modificar los juegos.
 
-Los módulos actuales permanecen en `js/`. No cambiar sus globals, rutas, DOM o
-contrato `start(mode, variant)` / `stop()` en esta fase. Ningún archivo de esta
-carpeta se carga aún desde HTML ni `APP_SHELL`.
+`cartridge-host.js` unifica arranque, detención, abortado y normalización de
+resultados. La entrada estándar es `{root, topic, dataset, mode, services}`;
+la salida normalizada es `{status, gameId, mode, metrics}` con estados
+`won | lost | aborted | error`.
 
-Cada migración futura debe preservar la navegación, usar los servicios compartidos
-y devolver un resultado uniforme al host. Asteroid se integrará mediante adaptador;
-su motor no se reescribe.
+El host publica `english-time:cartridge-result`, pero deja navegación y recompensas
+en `app.js` / `EnglishTimeRewards`. Asteroid puede registrar después un adaptador
+custom sin reescribir su motor. Mantener registry/host antes de `app.js` y dentro
+de `APP_SHELL`.

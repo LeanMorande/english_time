@@ -231,14 +231,9 @@
   function normalizeParentSettings(source) {
     const defaults = defaultParentSettings();
     const settings = source && typeof source === "object" ? source : {};
-    const sourceCatalogVersion = nonNegativeInteger(settings.catalogVersion, 0);
     let enabledSections;
     if (Array.isArray(settings.enabledSections)) {
       enabledSections = [...new Set(settings.enabledSections.filter((section) => practiceSections.includes(section)))];
-      if (sourceCatalogVersion < 1 && practiceSections.includes("numbers")
-        && !enabledSections.includes("numbers")) {
-        enabledSections.push("numbers");
-      }
     } else if (Array.isArray(settings.enabledActivities)) {
       enabledSections = [...new Set(settings.enabledActivities
         .map((activity) => activity === "greetings-mini-games"
@@ -249,10 +244,6 @@
         .filter((section) => practiceSections.includes(section)))];
     } else {
       enabledSections = defaults.enabledSections.slice();
-    }
-    if (sourceCatalogVersion < 1 && practiceSections.includes("numbers")
-      && !enabledSections.includes("numbers")) {
-      enabledSections.push("numbers");
     }
     const enabledActivities = [];
     enabledSections.forEach((section) => {

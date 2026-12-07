@@ -1,8 +1,10 @@
-# Datos de contenido reservados
+# Datos de contenido
 
-Esta carpeta queda preparada para futuras extracciones de datos puros: contenido,
-temas, niveles, pools numéricos y catálogos.
+Los módulos ejecutables se cargan antes de `js/data.js`:
 
-En esta fase `js/data.js` sigue siendo la única fuente ejecutada. Ningún archivo
-de esta carpeta se carga desde HTML ni `APP_SHELL` hasta una migración explícita.
-Conservar aliases globales durante la transición y evitar duplicar datos.
+- `vocabulary.js`: tarjetas, traducciones y rutas de audio/imagen.
+- `number-levels.js`: pools numéricos y etapas de práctica.
+- `game-catalog.js`: temas, juegos, variantes y guías.
+
+`js/data.js` conserva los globals históricos como aliases compatibles. Mantener
+el mismo orden en HTML y `APP_SHELL`; no duplicar datos en otros módulos.

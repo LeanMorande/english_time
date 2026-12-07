@@ -1,22 +1,27 @@
 ﻿const CACHE_PREFIX = "english-time-static";
-const CACHE_NAME = `${CACHE_PREFIX}-1.3.21`;
+const CACHE_NAME = `${CACHE_PREFIX}-1.3.25`;
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/style.css?v=1.3.21",
-  "./css/admin.css?v=1.3.21",
-  "./js/data.js?v=1.3.21",
-  "./js/rewards-config.js?v=1.3.21",
-  "./js/rewards.js?v=1.3.21",
-  "./js/backpack-ball.js?v=1.3.21",
-  "./js/clock-scanner.js?v=1.3.21",
-  "./js/seasons-elevator.js?v=1.3.21",
-  "./js/missing-data.js?v=1.3.21",
-  "./js/alphabet-games.js?v=1.3.21",
-  "./js/admin.js?v=1.3.21",
-  "./js/asteroid-game.js?v=1.1.1",
-  "./js/app.js?v=1.3.21",
+  "./css/style.css?v=1.3.25",
+  "./css/admin.css?v=1.3.22",
+  "./js/data/vocabulary.js?v=1.3.23",
+  "./js/data/number-levels.js?v=1.3.23",
+  "./js/data/game-catalog.js?v=1.3.23",
+  "./js/data.js?v=1.3.23",
+  "./js/rewards-config.js?v=1.3.22",
+  "./js/rewards.js?v=1.3.22",
+  "./js/backpack-ball.js?v=1.3.22",
+  "./js/clock-scanner.js?v=1.3.22",
+  "./js/seasons-elevator.js?v=1.3.22",
+  "./js/missing-data.js?v=1.3.22",
+  "./js/alphabet-games.js?v=1.3.22",
+  "./js/admin.js?v=1.3.22",
+  "./js/asteroid-game.js?v=1.1.2",
+  "./js/games/cartridge-registry.js?v=1.3.24",
+  "./js/games/cartridge-host.js?v=1.3.24",
+  "./js/app.js?v=1.3.25",
   "./admin.html"
 ];
 
