@@ -170,6 +170,12 @@ el motor y habilita efectos compartidos sin modificar `asteroid-game.js`.
 `game-orchestrator.js` coordina desde el adaptador los retos, pausa, vida/tiempo,
 boosts y fin.
 
+Los boosts de Asteroid conservan el filtrado por tópicos activos y limitan la
+dificultad del minijuego al máximo superado en el catálogo: `easy` solo permite
+`easy`, `normal` permite `easy`/`normal` y `hard` permite los tres niveles. Si no
+hay historial utilizable, el fallback seguro es `easy`; esta regla vive fuera
+del motor protegido.
+
 El host inicia un cartucho con
 `{root, topic, dataset, mode, services, options}` y normaliza su resultado como
 `{status, gameId, mode, metrics}`. `options` queda reservado para adaptadores

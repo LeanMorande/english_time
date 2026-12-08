@@ -1,5 +1,6 @@
 // Orquestación compartida de minijuegos, resultados y retos de Asteroid.
 (() => {
+  const gameDifficultyModes = Object.freeze(["normal", "random", "hard"]);
   const asteroidChallenges = new Map([
     ["life", { title: "¡Otra vida!", message: "Reto o 5 min → +1 vida." }],
     ["time", { title: "¡Tiempo fuera!", message: "Reto o 5 min → +1 min." }],
@@ -556,8 +557,49 @@
       ));
     }
 
-    function startAsteroidBoostChallenge(api, boostType) {
+    function getHighestCompletedAsteroidDifficulty() {
+      for (let index = gameDifficultyModes.length - 1; index >= 0; index -= 1) {
+        const mode = gameDifficultyModes[index];
+        if (asteroidRequiredGames.some((game) => (
+          rewards.isGameCompletedInMode(game.id, mode)
+        ))) {
+          return mode;
+        }
+      }
+      return "normal";
+    }
+
+    function getAsteroidBoostMode(game) {
+      const preferredMode = game.challengeMode === "hard" ? "hard" : "random";
+      const maximumMode = getHighestCompletedAsteroidDifficulty();
+      const maximumIndex = gameDifficultyModes.indexOf(maximumMode);
+      const preferredIndex = gameDifficultyModes.indexOf(preferredMode);
+      for (
+        let index = Math.min(maximumIndex, preferredIndex);
+        index >= 0;
+        index -= 1
+      ) {
+        const mode = gameDifficultyModes[index];
+        if (game.game.supportsMode(mode)) {
+          return mode;
+        }
+      }
+      return "normal";
+    }
+
+    function getAsteroidBoostChallengeSelection() {
       const selection = getAsteroidChallengeSelection();
+      if (!selection) {
+        return null;
+      }
+      return {
+        ...selection,
+        mode: getAsteroidBoostMode(selection.game)
+      };
+    }
+
+    function startAsteroidBoostChallenge(api, boostType) {
+      const selection = getAsteroidBoostChallengeSelection();
       if (!selection) {
         elements.asteroidChallengeOverlay.hidden = true;
         api.denyBoost();
@@ -576,7 +618,7 @@
         api,
         boostType,
         gameId: selection.game.id,
-        mode: selection.game.challengeMode === "hard" ? "hard" : "random"
+        mode: selection.mode
       };
       hooks.setAsteroidChallengeView(true);
       elements.asteroidChallengeOverlay.hidden = true;
@@ -939,6 +981,9 @@
       showAsteroidChallenge,
       getAsteroidChallengeSelection,
       getAsteroidChallengeGames,
+      getHighestCompletedAsteroidDifficulty,
+      getAsteroidBoostMode,
+      getAsteroidBoostChallengeSelection,
       startAsteroidBoostChallenge,
       finishAsteroidChallenge,
       returnToAsteroidFromChallenge,

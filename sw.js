@@ -1,5 +1,5 @@
 ﻿const CACHE_PREFIX = "english-time-static";
-const CACHE_NAME = `${CACHE_PREFIX}-1.3.34`;
+const CACHE_NAME = `${CACHE_PREFIX}-1.3.35`;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -25,7 +25,7 @@ const APP_SHELL = [
   "./js/data.js?v=1.3.23",
   "./js/i18n.js?v=1.3.26",
   "./js/rewards-config.js?v=1.3.22",
-  "./js/game-orchestrator.js?v=1.3.34",
+  "./js/game-orchestrator.js?v=1.3.35",
   "./js/rewards.js?v=1.3.29",
   "./js/backpack-ball.js?v=1.3.22",
   "./js/clock-scanner.js?v=1.3.22",
