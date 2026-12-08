@@ -18,6 +18,11 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 - `js/session-nav.js`: progreso local, reglas de desbloqueo, navegación de vistas y ciclo PWA.
 - `js/practice-views.js`: renderizado de tarjetas y guías, flujo de práctica, marcador numérico y estados visuales de progresión del dashboard.
 - `js/app.js` (~1880 líneas): composición de servicios, orquestación general y delegados compatibles de la app.
+- `js/admin-state.js`: catálogo derivado, estado compartido y exportación de la configuración del panel.
+- `js/admin-diagnostics.js`: diagnóstico de audio, caché y Service Worker del panel.
+- `js/admin-resources.js`: archivos del proyecto, grabación, procesamiento/validación de audio e imágenes y controles de assets.
+- `js/admin-ui.js`: controladores de formularios, navegación, recompensas, Asteroid e inventario/prompts.
+- `js/admin.js`: coordinador liviano compatible que compone los módulos de Admin.
 - `js/*-game.js`, `js/missing-data.js` y `js/alphabet-games.js`: minijuegos.
 - `js/asteroid-game.js`: motor Canvas autónomo, pendiente de envolver, no reescribir.
 - `sw.js`: precarga del app shell, actualizaciones y caché online/offline.
@@ -48,9 +53,20 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 19. `js/practice-views.js`
 20. `js/app.js`
 
-`admin.html` usa los mismos cuatro archivos de datos y después carga
-`rewards-config.js`, `rewards.js` y `admin.js`; conservar ese orden o usar
-adaptador. No carga `i18n.js` mientras su interfaz siga siendo monolingüe.
+`admin.html` usa los mismos cuatro archivos de datos y después carga, en este
+orden exacto:
+
+1. `rewards-config.js`
+2. `rewards.js`
+3. `admin-state.js`
+4. `admin-diagnostics.js`
+5. `admin-resources.js`
+6. `admin-ui.js`
+7. `admin.js`
+
+`admin.js` solo compone los controladores, comparte el estado mutable y conserva
+los IDs, handlers, eventos y globals históricos. No carga `i18n.js` mientras su
+interfaz siga siendo monolingüe.
 
 ### Orden de las hojas CSS
 
@@ -156,7 +172,9 @@ parámetro de versión.
 Los JS de `js/data/` y `js/games/` deben coincidir entre HTML y `APP_SHELL`;
 `js/game-orchestrator.js` se carga antes de `rewards.js`, y `js/session-nav.js`
 después de audio; `js/practice-views.js` carga después de navegación y antes de
-`js/app.js`. Los README siguen fuera del runtime.
+`js/app.js`. Los módulos `js/admin-state.js`, `js/admin-diagnostics.js`,
+`js/admin-resources.js`, `js/admin-ui.js` y `js/admin.js` deben aparecer en ese
+mismo orden en `admin.html` y `APP_SHELL`. Los README siguen fuera del runtime.
 
 ## Reglas antes de cada commit
 1. Preservar los cambios locales de línea base y evitar cambios ajenos al objetivo.
