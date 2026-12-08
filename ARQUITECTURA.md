@@ -24,10 +24,12 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 - `js/admin-ui.js`: controladores de formularios, navegación, recompensas, Asteroid e inventario/prompts.
 - `js/admin.js`: coordinador liviano compatible que compone los módulos de Admin.
 - `js/*-game.js`, `js/missing-data.js` y `js/alphabet-games.js`: minijuegos.
-- `js/asteroid-game.js`: motor Canvas autónomo, pendiente de envolver, no reescribir.
+- `js/asteroid-game.js`: motor Canvas autónomo y protegido; no reescribir ni
+  acceder a él fuera de su adaptador.
 - `sw.js`: precarga del app shell, actualizaciones y caché online/offline.
 - `audio/` e `img/`: recursos consumidos por rutas relativas guardadas en datos.
-- `js/games/`: registro, contrato y host compatibles con los cartuchos legacy.
+- `js/games/`: registro, host y adaptadores de cartuchos, incluido el límite de
+  Asteroid frente a su motor legacy.
 
 ## Orden de carga
 `index.html` carga, en este orden:
@@ -47,11 +49,16 @@ PWA educativa estática sin build ni módulos. El orden final de `<script>` y lo
 13. `js/alphabet-games.js`
 14. `js/asteroid-game.js`
 15. `js/games/cartridge-registry.js`
-16. `js/games/cartridge-host.js`
-17. `js/audio.js`
-18. `js/session-nav.js`
-19. `js/practice-views.js`
-20. `js/app.js`
+16. `js/games/asteroid-cartridge.js`
+17. `js/games/cartridge-host.js`
+18. `js/audio.js`
+19. `js/session-nav.js`
+20. `js/practice-views.js`
+21. `js/app.js`
+
+Los adaptadores custom se cargan después de `cartridge-registry.js` y antes de
+`cartridge-host.js`, que valida la cobertura final del catálogo al terminar la
+registración.
 
 `admin.html` usa los mismos cuatro archivos de datos y después carga, en este
 orden exacto:
@@ -151,16 +158,64 @@ migración explícita y verificada.
 
 ## Minijuegos y Asteroid
 
-Los diez juegos están registrados con módulo, contenedor, modos, variante,
-dataset y capacidades. Los adaptadores conservan `start(mode, variant)` / `stop()`
-y el host centraliza `stopAll`, abortado y normalización de resultados.
+Los diez juegos del catálogo están registrados con módulo, contenedor, modos,
+variante, dataset y capacidades. Sus adaptadores conservan
+`start(mode, variant)` / `stop()` y `cartridge-host.js` centraliza inicio,
+`stopAll`, abortado y normalización de resultados. El host valida al cargar que
+ningún juego de `EnglishTimeGameCatalog` quede sin cartucho.
 
-Asteroid expone `init(container, callbacks, config)`, pausa, vida/tiempo, boosts y
-fin; `game-orchestrator.js` coordina sus retos y mantiene sin cambios el motor.
+Asteroid es un undécimo registro especial. `asteroid-cartridge.js` es la única
+frontera autorizada hacia `window.AsteroidGame`: inicializa, conserva o destruye
+el motor y habilita efectos compartidos sin modificar `asteroid-game.js`.
+`game-orchestrator.js` coordina desde el adaptador los retos, pausa, vida/tiempo,
+boosts y fin.
 
-Un cartucho recibe `{root, topic, dataset, mode, services}` y devuelve
-`{status, gameId, mode, metrics}`. El host conserva navegación/recompensas;
-Asteroid se integrará después mediante adaptador, sin reescribir su motor.
+El host inicia un cartucho con
+`{root, topic, dataset, mode, services, options}` y normaliza su resultado como
+`{status, gameId, mode, metrics}`. `options` queda reservado para adaptadores
+custom; los juegos estándar no deben depender de él. El host conserva
+navegación/recompensas y evita detener dos veces los módulos compartidos.
+
+## Receta para agregar un tema
+
+1. Agregar `WORDS.<id>` en `js/data/vocabulary.js` con elementos que tengan
+   `id`, `texto`, `es`, `pt` y sus rutas `audio`/`imagen` o los campos
+   específicos que requiera la mecánica.
+2. Añadir los audios bajo `audio/<id>/` y las imágenes bajo `img/`; mantener las
+   rutas declaradas en los datos y probar Admin, práctica, ausencia de recurso y
+   voz de respaldo.
+3. Registrar una sola definición del tema en
+   `js/data/game-catalog.js` y conectar su columna/botones en `index.html`.
+   Usar el mismo `id` en controles familiares, progreso y `data-section`.
+4. El `title` del tema permanece siempre en inglés. No añadir su traducción:
+   `js/i18n.js` protege automáticamente todos los títulos del catálogo, además
+   de `Asteroid`.
+5. Si se añadió un archivo JS ejecutable, cargarlo en el mismo orden en HTML y
+   `APP_SHELL`; incrementar `CACHE_NAME`. Audio e imagen usan caché/red a
+   demanda, así que hay que abrirlos online una vez antes de validar offline.
+
+## Receta para agregar un minijuego
+
+1. Añadir una sola ficha en `EnglishTimeGameCatalog.games` y enlazar su `id` en
+   `gameIds` del tema, guía, modo de reto y variante. Conectar botón y página
+   en `index.html` mediante el mismo ID, sin duplicar tablas de contenido.
+2. Implementar el cartucho en `js/games/<slug>-cartridge.js`. Debe exponer
+   `start(...)`/`stop()` o registrar una fábrica con
+   `EnglishTimeGameRegistry.register(...)`, limpiar timers, audio y eventos, y
+   usar `EnglishTimeRewards.createGameSession()` para las dos vidas.
+3. Cargar el nuevo cartucho después de `cartridge-registry.js` y antes de
+   `cartridge-host.js`. Añadirlo a `APP_SHELL` con la misma ruta/query y, si
+   aplica, integrar su descriptor y botón en `js/app.js`.
+4. Prefijar selectores y clases CSS con el slug del juego para aislar estilos.
+   Si se crea una hoja, cargarla en el mismo orden en `index.html`,
+   `admin.html` solo si Admin también la consume, y `APP_SHELL`.
+5. Finalizar con `award(...)`/`offerRetry(...)` para publicar
+   `english-time:game-outcome`; no omitir `gameId`, `mode` ni las métricas útiles.
+   Probar victoria, derrota por dos errores, reintento, salida/aborto, cambio de
+   idioma, audio faltante y recarga offline.
+6. Incrementar `CACHE_NAME` y las queries de los JS/CSS tocados. Comprobar
+   `node --check`, `git diff --check`, carga normal, Admin y offline antes del
+   commit.
 
 ## Caché PWA y offline
 
@@ -170,6 +225,7 @@ Todas las hojas CSS deben aparecer en HTML y `APP_SHELL` con el mismo orden y
 parámetro de versión.
 
 Los JS de `js/data/` y `js/games/` deben coincidir entre HTML y `APP_SHELL`;
+`asteroid-cartridge.js` carga entre el registry y el host;
 `js/game-orchestrator.js` se carga antes de `rewards.js`, y `js/session-nav.js`
 después de audio; `js/practice-views.js` carga después de navegación y antes de
 `js/app.js`. Los módulos `js/admin-state.js`, `js/admin-diagnostics.js`,
@@ -184,4 +240,5 @@ mismo orden en `admin.html` y `APP_SHELL`. Los README siguen fuera del runtime.
 5. No mover activos ni cartuchos mientras haya consumidores de la ruta antigua.
 6. Verificar sintaxis JS, rutas locales, carga normal, Admin y comportamiento offline.
 7. Probar prácticas, modos disponibles, dos errores, reintento, premio y Asteroid.
-8. No reescribir Asteroid; introducir un adaptador solo cuando exista cobertura.
+8. No reescribir Asteroid; cualquier cambio de frontera debe vivir en su
+   adaptador y conservar retos, pausa, efectos y destrucción.

@@ -55,12 +55,16 @@
       app: window.EnglishTimeApp || null,
       rewards: window.EnglishTimeRewards || null
     };
+    const options = source.options && typeof source.options === "object"
+      ? { ...source.options }
+      : {};
     return Object.freeze({
       root: source.root || cartridge.root,
       topic: source.topic || cartridge.topic,
       dataset: source.dataset || cartridge.dataset,
       mode,
       services,
+      options: Object.freeze(options),
       variant: Object.prototype.hasOwnProperty.call(source, "variant")
         ? source.variant
         : cartridge.variant
@@ -101,6 +105,9 @@
     );
     if (!topicDefinition) {
       throw new Error(`Unknown topic ${game.practiceSection} for ${definition.id}.`);
+    }
+    if (!topicDefinition.gameIds.includes(game.id)) {
+      throw new Error(`Cartridge ${game.id} is not registered in topic ${topicDefinition.id}.`);
     }
     const root = requiredElement(definition.containerId, definition.id);
     const button = requiredElement(definition.buttonId, definition.id);
@@ -295,6 +302,18 @@
     register({ ...definition, factory: createLegacyCartridge });
   });
 
+  function validateCatalog() {
+    const missing = catalog.games
+      .filter((game) => !records.has(game.id))
+      .map((game) => game.id);
+    if (missing.length) {
+      throw new Error(`Missing catalog cartridges: ${missing.join(", ")}.`);
+    }
+    return Object.freeze({
+      gameIds: Object.freeze(catalog.games.map((game) => game.id))
+    });
+  }
+
   window.EnglishTimeCartridgeContract = contract;
   window.EnglishTimeGameRegistry = Object.freeze({
     contract,
@@ -318,6 +337,7 @@
     },
     ids() {
       return [...records.keys()];
-    }
+    },
+    validateCatalog
   });
 })();

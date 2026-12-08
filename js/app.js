@@ -28,7 +28,7 @@
   const asteroidMinutesExchangeDurationMs = 2500;
   const parentRedemptionDurationMs = 3200;
   const numberUnlockTransitionDurationMs = 2800;
-  const pwaVersion = "1.3.31";
+  const pwaVersion = "1.3.34";
   const gameCatalog = window.EnglishTimeGameCatalog;
   const translate = i18n.translate;
   let currentLanguage = i18n.getLanguage();

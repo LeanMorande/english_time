@@ -119,8 +119,10 @@
   }
 
   function playExplosion() {
-    const engine = window.AsteroidGame;
-    if (!engine || typeof engine.setAudioMap !== "function" || typeof engine.playEffect !== "function") {
+    const cartridge = window.EnglishTimeGameRegistry
+      ? window.EnglishTimeGameRegistry.get("asteroid")
+      : null;
+    if (!cartridge || typeof cartridge.playEffect !== "function") {
       playExplosionFallback();
       return;
     }
@@ -133,7 +135,7 @@
       playExplosionFallback();
     };
     const audioMap = window.EnglishTimeRewards.readSettings().asteroid.audioMap;
-    if (!engine.playEffect("explosion", playFallbackOnce, audioMap, 0.8)) {
+    if (!cartridge.playEffect("explosion", playFallbackOnce, audioMap, 0.8)) {
       playFallbackOnce();
     }
   }

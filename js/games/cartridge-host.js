@@ -4,6 +4,7 @@
   if (!registry || !contract) {
     throw new Error("The cartridge registry must load before the game host.");
   }
+  registry.validateCatalog();
 
   let activeId = null;
   let lastInput = null;

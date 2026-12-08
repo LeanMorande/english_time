@@ -26,6 +26,7 @@
     hooks,
     durations
   }) {
+    const asteroidCartridge = gameHost.registry.get("asteroid");
     let pendingGame = null;
     let asteroidGameApi = null;
     let activeAsteroidChallenge = null;
@@ -59,11 +60,12 @@
     }
 
     function destroyActiveAsteroid() {
-      if (asteroidGameApi
+      if (asteroidCartridge
+        && asteroidCartridge.ready
         && (activeAsteroidChallenge || !elements.asteroidGamePage.hidden)) {
         activeAsteroidChallenge = null;
         elements.asteroidChallengeOverlay.hidden = true;
-        window.AsteroidGame.destroy();
+        asteroidCartridge.destroy();
         asteroidGameApi = null;
       }
     }
@@ -319,22 +321,21 @@
       hooks.enterAsteroidCleanView();
       elements.asteroidResult.hidden = true;
       elements.backButton.hidden = false;
-      if (!asteroidGameApi) {
-        if (!window.AsteroidGame
-          || typeof window.AsteroidGame.init !== "function") {
-          hooks.leaveAsteroidCleanView();
-          elements.asteroidGamePage.hidden = true;
-          elements.homePage.hidden = false;
-          elements.backButton.hidden = true;
-          hooks.updateGameProgression();
-          hooks.syncDashboardMusic(true);
-          setLocalizedText(
-            elements.homePracticeStatus,
-            "Asteroid no está disponible. Comprueba que js/asteroid-game.js esté cargado."
-          );
-          elements.homePracticeStatus.hidden = false;
-          return;
-        }
+      if (!asteroidCartridge || !asteroidCartridge.isAvailable()) {
+        hooks.leaveAsteroidCleanView();
+        elements.asteroidGamePage.hidden = true;
+        elements.homePage.hidden = false;
+        elements.backButton.hidden = true;
+        hooks.updateGameProgression();
+        hooks.syncDashboardMusic(true);
+        setLocalizedText(
+          elements.homePracticeStatus,
+          "Asteroid no está disponible. Comprueba que js/asteroid-game.js esté cargado."
+        );
+        elements.homePracticeStatus.hidden = false;
+        return;
+      }
+      if (!asteroidCartridge.ready) {
         const callbacks = {
           onNeedLife: (info, api) => showAsteroidChallenge("life", api),
           onTimeExpired: (info, api) => showAsteroidChallenge("time", api),
@@ -345,48 +346,55 @@
         };
         try {
           const settings = rewards.readSettings();
-          const engine = window.AsteroidGame;
-          if (typeof engine.font !== "function" && typeof engine._font === "function") {
-            engine.font = engine._font;
-          }
-          engine.init(elements.asteroidGameContainer, callbacks, {
-            audioMap: settings.asteroid.audioMap,
-            texts: {
-              title: translate("Asteroid"),
-              subtitle: translate("ENGLISH TIME! · MISIÓN ESPACIAL"),
-              tapToStart: translate("TOCA PARA EMPEZAR"),
-              tapToRetry: translate("TOCA PARA REINTENTAR"),
-              paused: translate("PAUSA"),
-              tapToResume: translate("TOCA PARA CONTINUAR"),
-              score: translate("PUNTOS"),
-              level: translate("NIVEL"),
-              best: translate("RÉCORD"),
-              gameOver: translate("FIN DE LA MISIÓN"),
-              challengeLife: translate("¡NECESITAS UNA VIDA!"),
-              challengeTime: translate("¡TIEMPO AGOTADO!"),
-              challengeBoost: translate("¡CÁPSULA DE PODER!"),
-              challengeHint: translate("Supera el minijuego para continuar"),
-              waiting: translate("Minijuego en curso…"),
-              levelUp: translate("¡NIVEL {n}!"),
-              rotate: translate("GIRO"),
-              thrust: translate("TURBO"),
-              fire: "Fire!",
-              menuHelp: [
-                translate("JOYSTICK · WASD / FLECHAS · S o Flecha abajo retrocede"),
-                translate("ESPACIO DISPARA · RECOGE CÁPSULAS"),
-                translate("SOBREVIVE HASTA QUE EL TIEMPO ACABE")
-              ],
-              combo: translate("COMBO"),
-              cooling: translate("ENFRIANDO"),
-              heat: translate("CALOR"),
-              turnThrust: translate("GIRA · AVANZA / ATRÁS"),
-              boostDouble: translate("DISPARO DOBLE"),
-              boostShield: translate("ESCUDO"),
-              boostLaser: translate("LÁSER VELOZ")
+          gameHost.start({
+            gameId: "asteroid",
+            options: {
+              container: elements.asteroidGameContainer,
+              callbacks,
+              config: {
+                audioMap: settings.asteroid.audioMap,
+                texts: {
+                  title: translate("Asteroid"),
+                  subtitle: translate("ENGLISH TIME! · MISIÓN ESPACIAL"),
+                  tapToStart: translate("TOCA PARA EMPEZAR"),
+                  tapToRetry: translate("TOCA PARA REINTENTAR"),
+                  paused: translate("PAUSA"),
+                  tapToResume: translate("TOCA PARA CONTINUAR"),
+                  score: translate("PUNTOS"),
+                  level: translate("NIVEL"),
+                  best: translate("RÉCORD"),
+                  gameOver: translate("FIN DE LA MISIÓN"),
+                  challengeLife: translate("¡NECESITAS UNA VIDA!"),
+                  challengeTime: translate("¡TIEMPO AGOTADO!"),
+                  challengeBoost: translate("¡CÁPSULA DE PODER!"),
+                  challengeHint: translate("Supera el minijuego para continuar"),
+                  waiting: translate("Minijuego en curso…"),
+                  levelUp: translate("¡NIVEL {n}!"),
+                  rotate: translate("GIRO"),
+                  thrust: translate("TURBO"),
+                  fire: "Fire!",
+                  menuHelp: [
+                    translate("JOYSTICK · WASD / FLECHAS · S o Flecha abajo retrocede"),
+                    translate("ESPACIO DISPARA · RECOGE CÁPSULAS"),
+                    translate("SOBREVIVE HASTA QUE EL TIEMPO ACABE")
+                  ],
+                  combo: translate("COMBO"),
+                  cooling: translate("ENFRIANDO"),
+                  heat: translate("CALOR"),
+                  turnThrust: translate("GIRA · AVANZA / ATRÁS"),
+                  boostDouble: translate("DISPARO DOBLE"),
+                  boostShield: translate("ESCUDO"),
+                  boostLaser: translate("LÁSER VELOZ")
+                },
+                keepAspect: false
+              }
             },
-            keepAspect: false
+            services: {
+              app: window.EnglishTimeApp,
+              rewards
+            }
           });
-          asteroidGameApi = window.AsteroidGame.api;
+          asteroidGameApi = asteroidCartridge.api;
         } catch (error) {
           console.error("No se pudo iniciar Asteroid.", error);
           hooks.leaveAsteroidCleanView();
@@ -403,8 +411,9 @@
           elements.homePracticeStatus.hidden = false;
           return;
         }
-      } else if (window.AsteroidGame.state === "gameover") {
-        asteroidGameApi.start();
+      } else if (asteroidCartridge.state === "gameover") {
+        gameHost.start({ gameId: "asteroid" });
+        asteroidGameApi = asteroidCartridge.api;
       }
       elements.asteroidGameStatus.hidden = true;
       elements.asteroidGameStatus.textContent = "";
@@ -747,7 +756,11 @@
     function retryAsteroidGame() {
       elements.asteroidResult.hidden = true;
       elements.backButton.hidden = false;
-      asteroidGameApi.start();
+      gameHost.start({
+        gameId: "asteroid",
+        options: { restart: true }
+      });
+      asteroidGameApi = asteroidCartridge.api;
     }
 
     function showGameOutcome(event) {
